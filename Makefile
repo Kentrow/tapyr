@@ -32,8 +32,11 @@ build-go: ## Build the static tapyr binary into ./bin, embedding the UI built la
 	CGO_ENABLED=0 $(GO) build -trimpath -ldflags "$(LDFLAGS)" -o $(BIN_DIR)/tapyr ./cmd/tapyr
 
 .PHONY: test
+# The acceptance tests of cmd/tapyr take about 5 minutes under the race
+# detector, close to the 10 minutes go test allows a package by default on
+# a loaded machine.
 test: ## Run unit tests with the race detector
-	$(GO) test -race -count=1 ./...
+	$(GO) test -race -count=1 -timeout 20m ./...
 
 .PHONY: cover
 cover: ## Run unit tests with coverage (coverage.out)
