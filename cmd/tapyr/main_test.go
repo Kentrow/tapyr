@@ -448,6 +448,12 @@ func TestDeploymentExamples(t *testing.T) {
 	}
 }
 
+// listenTimeout bounds the wait for the first listener of background. It
+// only guards against a command that never listens: the server starts in
+// about a second under the race detector, but a loaded machine running the
+// whole suite took up to 18 seconds, more than the 10 seconds allowed before.
+const listenTimeout = time.Minute
+
 // background runs the CLI until stop is called. Servers listen on free
 // ports; the address of the first listener is returned.
 func background(t *testing.T, vars map[string]string, args ...string) (addr string, stop func() result) {
@@ -492,8 +498,8 @@ func backgroundHooks(t *testing.T, vars map[string]string, hooks *env, args ...s
 	case addr = <-addrs:
 	case code := <-done:
 		t.Fatalf("exited with %d before listening: %s", code, stderr.String())
-	case <-time.After(10 * time.Second):
-		t.Fatal("timed out waiting for the listener")
+	case <-time.After(listenTimeout):
+		t.Fatalf("timed out waiting for the listener after %s", listenTimeout)
 	}
 	return addr, func() result {
 		cancel()
