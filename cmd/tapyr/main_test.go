@@ -109,6 +109,12 @@ func TestCLI(t *testing.T) {
 			wantStdout: []string{"tapyr ", "revision:", "go:", "platform:"},
 		},
 		{
+			name:       "version with an unknown output",
+			args:       []string{"version", "--output", "yaml"},
+			wantCode:   exitFailure,
+			wantStderr: []string{`invalid --output "yaml" (want text or json)`},
+		},
+		{
 			name:       "help lists every command",
 			args:       []string{"--help"},
 			wantCode:   exitOK,
