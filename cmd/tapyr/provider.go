@@ -32,7 +32,7 @@ func newProviderListCmd(e *env, flags *globalFlags) *cobra.Command {
 				return printCatalogJSON(e, listed)
 			}
 			w := tabwriter.NewWriter(e.stdout, 0, 4, 2, ' ', 0)
-			fmt.Fprintln(w, "NAME\tVERSION\tTEMPLATES\tSIMULATOR\tSTATUS\tORIGIN")
+			fmt.Fprintln(w, "NAME\tVERSION\tTEMPLATES\tVALIDATION\tSIMULATOR\tSTATUS\tORIGIN")
 			for _, l := range listed {
 				status := "active"
 				if l.overridden {
@@ -42,8 +42,11 @@ func newProviderListCmd(e *env, flags *globalFlags) *cobra.Command {
 				if l.pkg.Simulation != nil {
 					sim = "yes"
 				}
-				fmt.Fprintf(w, "%s\t%s\t%d\t%s\t%s\t%s\n", l.pkg.Provider.Metadata.Name, l.pkg.Provider.Metadata.Version,
-					len(l.pkg.JobTemplates), sim, status, l.pkg.Origin)
+
+				validation := formatValidation(l.pkg.Provider.Metadata.Validation)
+
+				fmt.Fprintf(w, "%s\t%s\t%d\t%s\t%s\t%s\t%s\n", l.pkg.Provider.Metadata.Name, l.pkg.Provider.Metadata.Version,
+					len(l.pkg.JobTemplates), validation, sim, status, l.pkg.Origin)
 			}
 			if err := w.Flush(); err != nil {
 				return err
@@ -106,4 +109,19 @@ func userPackages(loader *config.Loader, paths []string) ([]*config.Package, err
 		pkgs = append(pkgs, found...)
 	}
 	return pkgs, nil
+}
+
+// formatValidation returns the validation label for a provider package.
+// list: pacotes validados contra a plataforma real mostram a data como
+// (YYYY-MM), pacotes apenas de simulador mostram "simulator" e pacotes sem
+// validação (pacotes de usuário podem não ter) mostram "-".
+func formatValidation(validation *config.Validation) string {
+	switch {
+	case validation == nil:
+		return "-"
+	case validation.Status == "simulator":
+		return "simulator"
+	default:
+		return "real platform (" + validation.Date + ")"
+	}
 }

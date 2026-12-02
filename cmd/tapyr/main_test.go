@@ -228,7 +228,7 @@ func TestCLI(t *testing.T) {
 			name:       "provider list",
 			args:       []string{"provider", "list"},
 			wantCode:   exitOK,
-			wantStdout: []string{"NAME", "example-sim", "0.1.0", "the built-in package"},
+			wantStdout: []string{"NAME", "VALIDATION", "example-sim", "0.1.0", "the built-in package"},
 		},
 		{
 			name:       "provider list with an unknown output",
