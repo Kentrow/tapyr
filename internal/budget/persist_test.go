@@ -52,3 +52,46 @@ func TestExportRestore(t *testing.T) {
 		t.Error("restore of known entries failed")
 	}
 }
+
+// A fixed window rolled at a provider reset starts at that reset rather
+// than at the calendar boundary (reset header, first-request windows): a
+// restart in that window must keep its consumption, not take it for a window
+// that has ended. Seen on the demo: a restart lost the monthly count of
+// teltonika-rms, whose relative reset header put the window start 250 ms
+// after midnight, and the consumption of Tapyr before the restart then
+// counted as external usage.
+func TestRestoreWindowStartedAtReset(t *testing.T) {
+	limits := `    - name: daily
+      kind: quota
+      max: 10
+      window: { period: day }
+      scope: { by: [account] }
+      sync: { resetHeader: X-Reset }`
+	clk := clock.NewFake(epoch.Add(250 * time.Millisecond))
+	before := newEngine(t, clk, limits, "")
+	// The provider says its window resets in 12 hours: at 00:00:00.250.
+	reserve(t, before, desc("a")).Done(Outcome{Status: 200, Header: http.Header{"X-Reset": {"43200"}}})
+	clk.Set(epoch.Add(13 * time.Hour))
+	for range 3 {
+		reserve(t, before, desc("a")).Done(Outcome{Status: 200})
+	}
+	entries := before.Export()
+	if len(entries) != 1 || entries[0].WindowStart.Equal(epoch.Add(12*time.Hour)) {
+		t.Fatalf("exported %+v, want one entry whose window starts at the reset", entries)
+	}
+
+	clk.Advance(time.Hour)
+	after := newEngine(t, clk, limits, "")
+	if n := after.Restore(entries); n != 1 {
+		t.Fatalf("restored %d entries, want 1", n)
+	}
+	if q := after.Quotas(); len(q) != 1 || q[0].Used != 3 {
+		t.Errorf("quota after restore = %+v, want 3 used", q)
+	}
+
+	// The next day the entry belongs to a window that has ended.
+	clk.Set(epoch.Add(37 * time.Hour))
+	if n := newEngine(t, clk, limits, "").Restore(entries); n != 0 {
+		t.Errorf("restored %d entries of a window that has ended", n)
+	}
+}

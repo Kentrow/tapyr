@@ -169,8 +169,12 @@ tapyr validate [flags]
 Print the version, revision and Go version
 
 ```text
-tapyr version
+tapyr version [flags]
 ```
+
+| Flag | Default | Description |
+|---|---|---|
+| `--output string` | `text` | output format: text or json |
 
 ## Shell completion
 

@@ -7,18 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- `tapyr provider list` shows a `VALIDATION` column: `real platform` with the date of the validation, `simulator`, or `-` for a package without validation metadata.
+
+## [0.8.1] - 2026-12-03
+
+### Fixed
+
+- A restart no longer loses the count of a quota window that started at a provider reset (reset header) instead of the calendar boundary, such as the monthly quota of `teltonika-rms`: Tapyr took its own earlier calls for usage by other clients, and could stretch its jobs or report an infeasible plan until the end of the window.
+
+## [0.8.0] - 2026-12-03
 
 ### Added
 
+- `tapyr version --output json` prints the version, the revision, the Go version and the platform as JSON, for scripts and bug reports.
 - The `example-oauth` provider package: a vendor-neutral example of the `oauth2_authorization_code` auth type, served by the simulator, the reference for packages of APIs that use the OAuth 2.0 authorization code flow.
 - `tapyr auth login <account>` runs the consent of an `oauth2_authorization_code` account once (pasted redirect URL, `--listen` or `--device`) and writes its refresh token to a file, never to the screen; the status API names the command when an account needs a new consent.
 - The simulator serves the OAuth 2.0 authorization code flow (authorize, token and device authorization endpoints, PKCE, rotating refresh tokens) for packages with the `oauth2_authorization_code` auth type.
 - The `oauth2_authorization_code` auth type renews access tokens from a refresh token, rotated or not, for APIs that use the OAuth 2.0 authorization code flow, starting from a refresh token given as an account secret ([ADR 0016](docs/adr/0016-oauth2-authorization-code.md)).
 - `tapyr provider new <name>` writes the skeleton of a provider package (one template, a simulator with its scenarios, a contract test, an example, a dashboard and a README) that passes `tapyr provider lint --catalog` as written, with `TODO` comments on what to replace.
-
-### Changed
-
-- `tapyr provider list` shows a `VALIDATION` column: `real platform` with the date of the validation, `simulator`, or `-` for a package without validation metadata.
 
 ## [0.7.1] - 2026-11-22
 
@@ -202,7 +210,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Deployment examples: a hardened systemd unit (`examples/systemd`) and Kustomize manifests for Kubernetes (`examples/kubernetes`).
 - Releases: static binaries for Linux, macOS and Windows (amd64, arm64) with SBOMs and checksums, and the multi-arch image `ghcr.io/kentrow/tapyr` (distroless, non-root), signed with cosign; the archives and the image carry the licenses and notices of the third-party software they include.
 
-[Unreleased]: https://github.com/kentrow/tapyr/compare/v0.7.1...HEAD
+[Unreleased]: https://github.com/kentrow/tapyr/compare/v0.8.1...HEAD
+[0.8.1]: https://github.com/kentrow/tapyr/compare/v0.8.0...v0.8.1
+[0.8.0]: https://github.com/kentrow/tapyr/compare/v0.7.1...v0.8.0
 [0.7.1]: https://github.com/kentrow/tapyr/compare/v0.7.0...v0.7.1
 [0.7.0]: https://github.com/kentrow/tapyr/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/kentrow/tapyr/compare/v0.5.0...v0.6.0
