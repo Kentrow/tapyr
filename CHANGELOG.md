@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-03
+
 ### Added
 
 - `tapyr version --output json` prints the version, the revision, the Go version and the platform as JSON, for scripts and bug reports.
@@ -198,7 +200,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Deployment examples: a hardened systemd unit (`examples/systemd`) and Kustomize manifests for Kubernetes (`examples/kubernetes`).
 - Releases: static binaries for Linux, macOS and Windows (amd64, arm64) with SBOMs and checksums, and the multi-arch image `ghcr.io/kentrow/tapyr` (distroless, non-root), signed with cosign; the archives and the image carry the licenses and notices of the third-party software they include.
 
-[Unreleased]: https://github.com/kentrow/tapyr/compare/v0.7.1...HEAD
+[Unreleased]: https://github.com/kentrow/tapyr/compare/v0.8.0...HEAD
+[0.8.0]: https://github.com/kentrow/tapyr/compare/v0.7.1...v0.8.0
 [0.7.1]: https://github.com/kentrow/tapyr/compare/v0.7.0...v0.7.1
 [0.7.0]: https://github.com/kentrow/tapyr/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/kentrow/tapyr/compare/v0.5.0...v0.6.0

@@ -108,7 +108,7 @@ The plan does not fit:
   4,500.
   Raise the interval of devices from 1m to 2m, or lower its priority to high so that Tapyr can slow
   it down.
-  How to fix: https://docs.tapyr.eu/0.5/troubleshooting/#quota-problems
+  How to fix: https://docs.tapyr.eu/0.8/troubleshooting/#quota-problems
 ```
 
 Read it from the top. The daily quota is 5000 calls; 500 are kept for retries, which leaves 4500 available. Listing 5 devices takes 3 pages, so polling them every minute costs 4320 calls a day, 4536 with the 5% the planner adds for retries: more than what is available on its own. The planner slowed every other job down 12 times, the most it allows, and it is still not enough. A critical job is never slowed down, so the plan does not fit, and `tapyr plan` exits with code 3: a CI would have caught it before deployment. The conclusion says what to change. You declared two jobs, and `network-devices` runs once per network of every site: Tapyr adds the two jobs that list the sites and the networks, at priority `low`. The series of the output are unknown until the jobs have run once.

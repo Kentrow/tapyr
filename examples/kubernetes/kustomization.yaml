@@ -20,4 +20,4 @@ configMapGenerator:
     files: [config.yaml]
 images:
   - name: ghcr.io/kentrow/tapyr
-    newTag: "0.7.1"
+    newTag: "0.8.0"
