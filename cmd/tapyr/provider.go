@@ -111,17 +111,19 @@ func userPackages(loader *config.Loader, paths []string) ([]*config.Package, err
 	return pkgs, nil
 }
 
-// formatValidation returns the validation label for a provider package.
-// list: pacotes validados contra a plataforma real mostram a data como
-// (YYYY-MM), pacotes apenas de simulador mostram "simulator" e pacotes sem
-// validação (pacotes de usuário podem não ter) mostram "-".
-func formatValidation(validation *config.Validation) string {
+// formatValidation returns the validation label for the provider list table.
+// Real platform validation includes the date as declared, when present.
+func formatValidation(v *config.Validation) string {
 	switch {
-	case validation == nil:
+	case v == nil:
 		return "-"
-	case validation.Status == "simulator":
+	case v.Status == "real-platform":
+		if v.Date != "" {
+			return "real platform (" + v.Date + ")"
+		}
+		return "real platform"
+	case v.Status == "simulator":
 		return "simulator"
-	default:
-		return "real platform (" + validation.Date + ")"
 	}
+	return "-"
 }

@@ -119,7 +119,9 @@ func TestFormatValidation(t *testing.T) {
 		want string
 	}{
 		{"missing", nil, "-"},
+		{"unknown status", &config.Validation{Status: "unknown"}, "-"},
 		{"simulator", &config.Validation{Status: "simulator"}, "simulator"},
+		{"real platform without date", &config.Validation{Status: "real-platform", PlatformVersion: "v1"}, "real platform"},
 		{"real platform with month", &config.Validation{Status: "real-platform", Date: "2026-11", PlatformVersion: "v1"}, "real platform (2026-11)"},
 		{"real platform with day", &config.Validation{Status: "real-platform", Date: "2026-11-10", PlatformVersion: "v1"}, "real platform (2026-11-10)"},
 	}
@@ -161,6 +163,9 @@ func TestProviderListTable(t *testing.T) {
 			t.Fatalf("got %d columns, want %d in row %q", len(fields), len(columns), row)
 		}
 		got[fields[0]] = fields[3]
+	}
+	if validation := got["example-sim"]; validation != "simulator" {
+		t.Errorf("example-sim VALIDATION = %q, want %q", validation, "simulator")
 	}
 	if diff := cmp.Diff(want, got); diff != "" {
 		t.Errorf("validation by provider (-want +got):\n%s", diff)

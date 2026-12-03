@@ -7,6 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+
 ### Added
 
 - The `example-oauth` provider package: a vendor-neutral example of the `oauth2_authorization_code` auth type, served by the simulator, the reference for packages of APIs that use the OAuth 2.0 authorization code flow.
@@ -14,6 +15,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The simulator serves the OAuth 2.0 authorization code flow (authorize, token and device authorization endpoints, PKCE, rotating refresh tokens) for packages with the `oauth2_authorization_code` auth type.
 - The `oauth2_authorization_code` auth type renews access tokens from a refresh token, rotated or not, for APIs that use the OAuth 2.0 authorization code flow, starting from a refresh token given as an account secret ([ADR 0016](docs/adr/0016-oauth2-authorization-code.md)).
 - `tapyr provider new <name>` writes the skeleton of a provider package (one template, a simulator with its scenarios, a contract test, an example, a dashboard and a README) that passes `tapyr provider lint --catalog` as written, with `TODO` comments on what to replace.
+
+### Changed
+
+- `tapyr provider list` shows a `VALIDATION` column: `real platform` with the date of the validation, `simulator`, or `-` for a package without validation metadata.
 
 ## [0.7.1] - 2026-11-22
 
@@ -45,7 +50,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- `tapyr provider list` now includes a `VALIDATION` column showing the validation status of each provider package.
 - The web UI names implicit jobs by what they list and for whom ("Networks, listed for network-devices"), as do `tapyr plan` and the status API (`items`, `discovery_for`), and explains the columns of the Plan and Jobs pages in tooltips. A scope of the whole process reads "the whole Tapyr process" instead of "each instance".
 - The Graph opens readable: framed on its content between 80% and 100% zoom instead of fitted to the window, on its top left corner when it is larger, with the wheel to scroll and wider tiles; implicit jobs carry their readable name there too.
 - The `Tapyr / Overview` dashboard names quotas by their accounts instead of their scope key, keeps its stat titles short with the details in their descriptions, shows full legends, and says "no response" and "penalty or priority" instead of "none". It needs Tapyr 0.6 or later: with an older one, its quota panels stay empty.
