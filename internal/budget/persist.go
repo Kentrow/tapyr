@@ -78,11 +78,14 @@ func (e *Engine) Restore(entries []store.LedgerEntry) int {
 		}
 		switch {
 		case l.fixed != nil:
+			// A window rolled at a provider reset starts at that reset, at
+			// or after the calendar start (roll): it is the current window
+			// as long as it started within the calendar one.
 			start, end := l.fixed.bounds(now)
-			if !entry.WindowStart.Equal(start) {
+			if entry.WindowStart.Before(start) || !entry.WindowStart.Before(end) {
 				continue // the window has ended
 			}
-			s.windowStart, s.windowEnd = start, end
+			s.windowStart, s.windowEnd = entry.WindowStart, end
 			s.used = entry.Used
 			s.history = maps.Clone(entry.Minutes)
 		case l.rolling > 0:

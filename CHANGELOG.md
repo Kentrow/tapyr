@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- A restart no longer loses the count of a quota window that started at a provider reset (reset header) instead of the calendar boundary, such as the monthly quota of `teltonika-rms`: Tapyr took its own earlier calls for usage by other clients, and could stretch its jobs or report an infeasible plan until the end of the window.
+
 ## [0.8.0] - 2026-12-03
 
 ### Added
