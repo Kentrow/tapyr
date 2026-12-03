@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.8.1] - 2026-12-03
+
 ### Fixed
 
 - A restart no longer loses the count of a quota window that started at a provider reset (reset header) instead of the calendar boundary, such as the monthly quota of `teltonika-rms`: Tapyr took its own earlier calls for usage by other clients, and could stretch its jobs or report an infeasible plan until the end of the window.
@@ -204,7 +206,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Deployment examples: a hardened systemd unit (`examples/systemd`) and Kustomize manifests for Kubernetes (`examples/kubernetes`).
 - Releases: static binaries for Linux, macOS and Windows (amd64, arm64) with SBOMs and checksums, and the multi-arch image `ghcr.io/kentrow/tapyr` (distroless, non-root), signed with cosign; the archives and the image carry the licenses and notices of the third-party software they include.
 
-[Unreleased]: https://github.com/kentrow/tapyr/compare/v0.8.0...HEAD
+[Unreleased]: https://github.com/kentrow/tapyr/compare/v0.8.1...HEAD
+[0.8.1]: https://github.com/kentrow/tapyr/compare/v0.8.0...v0.8.1
 [0.8.0]: https://github.com/kentrow/tapyr/compare/v0.7.1...v0.8.0
 [0.7.1]: https://github.com/kentrow/tapyr/compare/v0.7.0...v0.7.1
 [0.7.0]: https://github.com/kentrow/tapyr/compare/v0.6.0...v0.7.0
