@@ -16,6 +16,11 @@ before:
     - sh -c 'test -f ui/dist/app/index.html || make ui'
     # The notices of the third-party software of the binary and of the UI.
     - go run ./internal/tools/licenses -ui ui/dist/licenses.txt -out THIRD_PARTY_LICENSES
+    # Shell completion scripts included in the release packages.
+    - mkdir -p completions
+    - sh -c 'go run ./cmd/tapyr completion bash > completions/tapyr.bash'
+    - sh -c 'go run ./cmd/tapyr completion zsh > completions/_tapyr'
+    - sh -c 'go run ./cmd/tapyr completion fish > completions/tapyr.fish'
 
 builds:
   - id: tapyr
@@ -47,6 +52,7 @@ archives:
       - THIRD_PARTY_LICENSES
       - README.md
       - CHANGELOG.md
+      - completions/*
 
 # deb and rpm packages of the Linux binaries, covered by the checksums, their
 # signature and the provenance. The service is the unit of examples/systemd.
@@ -78,6 +84,12 @@ nfpms:
         dst: /usr/share/doc/tapyr/NOTICE
       - src: THIRD_PARTY_LICENSES
         dst: /usr/share/doc/tapyr/THIRD_PARTY_LICENSES
+      - src: completions/tapyr.bash
+        dst: /usr/share/bash-completion/completions/tapyr
+      - src: completions/_tapyr
+        dst: /usr/share/zsh/vendor-completions/_tapyr
+      - src: completions/tapyr.fish
+        dst: /usr/share/fish/vendor_completions.d/tapyr.fish
     scripts:
       postinstall: packaging/postinstall.sh
       preremove: packaging/preremove.sh
@@ -89,6 +101,10 @@ homebrew_casks:
   - name: tapyr
     ids: [tapyr]
     binaries: [tapyr]
+    completions:
+      bash: completions/tapyr.bash
+      zsh: completions/_tapyr
+      fish: completions/tapyr.fish
     directory: Casks
     homepage: https://tapyr.eu
     description: Declarative API-to-metrics gateway that plans and spends API quota deliberately

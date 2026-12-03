@@ -2,6 +2,7 @@
 
 Tapyr is a single static binary with the web UI embedded. Releases ship it for Linux, macOS and Windows (amd64, arm64), and as the multi-arch image `ghcr.io/kentrow/tapyr`.
 
+The deb and rpm packages and the Homebrew cask install shell completions for Bash, Zsh and Fish; the release archives include them under `completions/`.
 ## Binary
 
 Download the archive of your platform and `checksums.txt` from the [releases page](https://github.com/kentrow/tapyr/releases), check it, then put `tapyr` in your `PATH`. On Linux:
