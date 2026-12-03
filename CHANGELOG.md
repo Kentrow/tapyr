@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- `tapyr provider list` shows a `VALIDATION` column: `real platform` with the date of the validation, `simulator`, or `-` for a package without validation metadata.
+
 ## [0.8.1] - 2026-12-03
 
 ### Fixed

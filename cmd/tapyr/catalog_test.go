@@ -10,6 +10,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/google/go-cmp/cmp"
+
 	"github.com/kentrow/tapyr/internal/config"
 )
 
@@ -108,6 +110,66 @@ func validationText(v *config.Validation) string {
 		return fmt.Sprintf("Real platform (%s, %s) and simulator", v.PlatformVersion, v.Date)
 	}
 	return "Simulator only"
+}
+
+func TestFormatValidation(t *testing.T) {
+	tests := []struct {
+		name string
+		v    *config.Validation
+		want string
+	}{
+		{"missing", nil, "-"},
+		{"unknown status", &config.Validation{Status: "unknown"}, "-"},
+		{"simulator", &config.Validation{Status: "simulator"}, "simulator"},
+		{"real platform without date", &config.Validation{Status: "real-platform", PlatformVersion: "v1"}, "real platform"},
+		{"real platform with month", &config.Validation{Status: "real-platform", Date: "2026-11", PlatformVersion: "v1"}, "real platform (2026-11)"},
+		{"real platform with day", &config.Validation{Status: "real-platform", Date: "2026-11-10", PlatformVersion: "v1"}, "real platform (2026-11-10)"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if got := formatValidation(tt.v); got != tt.want {
+				t.Errorf("formatValidation(%+v) = %q, want %q", tt.v, got, tt.want)
+			}
+		})
+	}
+}
+
+func TestProviderListTable(t *testing.T) {
+	res := execute(t, nil, "provider", "list", "--provider-path", filepath.Join("testdata", "providers"))
+	if res.code != exitOK {
+		t.Fatalf("exit %d\n%s", res.code, res.stderr)
+	}
+	table, _, _ := strings.Cut(res.stdout, "\n\n")
+	header, rows, _ := strings.Cut(table, "\n")
+	columns := []string{"NAME", "VERSION", "TEMPLATES", "VALIDATION", "SIMULATOR", "STATUS", "ORIGIN"}
+	if diff := cmp.Diff(columns, strings.Fields(header)); diff != "" {
+		t.Fatalf("table header (-want +got):\n%s", diff)
+	}
+
+	_, builtin, err := newLoader()
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := map[string]string{"plan-only": "-"}
+	for _, p := range builtin {
+		m := p.Provider.Metadata
+		want[string(m.Name)] = formatValidation(m.Validation)
+	}
+	got := map[string]string{}
+	separator := regexp.MustCompile(` {2,}`)
+	for row := range strings.SplitSeq(rows, "\n") {
+		fields := separator.Split(row, -1)
+		if len(fields) != len(columns) {
+			t.Fatalf("got %d columns, want %d in row %q", len(fields), len(columns), row)
+		}
+		got[fields[0]] = fields[3]
+	}
+	if validation := got["example-sim"]; validation != "simulator" {
+		t.Errorf("example-sim VALIDATION = %q, want %q", validation, "simulator")
+	}
+	if diff := cmp.Diff(want, got); diff != "" {
+		t.Errorf("validation by provider (-want +got):\n%s", diff)
+	}
 }
 
 // TestProviderListJSON keeps the catalog output of the built-in packages, an
