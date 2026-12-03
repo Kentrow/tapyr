@@ -88,6 +88,10 @@ nfpms:
         dst: /usr/share/bash-completion/completions/tapyr
       - src: completions/_tapyr
         dst: /usr/share/zsh/vendor-completions/_tapyr
+        packager: deb
+      - src: completions/_tapyr
+        dst: /usr/share/zsh/site-functions/_tapyr
+        packager: rpm
       - src: completions/tapyr.fish
         dst: /usr/share/fish/vendor_completions.d/tapyr.fish
     scripts:

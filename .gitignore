@@ -2,6 +2,7 @@
 /bin/
 /dist/
 /completions/
+
 # Runtime state
 /data/
 *.db
