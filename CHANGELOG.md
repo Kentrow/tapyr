@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Shell completions for Bash, Zsh and Fish are included in the deb and rpm packages, the Homebrew cask and the release archives.
+- `tapyr validate --output json` prints the validation result as one JSON object with `valid`, `errors`, `warnings` and, when valid, `summary`, for scripts and editors; the exit code is unchanged.
 
 ### Changed
 

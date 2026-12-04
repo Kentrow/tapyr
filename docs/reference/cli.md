@@ -153,7 +153,7 @@ tapyr sim [flags]
 
 ## tapyr validate
 
-Load the configuration, validate every document against its JSON Schema, check references and semantic rules, and report every error as file:line:column. Exit code 2 when the configuration is invalid.
+Load the configuration, validate every document against its JSON Schema, check references and semantic rules, and report every error as file:line:column. Exit code 2 when the configuration is invalid. --output json prints the result as one JSON object instead of text.
 
 ```text
 tapyr validate [flags]
@@ -162,6 +162,7 @@ tapyr validate [flags]
 | Flag | Default | Description |
 |---|---|---|
 | `--check-secrets` |  | also check that every referenced secret (environment variable or file) is set and not empty |
+| `--output string` | `text` | output format: text or json |
 | `--provider-path string` |  | directory of provider packages, repeatable, after the providerPaths of the configuration |
 
 ## tapyr version
