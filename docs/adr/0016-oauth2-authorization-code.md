@@ -9,7 +9,7 @@ Many metric-oriented APIs outside networking authenticate with the OAuth 2.0 aut
 
 Tapyr already runs one such flow, in Go: the `aruba_central_classic` plugin renews access tokens with **rotating** refresh tokens (every refresh returns a new refresh token and invalidates the previous one). Its rules were verified against the real platform: start from a refresh token given as a secret, refresh before expiry, write the new pair to the state store **before** using it, serialize refreshes, let a changed bootstrap secret (detected by its hash) replace the stored pair, and report the re-bootstrap condition (`tapyr_auth_reauth_required`, `/readyz`, the status API). What it lacks for other APIs is a way to obtain the first refresh token: Aruba Central generates one in its UI, other vendors only issue it at the end of a consent in a browser.
 
-"Declarative first" asks that a package for such an API be YAML only. The roadmap puts this in v0.8 ([roadmap](../roadmap.md#v08-more-apis)).
+"Declarative first" asks that a package for such an API be YAML only. The roadmap put this in v0.8, released in 0.8.0 ([changelog](../../CHANGELOG.md#080---2026-12-03)).
 
 Constraints:
 
