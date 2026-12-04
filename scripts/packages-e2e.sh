@@ -15,7 +15,8 @@ case "$(uname -m)" in
 esac
 
 # The checks, run inside the container: INSTALL, UPGRADE, REMOVE and PURGE are
-# the commands of the package manager.
+# the commands of the package manager. ZSH_COMPLETION is the path of the zsh
+# completion file for the distribution.
 checks() {
   cat <<'INNER'
 set -uo pipefail
@@ -28,6 +29,9 @@ $INSTALL || fail "install"
 tapyr version | head -1
 test -f /usr/lib/systemd/system/tapyr.service || fail "no unit"
 test -f /etc/tapyr/config.yaml.example || fail "no example"
+test -f /usr/share/bash-completion/completions/tapyr || fail "no bash completion"
+test -f /usr/share/fish/vendor_completions.d/tapyr.fish || fail "no fish completion"
+test -f "$ZSH_COMPLETION" || fail "no zsh completion"
 [ "$(systemctl is-enabled tapyr)" = disabled ] || fail "the service must not be enabled by the install"
 if systemctl is-active -q tapyr; then fail "the service must not start by itself"; fi
 
@@ -83,9 +87,9 @@ echo "removed: configuration and state store kept"
 INNER
 }
 
-# run_distro <name> <image setup> <package> <install> <upgrade> <remove> <purge>
+# run_distro <name> <image setup> <package> <install> <upgrade> <remove> <purge> <zsh completion>
 run_distro() {
-  local name="$1" dockerfile="$2" pkg="$3" install="$4" upgrade="$5" remove="$6" purge="$7"
+  local name="$1" dockerfile="$2" pkg="$3" install="$4" upgrade="$5" remove="$6" purge="$7" zsh_completion="$8"
   local c="tapyr-pkg-$name"
   [[ -f "$pkg" ]] || { echo "no package $pkg" >&2; exit 1; }
   echo "== $name: $(basename "$pkg")"
@@ -97,17 +101,19 @@ run_distro() {
   docker exec "$c" timeout 60 systemctl is-system-running --wait >/dev/null 2>&1 || true
   docker cp "$pkg" "$c:/root/$(basename "$pkg")"
   local p="/root/$(basename "$pkg")"
-  checks | docker exec -i -e INSTALL="$install $p" -e UPGRADE="$upgrade $p" -e REMOVE="$remove" -e PURGE="$purge" "$c" bash -s
+  checks | docker exec -i -e INSTALL="$install $p" -e UPGRADE="$upgrade $p" -e REMOVE="$remove" -e PURGE="$purge" -e ZSH_COMPLETION="$zsh_completion" "$c" bash -s
 }
 
 run_distro debian "FROM debian:13-slim
 RUN apt-get update -qq && apt-get install -y -qq --no-install-recommends systemd systemd-sysv curl ca-certificates procps
 CMD [\"/sbin/init\"]" \
-  "$(ls "$dist"/tapyr_*_linux_"$arch".deb)" "dpkg -i" "dpkg -i" "dpkg -r tapyr" "dpkg -P tapyr"
+  "$(ls "$dist"/tapyr_*_linux_"$arch".deb)" "dpkg -i" "dpkg -i" "dpkg -r tapyr" "dpkg -P tapyr" \
+  "/usr/share/zsh/vendor-completions/_tapyr"
 
 run_distro fedora "FROM fedora:43
 RUN dnf install -y -q systemd curl procps-ng
 CMD [\"/usr/sbin/init\"]" \
-  "$(ls "$dist"/tapyr_*_linux_"$arch".rpm)" "rpm -i" "rpm -U --replacepkgs" "rpm -e tapyr" "true"
+  "$(ls "$dist"/tapyr_*_linux_"$arch".rpm)" "rpm -i" "rpm -U --replacepkgs" "rpm -e tapyr" "true" \
+  "/usr/share/zsh/site-functions/_tapyr"
 
 echo "packages e2e passed"

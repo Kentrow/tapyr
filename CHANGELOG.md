@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Shell completions for Bash, Zsh and Fish are included in the deb and rpm packages, the Homebrew cask and the release archives.
+
 ### Changed
 
 - `tapyr provider list` shows a `VALIDATION` column: `real platform` with the date of the validation, `simulator`, or `-` for a package without validation metadata.
