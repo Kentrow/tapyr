@@ -9,7 +9,7 @@ Common exit codes: `0` success, `1` usage error or internal error, `2` invalid c
 | Command | Purpose | Exit codes |
 |---|---|---|
 | `tapyr run` | Run the collector (server, scheduler, outputs) | 0 on clean shutdown, 1 on fatal error |
-| `tapyr validate [--check-secrets] [--provider-path DIR ...]` | Load, schema-validate, semantic-validate, compile CEL; optionally resolve secrets | 0 valid, 2 invalid (errors with file:line:column) |
+| `tapyr validate [--check-secrets] [--output text\|json] [--provider-path DIR ...]` | Load, schema-validate, semantic-validate, compile CEL; optionally resolve secrets; `--output json` prints one object with `valid`, `errors` (each with `file`, `line`, `column`, `path` and `message`, leaving out what is unknown), `warnings` and, when valid, `summary` | 0 valid, 2 invalid (errors with file:line:column) |
 | `tapyr plan [--fanout tmpl=N ...] [--output table\|json] [--provider-path DIR ...]` | Compute effective intervals and projected consumption per quota scope, offline. Uses the state store inventory and run history if present | 0 feasible, 3 infeasible |
 | `tapyr sim ...` | Run provider simulators (see `08-simulator.md`) | |
 | `tapyr record --job J [--job ...] --out DIR [--anonymize FILE] [--provider-path DIR ...]` | Run jobs once and record their responses, anonymized (see `08-simulator.md`) | 0 ok, 1 error, 2 invalid configuration |
