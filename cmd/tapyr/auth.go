@@ -15,6 +15,7 @@ import (
 	"net/http"
 	"net/url"
 	"os"
+	"strconv"
 	"strings"
 	"time"
 
@@ -384,7 +385,13 @@ func (f *loginFlow) listenRedirect(ctx context.Context, e *env, authorize, state
 			msg = "Tapyr could not use this authorization: " + err.Error()
 		}
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
-		fmt.Fprintf(w, "<!doctype html><title>Tapyr</title><p>%s</p>\n", html.EscapeString(msg))
+		page := fmt.Sprintf("<!doctype html><title>Tapyr</title><p>%s</p>\n", html.EscapeString(msg))
+		// The server closes once the result is read: send the whole page
+		// first, with its length so that it is complete without the end of
+		// the handler.
+		w.Header().Set("Content-Length", strconv.Itoa(len(page)))
+		_, _ = io.WriteString(w, page)
+		_ = http.NewResponseController(w).Flush()
 		select {
 		case results <- result{code, err}:
 		default:
