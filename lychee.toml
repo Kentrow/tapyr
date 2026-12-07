@@ -9,6 +9,8 @@ exclude = [
   '^https?://localhost(:[0-9]+)?',
   '^https?://.*example\.com',
   '^https?://.*\.invalid',
+  # Badge images: shields.io answers 408 when it is slow
+  '^https://img\.shields\.io/',
 ]
 
 # Modest concurrency and retries to avoid rate-limiting vendor documentation
