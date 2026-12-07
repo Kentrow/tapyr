@@ -16,6 +16,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `tapyr provider list` shows a `VALIDATION` column: `real platform` with the date of the validation, `simulator`, or `-` for a package without validation metadata.
 
+### Fixed
+
+- `tapyr auth login --listen` always sends its confirmation page before it stops listening: the browser could show a connection error although Tapyr had received the authorization.
+
 ## [0.8.1] - 2026-12-03
 
 ### Fixed

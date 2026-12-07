@@ -542,3 +542,59 @@ func TestAuthLoginListenIgnoresStrayRequests(t *testing.T) {
 	}
 	refreshWorks(t, ls)
 }
+
+// slowListener delays the writes of its connections.
+type slowListener struct{ net.Listener }
+
+func (l slowListener) Accept() (net.Conn, error) {
+	c, err := l.Listener.Accept()
+	if err != nil {
+		return nil, err
+	}
+	return slowConn{c}, nil
+}
+
+type slowConn struct{ net.Conn }
+
+func (c slowConn) Write(p []byte) (int, error) {
+	time.Sleep(100 * time.Millisecond)
+	return c.Conn.Write(p)
+}
+
+func TestListenRedirectSendsThePageBeforeClosing(t *testing.T) {
+	// The server of --listen closes as soon as the code is received: the
+	// browser must have its page by then, even on a slow connection.
+	l, err := (&net.ListenConfig{}).Listen(context.Background(), "tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	redirect := &url.URL{Scheme: "http", Host: l.Addr().String(), Path: "/callback"}
+	e := &env{stdout: io.Discard, clock: clock.Real(), listen: func(context.Context, string, string) (net.Listener, error) {
+		return slowListener{l}, nil
+	}}
+	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
+	defer cancel()
+	type page struct {
+		body string
+		err  error
+	}
+	pages := make(chan page, 1)
+	go func() {
+		req, _ := http.NewRequestWithContext(ctx, http.MethodGet, redirect.String()+"?code=sim-code&state=st", http.NoBody)
+		resp, err := http.DefaultClient.Do(req)
+		if err != nil {
+			pages <- page{err: err}
+			return
+		}
+		defer resp.Body.Close()
+		body, err := io.ReadAll(resp.Body)
+		pages <- page{string(body), err}
+	}()
+	code, err := (&loginFlow{redirectURL: redirect}).listenRedirect(ctx, e, "http://127.0.0.1/authorize", "st")
+	if err != nil || code != "sim-code" {
+		t.Fatalf("listenRedirect() = %q, %v", code, err)
+	}
+	if p := <-pages; p.err != nil || !strings.Contains(p.body, "close this window") {
+		t.Errorf("page %q, error %v", p.body, p.err)
+	}
+}
