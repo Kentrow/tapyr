@@ -20,21 +20,21 @@ Juniper Mist and Cisco ThousandEyes, ideas of this page, are built-in packages s
 | Provider | Metrics of interest | Limit pattern | Notes |
 |---|---|---|---|
 | VirusTotal | Reputation of own IPs/domains | Three simultaneous quotas: per minute, per day (reset 00:00 UTC), per month (reset 00:00 UTC on the 1st); v2 signals exhaustion with 204, v3 with 429 | Multi-window quotas exist; v2 needs rate limiting signaled by a 204 |
-| Shodan | Exposure of own IP ranges | Monthly query credits | Needs a request cost (credits) |
+| Shodan | Exposure of own IP ranges | Monthly query credits, spent by search pages; host lookups are free | A quota limited to the search endpoint by `appliesTo` counts the credits ([ADR 0017](adr/0017-request-cost.md)) |
 | AbuseIPDB | Reports on own IPs | Daily checks quota | |
 
 ## Internet measurement
 
 | Provider | Metrics of interest | Limit pattern | Notes |
 |---|---|---|---|
-| RIPE Atlas | Latency, traceroutes, DNS from probes | Credits per measurement, daily spending cap | Needs a request cost (credits) |
+| RIPE Atlas | Latency, traceroutes, DNS from probes | Credits spent by scheduling measurements, daily spending cap | Reading results only: scheduling a measurement is a write, which Tapyr never sends |
 | RIPEstat, PeeringDB, Cloudflare Radar | Prefix visibility, routing, Internet health | Fair-use or per-minute limits, verify | |
 
 ## Cloud, costs and AI
 
 | Provider | Metrics of interest | Limit pattern | Notes |
 |---|---|---|---|
-| AWS Cost Explorer | Spend by service, account, tag | Each request is billed | Needs a request cost, in currency |
+| AWS Cost Explorer | Spend by service, account, tag | Each request is billed, at the same price | A quota in requests is enough; SigV4 signing is not a declared auth |
 | Microsoft Graph, Azure Resource Graph | Intune compliance, Entra sign-ins, resources | Throttling with `Retry-After`, per-tenant and per-app limits | |
 | OVHcloud, Scaleway | Consumption, invoices, quotas | Verify | |
 | LLM usage APIs (OpenAI, Anthropic admin APIs, LiteLLM) | Tokens, spend per key or team | Verify | Very topical |
@@ -43,7 +43,7 @@ Juniper Mist and Cisco ThousandEyes, ideas of this page, are built-in packages s
 
 | Provider | Metrics of interest | Limit pattern | Notes |
 |---|---|---|---|
-| GitHub | Actions runs and durations, PRs, security alerts | REST hourly budget; GraphQL points budget with variable cost per query (returned in the response) | GraphQL needs a request cost settled from the response |
+| GitHub | Actions runs and durations, PRs, security alerts | REST hourly budget; GraphQL points budget with variable cost per query (returned in the response) | GraphQL needs a cost settled from the response, not supported ([ADR 0017](adr/0017-request-cost.md)) |
 | GitLab | Pipeline durations, runner queues | Per-user and per-IP limits, verify | |
 | Okta, Entra ID | Failed sign-ins, MFA | Per-endpoint limits with `X-Rate-Limit-*` headers | |
 
@@ -63,7 +63,7 @@ Most of the APIs above fit the configuration model as it is: rate, concurrency, 
 
 | Gap | Today | Needed by |
 |---|---|---|
-| Request cost | A quota counts one unit per request | GitHub GraphQL (points per query, returned in the response), RIPE Atlas (credits per measurement), AWS Cost Explorer (every request is billed), Shodan (query credits) |
+| Request cost | A quota counts one unit per request; [ADR 0017](adr/0017-request-cost.md) decides a fixed cost per endpoint, added with the first package that needs it, and leaves out a cost settled from the response | Quotas in units per method (YouTube Data API); a variable cost: GitHub GraphQL (points per query, returned in the response) |
 | Quota windows aligned on any duration | A fixed window is a calendar period (minute, hour, day, week, month) | Strava (15 minutes, reset at :00, :15, :30 and :45) |
 | Quota sync from expressions | The limit, the remaining and the reset come from one header each | Strava (two windows packed in one header), APIs that report their quota in the body |
 | Rate limiting signaled other than by a status | `errors.rateLimited` matches HTTP statuses | VirusTotal v2 (204 without a body), APIs answering 200 with an error object |
