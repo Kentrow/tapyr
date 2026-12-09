@@ -153,6 +153,12 @@ After each response, the engine reads the `sync` headers of every applicable quo
 
 Headers are matched case-insensitively. Missing headers are ignored silently.
 
+## Request cost
+
+A quota limit counts one unit per granted request, whatever the request. An API that counts something else (points per query, units per method, credits) has no cost to declare yet: [ADR 0017](../adr/0017-request-cost.md) decides its shape, a list of `appliesTo` filters with a number of units on the quota limit, implemented with the first package that needs it.
+
+Until then, an API that counts points can be tried with `max` in points and `sync.remainingHeader` on the provider's header in points. Header sync corrects the remaining budget after every response, but the difference between the real cost and the one unit counted shows as external consumption (`tapyr_budget_external_usage`), the planner projects it as another client's to the reset, and a burst between two responses can overshoot by the cost it did not count. Endpoints of one fixed cost and free ones are declared today with a quota limited to the costly endpoints by `appliesTo`.
+
 ## 429 handling
 
 When a response matches `errors.rateLimited`:

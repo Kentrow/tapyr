@@ -25,7 +25,7 @@ Packages stay simple to maintain: an API with public documentation and an auth T
 
 ### v0.9: ready for 1.0
 
-- The engine features that change how limits are declared, decided before the format is frozen ([engine gaps](provider-ideas.md#engine-gaps)): a cost per request (an ADR first), quota windows aligned on any duration, quota sync from expressions, rate limiting signaled other than by a status.
+- The engine features that change how limits are declared, decided before the format is frozen ([engine gaps](provider-ideas.md#engine-gaps)): quota windows aligned on any duration, quota sync from expressions, rate limiting signaled other than by a status. The cost per request is decided ([ADR 0017](adr/0017-request-cost.md)): an optional field, added with the first package that needs it.
 - A review of the whole configuration format, which becomes `tapyr/v1beta1`, with a migration of the `v1alpha1` files that says what changed.
 - A security review: secrets and redaction, the HTTP surface, the state store.
 
