@@ -51,7 +51,7 @@ func (c *compiler) compileTLS(a *config.Account) {
 		sum.Write(pem)
 	}
 	if t.InsecureSkipVerify {
-		cfg.InsecureSkipVerify = true // explicit per-account opt-in, logged at every load
+		cfg.InsecureSkipVerify = true //nolint:gosec // G402: explicit per-account opt-in, logged at every load.
 	}
 	if c.graph.TLS == nil {
 		c.graph.TLS = map[string]*AccountTLS{}
