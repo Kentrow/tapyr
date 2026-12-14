@@ -20,6 +20,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `tapyr auth login --listen` always sends its confirmation page before it stops listening: the browser could show a connection error although Tapyr had received the authorization.
 
+### Security
+
+- Built with Go 1.27.5 and `golang.org/x/net` v0.64.0, which fix denial of service issues in `net/http`, HTTP/2, `encoding/json` and `mime/multipart` (GO-2026-7037, 7038, 7039, 7049, 7051 and 7052).
+
 ## [0.8.1] - 2026-12-03
 
 ### Fixed
