@@ -23,7 +23,7 @@ New packages do not wait for a release. The next ones are network packages that 
 
 Packages stay simple to maintain: an API with public documentation and an auth Tapyr already declares. An API that needs a license negotiation or an approval from its vendor is not taken on. [Provider ideas](provider-ideas.md) keeps the other candidates.
 
-### v0.9: ready for 1.0
+### v0.10: ready for 1.0
 
 - The engine features that change how limits are declared, decided before the format is frozen ([engine gaps](provider-ideas.md#engine-gaps)): quota windows aligned on any duration, quota sync from expressions, rate limiting signaled other than by a status. The cost per request is decided ([ADR 0017](adr/0017-request-cost.md)): an optional field, added with the first package that needs it.
 - A review of the whole configuration format, which becomes `tapyr/v1beta1`, with a migration of the `v1alpha1` files that says what changed.
