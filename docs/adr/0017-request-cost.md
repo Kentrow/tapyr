@@ -39,7 +39,7 @@ An API that counts points can be declared today, with a known flaw: `max` in poi
 
    The first matching entry gives the cost. `max`, the used count, the remaining budget, the share (`budget.share`) and the retry reserve are all in units of the limit; header sync already reads them in the provider's unit. The engine reserves `units` instead of 1, the planner multiplies calls by their cost, and the enforcer of the simulator charges the same units, so one definition still drives both consumers. The ledger needs no change: it already stores counts.
 
-3. **It is implemented with the first package that needs it**, not before: the field is optional and defaults to the current behavior, so adding it to `tapyr/v1beta1` or to a later minor version of the format breaks no file. It is not a blocker of v0.9.
+3. **It is implemented with the first package that needs it**, not before: the field is optional and defaults to the current behavior, so adding it to `tapyr/v1beta1` or to a later minor version of the format breaks no file. It is not a blocker of the format review before 1.0.
 
 4. **A cost settled from the response (a variable cost) is not supported.** It is reconsidered only with an accepted package that needs it, such as GitHub GraphQL, and together with the quota sync from expressions of the [engine gaps](../provider-ideas.md#engine-gaps); it would extend an entry of `costs` (an estimate in `units`, an expression for the actual cost), without changing decision 1 or 2.
 
@@ -55,7 +55,7 @@ An API that counts points can be declared today, with a known flaw: `max` in poi
 
 ## Consequences
 
-- No engine change in v0.9; the roadmap no longer lists the request cost among its blockers.
+- No engine change before the format review; the roadmap no longer lists the request cost among its blockers.
 - A package that needs a fixed cost per endpoint starts with an issue that implements decision 2: the engine and the enforcer, the planner, the property tests with costs, a `tapyr provider lint` rule (a cost above `max` makes the quota unusable), the schema and the spec.
 - APIs with a variable cost stay out of the catalog until decision 4 is revisited.
 - Sources: [GitHub GraphQL rate limits](https://docs.github.com/en/graphql/overview/rate-limits-and-query-limits-for-the-graphql-api), [YouTube Data API quota costs](https://developers.google.com/youtube/v3/determine_quota_cost), [Shodan credit types](https://help.shodan.io/the-basics/credit-types-explained), [RIPE Atlas credits](https://atlas.ripe.net/docs/getting-started/credits/).
