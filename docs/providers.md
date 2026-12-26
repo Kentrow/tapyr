@@ -14,6 +14,7 @@ The [provider catalog](https://tapyr.eu/providers/) on tapyr.eu presents the sam
 | [`cisco-thousandeyes`](../providers/cisco-thousandeyes/README.md) | Cisco ThousandEyes API v7 (tests, agents, network results) | Official | Simulator only |
 | [`example-oauth`](../providers/example-oauth/README.md) | Vendor-neutral example of the oauth2_authorization_code auth type, served by tapyr sim, for development, tests and demos | Official | Simulator only |
 | [`example-sim`](../providers/example-sim/README.md) | Vendor-neutral example API, served by tapyr sim, for development, tests and demos | Official | Simulator only |
+| [`github`](../providers/github/README.md) | GitHub REST API (repositories, GitHub Actions workflow runs, rate limits) | Official | Simulator only |
 | [`juniper-mist`](../providers/juniper-mist/README.md) | Juniper Mist cloud REST API (access points, switches, WAN edge) | Official | Simulator only |
 | [`meraki-dashboard`](../providers/meraki-dashboard/README.md) | Cisco Meraki Dashboard API v1 | Official | Real platform (Dashboard API v1, 2026-11-07) and simulator |
 | [`teltonika-rms`](../providers/teltonika-rms/README.md) | Teltonika Remote Management System (RMS) cloud API | Official | Real platform (RMS API v3-BETA, 2026-11) and simulator |

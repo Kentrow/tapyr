@@ -9,7 +9,7 @@ From v0.1.0 to v0.9, Tapyr grew from the first pipeline to a complete gateway:
 - **Budget engine and planner**: rate, concurrency and quota limits with scopes, quota headers, 429 penalties, retries and circuit breakers; a planner that stretches intervals to fit, offline (`tapyr plan`) and while running; series per output and a series limit ([ADR 0014](adr/0014-output-series.md)); jobs whose metrics no output keeps make no API call ([ADR 0013](adr/0013-unconsumed-jobs.md)).
 - **Collection**: declarative auth (header, bearer, basic, OAuth 2.0 client credentials and authorization code, session login) and an auth plugin for rotating refresh tokens, every common pagination, discovery fan-out with an inventory cache, multi-target accounts, hot reload.
 - **Outputs**: Prometheus exposition, remote write and OTLP, processing rules per output ([ADR 0012](adr/0012-output-processing.md)), and a disk buffer for the push outputs ([ADR 0015](adr/0015-persistent-output-buffer.md)).
-- **Providers**: seven vendor packages and two examples, five of them validated against real platforms (Cisco Meraki, Aruba Central, Teltonika RMS and RutOS, UniFi Site Manager); a simulator for every package; `tapyr provider new`, `show`, `lint` and the catalog metadata ([ADR 0011](adr/0011-provider-ecosystem.md)).
+- **Providers**: eight vendor packages and two examples, five of them validated against real platforms (Cisco Meraki, Aruba Central, Teltonika RMS and RutOS, UniFi Site Manager); a simulator for every package; `tapyr provider new`, `show`, `lint` and the catalog metadata ([ADR 0011](adr/0011-provider-ecosystem.md)).
 - **Operations**: read-only web UI, status API, self-metrics, Grafana dashboards, example alerts, a glossary, and a public demo on simulated data.
 - **Distribution**: static binaries, multi-arch image, Helm chart, deb and rpm packages, Homebrew, cosign signatures and SLSA provenance, documentation on docs.tapyr.eu.
 
@@ -25,7 +25,7 @@ Packages stay simple to maintain: an API with public documentation and an auth T
 
 ### v0.10: ready for 1.0
 
-- Rate limiting recognized by an expression on the response, for APIs that signal it with a 200 or a 403, with a `github` package as its first user. The other [engine gaps](provider-ideas.md#engine-gaps) are decided ([ADR 0017](adr/0017-request-cost.md), [ADR 0018](adr/0018-engine-gaps.md)): optional fields, added with the first package that needs them.
+- Rate limiting recognized by an expression on the response, for APIs that signal it with a 200 or a 403, with the `github` package as its first user. The other [engine gaps](provider-ideas.md#engine-gaps) are decided ([ADR 0017](adr/0017-request-cost.md), [ADR 0018](adr/0018-engine-gaps.md)): optional fields, added with the first package that needs them.
 - A review of the whole configuration format, which becomes `tapyr/v1beta1`, with a migration of the `v1alpha1` files that says what changed.
 - A security review: secrets and redaction, the HTTP surface, the state store.
 

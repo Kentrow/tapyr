@@ -11,6 +11,7 @@ The built-in provider packages. Each section was checked against the vendor docu
 | `juniper-mist` | Cloud, hourly quota per token, regional clouds | Simulator only (docs + public OpenAPI spec) | Validates header auth with a format, page pagination, hourly windows |
 | `cisco-thousandeyes` | Cloud, per-minute quota per organization starting at the first request | Simulator only (docs + official SDKs) | Validates windows followed through the reset header, source timestamps per round, optional query params |
 | `unifi-site-manager` | Cloud, one API key for every console of a UI account, rate limit per key | Real account, read-only (November 2026) + simulator | Validates cursor pagination in the body, windows published late with source timestamps, several item kinds from one response |
+| `github` | Cloud, hourly quota per user, 403 over a limit | Simulator only (docs) | Validates rate limiting recognized by the content of a response, a free endpoint outside the quota |
 
 ---
 
@@ -152,6 +153,21 @@ UniFi Site Manager API v1. Checked in November 2026 against the [Getting Started
   - `unifi-isp-metrics` (`GET /v1/isp-metrics/5m?beginTimestamp=<now - 1h>`, windows published about 30 minutes late, stamped with their start);
   - `unifi-isp-metrics-hourly` (`GET /v1/isp-metrics/1h`, optional).
 - **Deliverables**: provider package, synthetic simulator (the lists paginate themselves with a body cursor), scenarios, dashboard, contract test. No e2e test.
+
+## github
+
+GitHub REST API, version `2026-03-10`. Written in December 2026 from the [REST documentation](https://docs.github.com/en/rest); not run against GitHub yet.
+
+- **Auth**: a personal access token as a bearer token, fine-grained with Metadata and Actions in read.
+- **Base URL**: `https://api.github.com` (account param `baseURL`).
+- **Rate limits** ([documentation](https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api)):
+  - 5,000 requests an hour per user, all tokens together: `kind: quota`, `max: auto`, `scope: { by: [credential] }`, synced from `X-RateLimit-Limit`, `-Remaining` and `-Reset`; `GET /rate_limit` is free, so `appliesTo` lists the endpoints that count;
+  - secondary limits: 900 points a minute per endpoint (1 per GET) and 100 concurrent requests;
+  - over a limit, 403 or 429, `Retry-After` being optional. A 403 is also a missing permission: `errors.rateLimited.when` tells them apart ([ADR 0018](../adr/0018-engine-gaps.md)).
+- **Pagination**: `Link` header, `per_page` up to 100.
+- **Budget strategy**: one request per repository and run for all its workflows (the last 100 runs of the default branch), rather than one per workflow.
+- **Templates** (metrics in the [package README](../../providers/github/README.md)): `github-repositories` (`GET /user/repos`, inventory), `github-workflow-runs` (`GET /repos/{owner}/{repo}/actions/runs`), `github-rate-limits` (`GET /rate_limit`).
+- **Deliverables**: provider package, synthetic simulator answering 403 over a limit, scenarios (`hour-burst`: the quota spent by another client), dashboard, contract test. No e2e test.
 
 ## Provider package checklist (definition of done)
 

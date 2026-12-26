@@ -1,0 +1,16 @@
+{{- /* GET /user/repos: repo-4 is archived, repo-6 is a fork */ -}}
+[
+{{- range $i, $r := items "repositories" }}{{ if $i }},{{ end }}
+{{- $owner := "example-org" }}{{ if ge $i 4 }}{{ $owner = "example-user" }}{{ end }}
+{{- $name := printf "repo-%d" (add $i 1) }}
+  {"id": {{ add 1000 $i }}, "name": "{{ $name }}", "full_name": "{{ $owner }}/{{ $name }}",
+   "owner": {"login": "{{ $owner }}", "id": {{ if ge $i 4 }}1{{ else }}2{{ end }}, "type": "{{ if ge $i 4 }}User{{ else }}Organization{{ end }}"},
+   "private": {{ if eq $i 1 }}true{{ else }}false{{ end }}, "visibility": "{{ if eq $i 1 }}private{{ else }}public{{ end }}",
+   "description": null, "fork": {{ if eq $i 5 }}true{{ else }}false{{ end }}, "archived": {{ if eq $i 3 }}true{{ else }}false{{ end }}, "disabled": false,
+   "default_branch": "main", "language": {{ if eq $i 2 }}null{{ else }}"{{ pick $r "language" "Go" "TypeScript" "Python" }}"{{ end }},
+   "stargazers_count": {{ num $r "stars" 0 900 }}, "watchers_count": {{ num $r "stars" 0 900 }}, "forks_count": {{ num $r "forks" 0 60 }},
+   "open_issues_count": {{ num $r "issues" 0 40 }}, "size": {{ num $r "size" 100 90000 }},
+   "created_at": "2025-03-01T09:00:00Z", "updated_at": {{ json (ts "2006-01-02T15:04:05Z" (ago (printf "%dh" (num $r "pushed" 1 200)))) }},
+   "pushed_at": {{ json (ts "2006-01-02T15:04:05Z" (ago (printf "%dh" (num $r "pushed" 1 200)))) }}}
+{{- end }}
+]

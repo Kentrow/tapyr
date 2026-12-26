@@ -36,6 +36,7 @@ nav:
       - providers/juniper-mist/README.md
       - providers/cisco-thousandeyes/README.md
       - providers/unifi-site-manager/README.md
+      - providers/github/README.md
       - providers/example-sim/README.md
       - providers/example-oauth/README.md
       - docs/provider-ideas.md

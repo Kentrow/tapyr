@@ -43,7 +43,7 @@ Juniper Mist and Cisco ThousandEyes, ideas of this page, are built-in packages s
 
 | Provider | Metrics of interest | Limit pattern | Notes |
 |---|---|---|---|
-| GitHub | Actions runs and durations, PRs, security alerts | REST hourly budget; GraphQL points budget with variable cost per query (returned in the response) | GraphQL needs a cost settled from the response, not supported ([ADR 0017](adr/0017-request-cost.md)) |
+| GitHub (more than the [`github`](../providers/github/README.md) package) | Pull requests, security alerts, self-hosted runners | REST hourly budget; GraphQL points budget with variable cost per query (returned in the response) | GraphQL needs a cost settled from the response, not supported ([ADR 0017](adr/0017-request-cost.md)) |
 | GitLab | Pipeline durations, runner queues | Per-user and per-IP limits, verify | |
 | Okta, Entra ID | Failed sign-ins, MFA | Per-endpoint limits with `X-Rate-Limit-*` headers | |
 

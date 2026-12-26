@@ -1,0 +1,33 @@
+apiVersion: tapyr/v1alpha1
+kind: JobTemplate
+metadata:
+  name: github-rate-limits
+spec:
+  provider: github
+  # Free: the request does not count against the hourly quota.
+  defaultInterval: 5m
+  defaultPriority: low
+  request:
+    path: /rate_limit
+  pagination:
+    type: none
+  extract:
+    items: "response.body.resources.map(name, {'resource': name, 'state': response.body.resources[name]})"
+    metrics:
+      - name: github_rate_limit_max
+        help: Requests (points for graphql) allowed in the current window of the rate limit
+        value: item.state.limit
+        labels: { resource: item.resource }
+      - name: github_rate_limit_used
+        help: Requests (points for graphql) used in the current window, by every client of the user
+        value: item.state.used
+        labels: { resource: item.resource }
+      - name: github_rate_limit_remaining
+        help: Requests (points for graphql) left in the current window of the rate limit
+        value: item.state.remaining
+        labels: { resource: item.resource }
+      - name: github_rate_limit_reset_timestamp_seconds
+        help: End of the current window of the rate limit
+        unit: seconds
+        value: item.state.reset
+        labels: { resource: item.resource }

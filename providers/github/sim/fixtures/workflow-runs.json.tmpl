@@ -1,0 +1,31 @@
+{{- /* GET /repos/{owner}/{repo}/actions/runs, newest first: a run starts every
+       20 minutes, ci.yml, lint.yml and release.yml in turn; repo-3 has no
+       workflow */ -}}
+{{- $now := unix .now -}}
+{{- $slot := sub $now (mod $now 1200) -}}
+{{- $vars := .vars -}}
+{{- $r := index (items "repositories") 0 -}}
+{{- range $i, $x := items "repositories" }}{{ if eq (printf "repo-%d" (add $i 1)) $vars.repo }}{{ $r = $x }}{{ end }}{{ end -}}
+{{- if eq $vars.repo "repo-3" -}}
+{"total_count": 0, "workflow_runs": []}
+{{- else -}}
+{"total_count": 12, "workflow_runs": [
+{{- range $i := seq 12 }}{{ if $i }},{{ end }}
+{{- $start := sub $slot (mul $i 1200) }}
+{{- $n := div $start 1200 }}
+{{- $w := mod $n 3 }}
+{{- $file := "ci" }}{{ $title := "CI" }}{{ if eq $w 1 }}{{ $file = "lint" }}{{ $title = "Lint" }}{{ else if eq $w 2 }}{{ $file = "release" }}{{ $title = "Release" }}{{ end }}
+{{- $duration := num $r (printf "duration-%v" $n) 60 900 }}
+{{- $age := sub $now $start }}
+{{- $done := ge $age $duration }}
+  {"id": {{ add 9000000 $i }}, "name": "{{ $title }}", "head_branch": "main", "path": ".github/workflows/{{ $file }}.yml",
+   "run_number": {{ $n }}, "run_attempt": 1, "event": "push", "workflow_id": {{ add 500 $w }},
+   "status": "{{ if $done }}completed{{ else }}in_progress{{ end }}",
+   "conclusion": {{ if $done }}"{{ pick $r (printf "conclusion-%v" $n) "success" "success" "success" "success" "failure" "cancelled" }}"{{ else }}null{{ end }},
+   "pull_requests": [],
+   "created_at": {{ json (ts "2006-01-02T15:04:05Z" (ago (printf "%vs" $age))) }},
+   "run_started_at": {{ json (ts "2006-01-02T15:04:05Z" (ago (printf "%vs" $age))) }},
+   "updated_at": {{ if $done }}{{ json (ts "2006-01-02T15:04:05Z" (ago (printf "%vs" (sub $age $duration)))) }}{{ else }}{{ json (ts "2006-01-02T15:04:05Z" $.now) }}{{ end }}}
+{{- end }}
+]}
+{{- end }}
