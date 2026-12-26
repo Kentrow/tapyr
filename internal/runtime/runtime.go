@@ -99,6 +99,8 @@ type Job struct {
 	// credential), empty when secrets were not resolved.
 	Credential string
 	Errors     *config.ErrorSemantics
+	// RateLimited is the compiled errors.rateLimited.when, or nil.
+	RateLimited *mapping.Program
 	// RedirectHosts are the other hosts the requests may be redirected to
 	// (provider redirects.hosts).
 	RedirectHosts []string
@@ -261,6 +263,7 @@ type compiler struct {
 	defs      map[config.Name]*compiledDefinition
 	provPages map[config.Name]*Pagination
 	logins    map[config.Name]*auth.LoginPrograms
+	limited   map[config.Name]*mapping.Program // errors.rateLimited.when
 	accData   map[config.Name]*accountData
 	graph     *Graph
 	// parents maps account and template to the job instantiating it.
@@ -304,6 +307,7 @@ func Compile(cfg *config.Config, opts Options) (*Graph, error) {
 		defs:      map[config.Name]*compiledDefinition{},
 		provPages: map[config.Name]*Pagination{},
 		logins:    map[config.Name]*auth.LoginPrograms{},
+		limited:   map[config.Name]*mapping.Program{},
 		accData:   map[config.Name]*accountData{},
 		graph:     &Graph{Settings: settings, Outputs: cfg.Outputs},
 		parents:   map[[2]config.Name]string{},
@@ -406,8 +410,8 @@ func (c *compiler) compileProvider(p *config.Provider) {
 	}
 	if s := spec.Auth.SessionLogin; s != nil {
 		lp := &auth.LoginPrograms{
-			Token:     c.compile(p.Source, mapping.ContextLogin, s.Token, mapping.OutputString, "spec", "auth", "sessionLogin", "token"),
-			ExpiresIn: c.compile(p.Source, mapping.ContextLogin, s.ExpiresIn, mapping.OutputDuration, "spec", "auth", "sessionLogin", "expiresIn"),
+			Token:     c.compile(p.Source, mapping.ContextResponse, s.Token, mapping.OutputString, "spec", "auth", "sessionLogin", "token"),
+			ExpiresIn: c.compile(p.Source, mapping.ContextResponse, s.ExpiresIn, mapping.OutputDuration, "spec", "auth", "sessionLogin", "expiresIn"),
 			Body:      map[string]*mapping.Program{},
 		}
 		for _, k := range sortedKeys(s.Request.Body) {
@@ -415,6 +419,10 @@ func (c *compiler) compileProvider(p *config.Provider) {
 				"spec", "auth", "sessionLogin", "request", "body", k)
 		}
 		c.logins[p.Metadata.Name] = lp
+	}
+	if e := spec.Errors; e != nil && e.RateLimited != nil {
+		c.limited[p.Metadata.Name] = c.compile(p.Source, mapping.ContextResponse, e.RateLimited.When, mapping.OutputBool,
+			"spec", "errors", "rateLimited", "when")
 	}
 	if pa := spec.Auth.Plugin; pa != nil {
 		refs, err := c.opts.Auth.ValidatePlugin(pa)
@@ -708,6 +716,7 @@ func (c *compiler) compileJob(j *config.Job) {
 		Priority:      spec.Priority,
 		Extract:       cd.extract,
 		Errors:        p.Spec.Errors,
+		RateLimited:   c.limited[p.Metadata.Name],
 		RedirectHosts: redirectHosts(p.Spec.Redirects),
 		AccountInfo: map[string]any{
 			"name": string(acc.Metadata.Name), "labels": orEmpty(acc.Spec.Labels), "params": orEmpty(acc.Spec.Params),

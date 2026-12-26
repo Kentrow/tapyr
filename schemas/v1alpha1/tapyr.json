@@ -2258,6 +2258,10 @@
           },
           "minItems": 1,
           "type": "array"
+        },
+        "when": {
+          "$ref": "#/$defs/Expr",
+          "description": "When recognizes a rate-limited response by its content, next to\nStatuses, for APIs that signal it with a status of another meaning\n(200, 403). A bool, from response and now; an expression that fails\ncounts as false."
         }
       },
       "type": "object"
@@ -2929,6 +2933,29 @@
       ],
       "type": "object"
     },
+    "SimulationRateLimited": {
+      "additionalProperties": false,
+      "description": "SimulationRateLimited is the answer to a request over a limit.",
+      "properties": {
+        "body": {
+          "description": "Body is the JSON object of the answer (default: an error and its\nreason).",
+          "type": "object"
+        },
+        "retryAfter": {
+          "default": true,
+          "description": "RetryAfter sends the Retry-After header.",
+          "type": "boolean"
+        },
+        "status": {
+          "default": 429,
+          "description": "Status code of the answer. Another status than those of the provider\n(errors.rateLimited.statuses) needs errors.rateLimited.when.",
+          "maximum": 599,
+          "minimum": 200,
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
     "SimulationResponse": {
       "additionalProperties": false,
       "description": "SimulationResponse is the response of a route.",
@@ -3073,6 +3100,10 @@
           "description": "PortOffset is the port of the simulator in tapyr sim --all, as an\noffset from --listen-base, so that adding a package does not move the\nothers. Simulators without one take the ports after the largest\ndeclared offset, in provider name order.",
           "minimum": 0,
           "type": "integer"
+        },
+        "rateLimited": {
+          "$ref": "#/$defs/SimulationRateLimited",
+          "description": "RateLimited is the answer to a request over a limit, for APIs that do\nnot answer 429 with a Retry-After header. Token and login endpoints\nalways answer 429."
         },
         "routes": {
           "description": "Routes served by the simulator. Unknown routes return 404.",

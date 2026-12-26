@@ -662,3 +662,23 @@ func TestObserver(t *testing.T) {
 		t.Errorf("events (-want +got):\n%s", diff)
 	}
 }
+
+// A response recognized as rate limited by its content is penalized like a
+// 429, whatever its status.
+func TestRateLimitedByContent(t *testing.T) {
+	clk := clock.NewFake(epoch)
+	e := newEngine(t, clk, "    - { name: per-account, kind: rate, rate: 100/s, burst: 100, scope: { by: [account] } }", "")
+	rec := &recorder{}
+	e.observer = rec
+	short := desc("a")
+	for i, want := range []time.Duration{2 * time.Second, 4 * time.Second} { // defaultPenalty, then doubled
+		reserve(t, e, desc("a")).Done(Outcome{Status: 200, RateLimited: true})
+		short.Deadline = clk.Now().Add(time.Second)
+		if re := refusal(t, e, short, ReasonPenalized); !re.Until.Equal(clk.Now().Add(want)) {
+			t.Errorf("penalty %d until %s, want %s", i, re.Until, clk.Now().Add(want))
+		}
+		clk.Advance(want)
+	}
+	reserve(t, e, desc("a")).Done(Outcome{Status: 200})
+	reserve(t, e, desc("a")).Done(Outcome{})
+}

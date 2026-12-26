@@ -276,6 +276,7 @@ RateLimitedErrors matches rate-limited responses and configures penalties.
 | `penalize` | string |  | Penalize the narrowest applicable scope, or all applicable scopes. Default `narrowest`. One of `narrowest`, `all`. |
 | `retryAfterHeader` | string |  | `retryAfterHeader` carries the penalty in seconds or as an HTTP date. Default `Retry-After`. |
 | `statuses` | list of integer |  | Statuses that signal rate limiting (default 429). Minimum items 1. Each item: minimum 100, maximum 599. |
+| `when` | [Expr](#expr) |  | When recognizes a rate-limited response by its content, next to Statuses, for APIs that signal it with a status of another meaning (200, 403). A bool, from response and now; an expression that fails counts as false. |
 
 ## AppliesTo
 

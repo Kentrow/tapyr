@@ -42,6 +42,23 @@ type SimulationSpec struct {
 	// "limit:<name>.max", "limit:<name>.remaining" or "limit:<name>.reset"
 	// (seconds until the window resets).
 	Headers map[string]string `json:"headers,omitempty"`
+	// RateLimited is the answer to a request over a limit, for APIs that do
+	// not answer 429 with a Retry-After header. Token and login endpoints
+	// always answer 429.
+	RateLimited *SimulationRateLimited `json:"rateLimited,omitempty"`
+}
+
+// SimulationRateLimited is the answer to a request over a limit. The headers
+// of the simulator are added to it.
+type SimulationRateLimited struct {
+	// Status code of the answer. Another status than those of the provider
+	// (errors.rateLimited.statuses) needs errors.rateLimited.when.
+	Status int `json:"status,omitempty" jsonschema:"minimum=200,maximum=599,default=429"`
+	// RetryAfter sends the Retry-After header.
+	RetryAfter *bool `json:"retryAfter,omitempty" jsonschema:"default=true"`
+	// Body is the JSON object of the answer (default: an error and its
+	// reason).
+	Body map[string]any `json:"body,omitempty"`
 }
 
 // SimulationInventory is a synthetic inventory: sets of items, each item

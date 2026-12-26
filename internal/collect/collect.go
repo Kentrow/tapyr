@@ -761,17 +761,38 @@ func (r *run) attempt(u *url.URL, method string, body []byte, retry bool) (*mapp
 		e.Body, e.Header = data, resp.Header
 		return e
 	}
-	if class := classify(job.Errors, resp.StatusCode); class != "" {
+	page := &mapping.Page{Status: resp.StatusCode, Headers: resp.Header, ReceivedAt: received}
+	var decodeErr error
+	if len(bytes.TrimSpace(data)) > 0 {
+		if page.Body, decodeErr = mapping.DecodeJSON(data); decodeErr != nil {
+			page.Body = nil
+		}
+	}
+	outcome.RateLimited = r.rateLimited(page)
+	if class := classify(job.Errors, resp.StatusCode, outcome.RateLimited); class != "" {
 		return nil, failed(class, fmt.Errorf("response: %s", excerpt(data)))
 	}
-	page := &mapping.Page{Status: resp.StatusCode, Headers: resp.Header, ReceivedAt: received}
-	if len(bytes.TrimSpace(data)) > 0 {
-		if page.Body, err = mapping.DecodeJSON(data); err != nil {
-			return nil, failed(ClassDecode, err)
-		}
+	if decodeErr != nil {
+		return nil, failed(ClassDecode, decodeErr)
 	}
 	r.res.Pages = append(r.res.Pages, *page)
 	return &r.res.Pages[len(r.res.Pages)-1], nil
+}
+
+// rateLimited evaluates errors.rateLimited.when on a response. An expression
+// that fails counts as false: the response then follows its status.
+func (r *run) rateLimited(page *mapping.Page) bool {
+	if r.job.RateLimited == nil {
+		return false
+	}
+	v, err := r.job.RateLimited.Eval(&mapping.Activation{Response: page.Value(), Now: page.ReceivedAt})
+	if err != nil {
+		r.e.logger.Debug("errors.rateLimited.when", "component", "collect", "provider", r.job.Provider,
+			"account", r.job.Account, "job", r.job.Name, "endpoint", r.job.Request.Path, "status", page.Status, "error", err)
+		return false
+	}
+	limited, _ := v.Value().(bool)
+	return limited
 }
 
 // authRequestTimeout bounds token and login requests.
@@ -861,9 +882,12 @@ func statusClass(status int) Class {
 	return ClassClient
 }
 
-// classify returns the error class of a status, or "" for success.
-func classify(e *config.ErrorSemantics, status int) Class {
+// classify returns the error class of a response, or "" for success. limited
+// is the verdict of errors.rateLimited.when.
+func classify(e *config.ErrorSemantics, status int, limited bool) Class {
 	switch {
+	case limited:
+		return ClassRateLimited
 	case e != nil && e.RateLimited != nil && slices.Contains(e.RateLimited.Statuses, status):
 		return ClassRateLimited
 	case e != nil && e.AuthFailed != nil && slices.Contains(e.AuthFailed.Statuses, status):

@@ -632,7 +632,7 @@ func headerInt(h http.Header, name string) (int64, bool) {
 // handleRateLimited applies a penalty after a rate-limited response.
 func (e *Engine) handleRateLimited(r *reservation, o Outcome, now time.Time) {
 	sem := e.errors[r.d.Provider]
-	if sem == nil || sem.RateLimited == nil || !slices.Contains(sem.RateLimited.Statuses, o.Status) {
+	if sem == nil || sem.RateLimited == nil || (!o.RateLimited && !slices.Contains(sem.RateLimited.Statuses, o.Status)) {
 		for _, s := range r.states {
 			s.consecutive = 0
 		}

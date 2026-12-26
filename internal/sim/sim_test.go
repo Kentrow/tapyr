@@ -288,6 +288,13 @@ func TestNewErrors(t *testing.T) {
 			want: "pagination expression is not served by the simulator",
 		},
 		{
+			name:  "rate-limited status unknown to the provider",
+			auth:  "{ type: none }",
+			sim:   "  rateLimited: { status: 403 }\n  routes: [{ path: /a, response: { file: a.json } }]\n",
+			files: map[string]string{"sim/a.json": "[]"},
+			want:  "rateLimited: the provider does not recognize the status 403",
+		},
+		{
 			name: "unknown auth plugin",
 			auth: "{ type: plugin, plugin: { name: custom } }",
 			sim:  "  routes: [{ path: /a, response: { file: a.json } }]\n",

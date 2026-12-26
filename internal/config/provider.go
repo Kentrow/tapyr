@@ -323,6 +323,11 @@ func (StatusMatcher) JSONSchemaExtend(s *jsonschema.Schema) { constrainStatuses(
 type RateLimitedErrors struct {
 	// Statuses that signal rate limiting (default 429).
 	Statuses []int `json:"statuses,omitempty" jsonschema:"minItems=1"`
+	// When recognizes a rate-limited response by its content, next to
+	// Statuses, for APIs that signal it with a status of another meaning
+	// (200, 403). A bool, from response and now; an expression that fails
+	// counts as false.
+	When Expr `json:"when,omitempty"`
 	// RetryAfterHeader carries the penalty in seconds or as an HTTP date.
 	RetryAfterHeader string `json:"retryAfterHeader,omitempty" jsonschema:"default=Retry-After"`
 	// DefaultPenalty applies when no Retry-After header is present. It grows
