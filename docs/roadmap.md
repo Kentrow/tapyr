@@ -4,7 +4,7 @@ Where Tapyr stands and where it goes until 1.0. The releases are described in th
 
 ## Where Tapyr stands
 
-From v0.1.0 to v0.8, Tapyr grew from the first pipeline to a complete gateway:
+From v0.1.0 to v0.9, Tapyr grew from the first pipeline to a complete gateway:
 
 - **Budget engine and planner**: rate, concurrency and quota limits with scopes, quota headers, 429 penalties, retries and circuit breakers; a planner that stretches intervals to fit, offline (`tapyr plan`) and while running; series per output and a series limit ([ADR 0014](adr/0014-output-series.md)); jobs whose metrics no output keeps make no API call ([ADR 0013](adr/0013-unconsumed-jobs.md)).
 - **Collection**: declarative auth (header, bearer, basic, OAuth 2.0 client credentials and authorization code, session login) and an auth plugin for rotating refresh tokens, every common pagination, discovery fan-out with an inventory cache, multi-target accounts, hot reload.
