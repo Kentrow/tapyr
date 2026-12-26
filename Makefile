@@ -134,7 +134,7 @@ integration: ## Run the output integration tests against VictoriaMetrics, the Op
 
 # The Prometheus image of promtool (not watched by Dependabot: update it with
 # the Prometheus releases).
-PROMTOOL := docker run --rm -v "$(CURDIR)/examples/alerts:/rules:ro" -w /rules --entrypoint promtool prom/prometheus:v3.15.1
+PROMTOOL := docker run --rm -v "$(CURDIR)/examples/alerts:/rules:ro" -w /rules --entrypoint promtool prom/prometheus:v3.17.0
 
 .PHONY: alerts-check
 alerts-check: ## Check and unit test the example alert rules with promtool (Docker)
