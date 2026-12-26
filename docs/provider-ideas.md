@@ -19,7 +19,7 @@ Juniper Mist and Cisco ThousandEyes, ideas of this page, are built-in packages s
 
 | Provider | Metrics of interest | Limit pattern | Notes |
 |---|---|---|---|
-| VirusTotal | Reputation of own IPs/domains | Three simultaneous quotas: per minute, per day (reset 00:00 UTC), per month (reset 00:00 UTC on the 1st); v2 signals exhaustion with 204, v3 with 429 | Multi-window quotas exist; v2 needs rate limiting signaled by a 204 |
+| VirusTotal | Reputation of own IPs/domains | Three simultaneous quotas: per minute, per day (reset 00:00 UTC), per month (reset 00:00 UTC on the 1st); v2 signals exhaustion with 204, v3 with 429 | Fits as it is; v2 declares `statuses: [204, 429]` |
 | Shodan | Exposure of own IP ranges | Monthly query credits, spent by search pages; host lookups are free | A quota limited to the search endpoint by `appliesTo` counts the credits ([ADR 0017](adr/0017-request-cost.md)) |
 | AbuseIPDB | Reports on own IPs | Daily checks quota | |
 
@@ -59,16 +59,18 @@ Juniper Mist and Cisco ThousandEyes, ideas of this page, are built-in packages s
 
 ## Engine gaps
 
-Most of the APIs above fit the configuration model as it is: rate, concurrency, calendar and rolling quota windows, scopes, header sync and `Retry-After` ([`04-budget-engine.md`](spec/04-budget-engine.md)). Four mechanisms are missing. Each one is a generic, configurable feature, designed in its own issue before any package needs it:
+Most of the APIs above fit the configuration model as it is: rate, concurrency, calendar and rolling quota windows, scopes, header sync and `Retry-After` ([`04-budget-engine.md`](spec/04-budget-engine.md)). Two mechanisms are missing. Their shape is decided, and each one is added with the first package that needs it:
 
 | Gap | Today | Needed by |
 |---|---|---|
 | Request cost | A quota counts one unit per request; [ADR 0017](adr/0017-request-cost.md) decides a fixed cost per endpoint, added with the first package that needs it, and leaves out a cost settled from the response | Quotas in units per method (YouTube Data API); a variable cost: GitHub GraphQL (points per query, returned in the response) |
-| Quota windows aligned on any duration | A fixed window is a calendar period (minute, hour, day, week, month) | Strava (15 minutes, reset at :00, :15, :30 and :45) |
-| Quota sync from expressions | The limit, the remaining and the reset come from one header each | Strava (two windows packed in one header), APIs that report their quota in the body |
-| Rate limiting signaled other than by a status | `errors.rateLimited` matches HTTP statuses | VirusTotal v2 (204 without a body), APIs answering 200 with an error object |
+| Quota sync from expressions | The limit, the remaining and the reset come from one header each, as a number; [ADR 0018](adr/0018-engine-gaps.md) decides CEL expressions in their place | Several values packed in one header (Cloudflare, the IETF `RateLimit` draft), resets as a duration or a timestamp (OpenAI, Claude), APIs that report their quota in the body |
 
-Windows that start at the first request (ThousandEyes) are not a gap when the API sends a reset header: every response sets the end of the window to the provider's ([`04-budget-engine.md`](spec/04-budget-engine.md#header-sync), Header sync). They would be one for an API that sends none.
+Three patterns look like gaps and are not:
+
+- **Windows of any duration** (5 or 15 minutes): a rolling window of that duration never exceeds a fixed one ([`04-budget-engine.md`](spec/04-budget-engine.md#quota---rolling-window)).
+- **Rate limiting signaled by another status, a header or the body** (GitHub answers 403, Cato Networks 200 with an error): `errors.rateLimited.statuses` and `errors.rateLimited.when` ([`04-budget-engine.md`](spec/04-budget-engine.md#429-handling)).
+- **Windows that start at the first request** (ThousandEyes), when the API sends a reset header: every response sets the end of the window to the provider's ([`04-budget-engine.md`](spec/04-budget-engine.md#header-sync), Header sync). They would be one for an API that sends none.
 
 ## Sources
 

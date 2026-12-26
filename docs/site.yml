@@ -81,6 +81,7 @@ nav:
           - docs/adr/0015-persistent-output-buffer.md
           - docs/adr/0016-oauth2-authorization-code.md
           - docs/adr/0017-request-cost.md
+          - docs/adr/0018-engine-gaps.md
 
 # Pages for contributors and maintainers, read on GitHub.
 unpublished:
