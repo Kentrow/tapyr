@@ -280,6 +280,7 @@ func (e *Engine) roll(s *state, now time.Time) {
 	s.history = map[int64]int64{}
 	s.windowStart, s.windowEnd = start, end
 	s.used, s.observed, s.observedRemaining, s.usedAtObservation = 0, false, 0, 0
+	s.exhaustedUntil = time.Time{} // or the next reset header would extend it
 	s.mismatchLogged = false
 }
 

@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"sync"
 	"testing"
@@ -374,6 +375,41 @@ func TestHeaderSync(t *testing.T) {
 	refusal(t, e, retry, ReasonQuotaExhausted)
 	clk.Advance(time.Hour)
 	reserve(t, e, desc("a")).Done(Outcome{})
+}
+
+// A quota exhausted in one window (remaining = 0, here spent by another
+// client) is open again in the next: the reset header of the first response
+// of a window must not carry the block of the previous window to its end.
+func TestExhaustionEndsWithItsWindow(t *testing.T) {
+	month := func(now time.Time) time.Time {
+		return time.Date(now.Year(), now.Month()+1, 1, 0, 0, 0, 0, time.UTC)
+	}
+	minute := func(now time.Time) time.Time { return now.Truncate(time.Minute).Add(time.Minute) }
+	for _, tt := range []struct {
+		period string
+		next   func(time.Time) time.Time
+	}{{"minute", minute}, {"month", month}} {
+		t.Run(tt.period, func(t *testing.T) {
+			clk := clock.NewFake(epoch)
+			e := newEngine(t, clk, `    - name: q
+      kind: quota
+      max: 100
+      window: { period: `+tt.period+` }
+      sync: { remainingHeader: X-Remaining, resetHeader: X-Reset }`, "")
+			respond := func(remaining string) Outcome {
+				reset := strconv.FormatInt(tt.next(clk.Now()).Unix(), 10)
+				return Outcome{Status: 200, Header: http.Header{"X-Remaining": {remaining}, "X-Reset": {reset}}}
+			}
+			reserve(t, e, desc("a")).Done(respond("0"))
+			refusal(t, e, desc("a"), ReasonQuotaExhausted)
+			for range 3 {
+				clk.Set(tt.next(clk.Now()).Add(time.Second))
+				for _, remaining := range []string{"99", "98", "97"} {
+					reserve(t, e, desc("a")).Done(respond(remaining))
+				}
+			}
+		})
+	}
 }
 
 func TestRateLimitedPenalties(t *testing.T) {

@@ -95,7 +95,9 @@ func (e *Engine) Restore(entries []store.LedgerEntry) int {
 		}
 		s.observed, s.observedRemaining, s.observedMax = entry.Observed, entry.ObservedRemaining, entry.ObservedMax
 		s.usedAtObservation = entry.UsedAtObservation
-		if entry.ExhaustedUntil.After(now) {
+		// Versions up to 0.9.0 could persist the block of a previous window
+		// next to a remaining count above zero: it is not one of this window.
+		if entry.ExhaustedUntil.After(now) && entry.ObservedRemaining <= 0 {
 			s.exhaustedUntil = entry.ExhaustedUntil
 		}
 		e.states[l.id+"|"+entry.Scope] = s

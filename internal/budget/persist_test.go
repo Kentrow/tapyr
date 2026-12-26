@@ -95,3 +95,37 @@ func TestRestoreWindowStartedAtReset(t *testing.T) {
 		t.Errorf("restored %d entries of a window that has ended", n)
 	}
 }
+
+// Versions up to 0.9.0 carried the block of an exhausted quota to the next
+// window and persisted it, next to a remaining count above zero: a restart
+// drops such a block, and keeps the one of a quota really exhausted.
+func TestRestoreExhaustion(t *testing.T) {
+	limits := `    - name: monthly
+      kind: quota
+      max: 100
+      window: { period: month }
+      sync: { remainingHeader: X-Remaining }`
+	for _, tt := range []struct {
+		name      string
+		remaining int64
+		blocked   bool
+	}{{"stale block", 98, false}, {"exhausted", 0, true}} {
+		t.Run(tt.name, func(t *testing.T) {
+			clk := clock.NewFake(epoch)
+			before := newEngine(t, clk, limits, "")
+			reserve(t, before, desc("a")).Done(Outcome{Status: 200, Header: http.Header{"X-Remaining": {"0"}}})
+			entries := before.Export()
+			entries[0].ObservedRemaining = tt.remaining
+
+			after := newEngine(t, clk, limits, "")
+			if n := after.Restore(entries); n != 1 {
+				t.Fatalf("restored %d entries, want 1", n)
+			}
+			if tt.blocked {
+				refusal(t, after, desc("a"), ReasonQuotaExhausted)
+				return
+			}
+			reserve(t, after, desc("a")).Done(Outcome{})
+		})
+	}
+}

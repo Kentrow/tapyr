@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- A quota reported as exhausted (remaining = 0) by a provider that sends a reset header (`teltonika-rms`, `cisco-thousandeyes`) is available again in the next window: the block was extended from window to window. A restart on this version also frees a quota already blocked that way.
+
 ## [0.9.0] - 2026-12-26
 
 ### Added
