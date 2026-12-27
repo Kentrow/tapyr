@@ -242,3 +242,47 @@ func scalarLeaves(v any) []string {
 	}
 	return nil
 }
+
+// TestAnonymizerSecrets checks that the secrets of the platform (by their
+// key) and those of the configuration (by their value, anywhere) are never
+// recorded, kept paths included.
+func TestAnonymizerSecrets(t *testing.T) {
+	doc, err := mapping.DecodeJSON([]byte(`{
+  "wifi": {"password": "home-wifi-1", "wpa_psk": "home-wifi-2", "enabled": true, "passwordless": false},
+  "snmpCommunity": "home-snmp", "accessToken": "home-token", "sim_pin": 4821, "pinned": 3,
+  "echo": "invalid key s3cr3t-key, contact noc@acme.example.org", "s3cr3t-key": 1, "code": 90210977,
+  "model": {"label": "RUT950 s3cr3t-key"}
+}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	a, err := NewAnonymizer(AnonymizeRules{Keep: []string{"model"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	a.Redact = strings.NewReplacer("s3cr3t-key", "[REDACTED]", "90210977", "[REDACTED]").Replace
+	data, _ := json.Marshal(a.Document(doc))
+	text := string(data) + a.Text("error", "response: bad s3cr3t-key from 100.64.12.34") + a.Header("Retry-After", "s3cr3t-key") + a.Var("q", "s3cr3t-key")
+	for _, r := range a.Report() {
+		text += r.Path
+	}
+	for _, original := range []string{"home-", "4821", "s3cr3t", "90210977", "acme", "100.64.12.34"} {
+		if strings.Contains(text, original) {
+			t.Errorf("%s is still in the recording: %s", original, text)
+		}
+	}
+	for _, kept := range []string{`"enabled":true`, `"pinned":3`, `"label":"RUT950 [REDACTED]"`, `"password":"redacted"`} {
+		if !strings.Contains(text, kept) {
+			t.Errorf("%s is missing: %s", kept, text)
+		}
+	}
+	report := map[string]Rule{}
+	for _, r := range a.Report() {
+		report[r.Path] = r.Rule
+	}
+	for _, path := range []string{"wifi.password", "wifi.wpa_psk", "snmpCommunity", "accessToken", "sim_pin", "code", "model.label", "headers.Retry-After"} {
+		if report[path] != RuleRedact {
+			t.Errorf("report[%s] = %q", path, report[path])
+		}
+	}
+}
