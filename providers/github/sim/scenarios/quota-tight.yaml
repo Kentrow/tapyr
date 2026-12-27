@@ -1,0 +1,14 @@
+apiVersion: tapyr/v1alpha1
+kind: Scenario
+metadata:
+  name: quota-tight
+  description: >-
+    An hourly quota of 60 requests, another client of the same user spending
+    20 of them: Tapyr learns the limit from the header and stretches its
+    jobs.
+spec:
+  steps:
+    - at: 0s
+      limits:
+        hourly: { max: 60 }
+      externalConsumption: { limit: hourly, ratePerHour: 20 }

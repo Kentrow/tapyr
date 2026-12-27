@@ -1,0 +1,10 @@
+{{- /* GET /rate_limit: values of their own, not those of the enforced quota */ -}}
+{{- $now := unix .now -}}
+{{- $reset := add (sub $now (mod $now 3600)) 3600 -}}
+{{- $r := index (items "repositories") 0 -}}
+{{- $core := num $r "core" 200 900 }}{{ $graphql := num $r "graphql" 50 400 -}}
+{"resources": {
+  "core": {"limit": 5000, "used": {{ $core }}, "remaining": {{ sub 5000 $core }}, "reset": {{ $reset }}},
+  "search": {"limit": 30, "used": 0, "remaining": 30, "reset": {{ add $now 60 }}},
+  "graphql": {"limit": 5000, "used": {{ $graphql }}, "remaining": {{ sub 5000 $graphql }}, "reset": {{ $reset }}}
+}}

@@ -527,6 +527,137 @@
       ]
     },
     {
+      "name": "github",
+      "version": "0.1.0",
+      "displayName": "GitHub",
+      "description": "GitHub REST API (repositories, GitHub Actions workflow runs, rate limits)",
+      "docs": "https://docs.github.com/en/rest",
+      "categories": [
+        "developer"
+      ],
+      "maintainers": [
+        "Kentrow"
+      ],
+      "tier": "official",
+      "validation": {
+        "status": "simulator",
+        "notes": "Built from the documentation of the REST API, version 2026-03-10; not run against GitHub yet"
+      },
+      "origin": "builtin",
+      "status": "active",
+      "readme": "providers/github/README.md",
+      "simulator": true,
+      "auth": "bearer",
+      "params": [
+        {
+          "name": "baseURL",
+          "required": false,
+          "description": "Base URL of the REST API (default https://api.github.com)"
+        },
+        {
+          "name": "owner",
+          "required": false,
+          "description": "User or organization whose repositories are collected; without it, every repository the token has access to"
+        }
+      ],
+      "secrets": [
+        {
+          "name": "token",
+          "required": true,
+          "description": "Personal access token with read access to the metadata and the actions of the repositories"
+        }
+      ],
+      "templates": [
+        {
+          "name": "github-rate-limits",
+          "path": "/rate_limit",
+          "defaultInterval": "5m",
+          "defaultPriority": "low",
+          "role": "metrics",
+          "metrics": [
+            "github_rate_limit_max",
+            "github_rate_limit_remaining",
+            "github_rate_limit_reset_timestamp_seconds",
+            "github_rate_limit_used"
+          ]
+        },
+        {
+          "name": "github-repositories",
+          "path": "/user/repos",
+          "defaultInterval": "1h",
+          "defaultPriority": "low",
+          "role": "both",
+          "metrics": [
+            "github_repository_forks",
+            "github_repository_info",
+            "github_repository_open_issues",
+            "github_repository_pushed_timestamp_seconds",
+            "github_repository_size_bytes",
+            "github_repository_stars"
+          ]
+        },
+        {
+          "name": "github-workflow-runs",
+          "path": "/repos/{owner}/{repo}/actions/runs",
+          "defaultInterval": "5m",
+          "defaultPriority": "normal",
+          "role": "metrics",
+          "forEach": "github-repositories",
+          "metrics": [
+            "github_workflow_info",
+            "github_workflow_last_run_duration_seconds",
+            "github_workflow_last_run_success",
+            "github_workflow_last_run_timestamp_seconds"
+          ]
+        }
+      ],
+      "limits": [
+        {
+          "name": "hourly",
+          "kind": "quota",
+          "value": "auto (5000 until learned) per hour",
+          "scope": [
+            "credential"
+          ],
+          "description": "5,000 requests an hour for a user, all their tokens and applications together (15,000 through an application of a GitHub Enterprise Cloud organization). x-ratelimit-limit, -remaining and -reset (epoch seconds) on every response. GET /rate_limit does not count; the search and GraphQL endpoints have quotas of their own.",
+          "source": {
+            "kind": "vendor-docs",
+            "url": "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api",
+            "date": "2026-12"
+          }
+        },
+        {
+          "name": "endpoint-points",
+          "kind": "rate",
+          "value": "900/m, burst 15",
+          "scope": [
+            "credential",
+            "endpoint"
+          ],
+          "description": "Secondary limit: 900 points a minute for one endpoint, a GET request costing 1 point (some endpoints cost more, which GitHub does not publish)",
+          "source": {
+            "kind": "vendor-docs",
+            "url": "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api#about-secondary-rate-limits",
+            "date": "2026-12"
+          }
+        },
+        {
+          "name": "concurrency",
+          "kind": "concurrency",
+          "value": "100 concurrent requests",
+          "scope": [
+            "credential"
+          ],
+          "description": "Secondary limit: 100 concurrent requests, REST and GraphQL together",
+          "source": {
+            "kind": "vendor-docs",
+            "url": "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api#about-secondary-rate-limits",
+            "date": "2026-12"
+          }
+        }
+      ]
+    },
+    {
       "name": "juniper-mist",
       "version": "0.1.0",
       "displayName": "Juniper Mist",

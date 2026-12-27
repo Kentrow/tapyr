@@ -1,0 +1,59 @@
+apiVersion: tapyr/v1alpha1
+kind: JobTemplate
+metadata:
+  name: github-workflow-runs
+spec:
+  provider: github
+  defaultInterval: 5m
+  defaultPriority: normal
+  forEach:
+    template: github-repositories
+    vars:
+      owner: parent.owner
+      repo: parent.repo
+      defaultBranch: parent.defaultBranch
+    # Forks seldom run workflows of their own.
+    filter: "!parent.fork"
+  request:
+    path: /repos/{owner}/{repo}/actions/runs
+    query:
+      branch: { expr: vars.defaultBranch }
+      exclude_pull_requests: "true"
+      per_page: "100"
+  # One page: the last 100 runs of the default branch.
+  pagination:
+    type: none
+  estimate:
+    pagesPerRun: 1
+  extract:
+    # The last run of every workflow that ran to its end: a cancelled or
+    # skipped run says nothing about the state of the branch.
+    items: >-
+      response.body.workflow_runs.map(r, r.workflow_id).distinct().map(id,
+        response.body.workflow_runs.filter(r, r.workflow_id == id && r.status == 'completed'
+          && !(r.conclusion in ['cancelled', 'skipped', 'stale'])).sortBy(r, r.run_number)
+      ).filter(runs, size(runs) > 0).map(runs, runs[size(runs) - 1])
+    metrics:
+      - name: github_workflow_last_run_success
+        help: Result of the last run of the workflow on the default branch (1 success, 0 otherwise)
+        value: "item.conclusion in ['success', 'neutral']"
+        labels: &workflow
+          repository: vars.owner + '/' + vars.repo
+          workflow: item.path.replace('.github/workflows/', '')
+      - name: github_workflow_last_run_duration_seconds
+        help: Duration of the last run of the workflow on the default branch, from its start to its last update
+        unit: seconds
+        value: double(int(parseTimestamp(item.updated_at)) - int(parseTimestamp(default(item.run_started_at, item.created_at))))
+        labels: *workflow
+      - name: github_workflow_last_run_timestamp_seconds
+        help: End of the last run of the workflow on the default branch
+        unit: seconds
+        value: double(int(parseTimestamp(item.updated_at)))
+        labels: *workflow
+    info:
+      - name: github_workflow_info
+        help: Descriptive attributes of a workflow
+        labels:
+          repository: vars.owner + '/' + vars.repo
+          workflow: item.path.replace('.github/workflows/', '')
+          name: "default(item.name, '')"

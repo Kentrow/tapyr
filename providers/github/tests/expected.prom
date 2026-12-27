@@ -1,0 +1,92 @@
+# TYPE github_rate_limit_max gauge
+github_rate_limit_max{resource="core"} 5000
+github_rate_limit_max{resource="graphql"} 5000
+github_rate_limit_max{resource="search"} 30
+# TYPE github_rate_limit_remaining gauge
+github_rate_limit_remaining{resource="core"} 4667
+github_rate_limit_remaining{resource="graphql"} 4696
+github_rate_limit_remaining{resource="search"} 30
+# TYPE github_rate_limit_reset_timestamp_seconds gauge
+github_rate_limit_reset_timestamp_seconds{resource="core"} 1.7672292e+09
+github_rate_limit_reset_timestamp_seconds{resource="graphql"} 1.7672292e+09
+github_rate_limit_reset_timestamp_seconds{resource="search"} 1.76722566e+09
+# TYPE github_rate_limit_used gauge
+github_rate_limit_used{resource="core"} 333
+github_rate_limit_used{resource="graphql"} 304
+github_rate_limit_used{resource="search"} 0
+# TYPE github_repository_forks gauge
+github_repository_forks{repository="example-org/repo-1"} 44
+github_repository_forks{repository="example-org/repo-2"} 36
+github_repository_forks{repository="example-org/repo-3"} 40
+github_repository_forks{repository="example-user/repo-5"} 30
+github_repository_forks{repository="example-user/repo-6"} 28
+# TYPE github_repository_info gauge
+github_repository_info{default_branch="main",fork="false",language="Python",repository="example-org/repo-2",visibility="private"} 1
+github_repository_info{default_branch="main",fork="false",language="TypeScript",repository="example-org/repo-1",visibility="public"} 1
+github_repository_info{default_branch="main",fork="false",language="TypeScript",repository="example-user/repo-5",visibility="public"} 1
+github_repository_info{default_branch="main",fork="false",repository="example-org/repo-3",visibility="public"} 1
+github_repository_info{default_branch="main",fork="true",language="Go",repository="example-user/repo-6",visibility="public"} 1
+# TYPE github_repository_open_issues gauge
+github_repository_open_issues{repository="example-org/repo-1"} 12
+github_repository_open_issues{repository="example-org/repo-2"} 23
+github_repository_open_issues{repository="example-org/repo-3"} 11
+github_repository_open_issues{repository="example-user/repo-5"} 31
+github_repository_open_issues{repository="example-user/repo-6"} 4
+# TYPE github_repository_pushed_timestamp_seconds gauge
+github_repository_pushed_timestamp_seconds{repository="example-org/repo-1"} 1.7665848e+09
+github_repository_pushed_timestamp_seconds{repository="example-org/repo-2"} 1.7671104e+09
+github_repository_pushed_timestamp_seconds{repository="example-org/repo-3"} 1.7665596e+09
+github_repository_pushed_timestamp_seconds{repository="example-user/repo-5"} 1.7669376e+09
+github_repository_pushed_timestamp_seconds{repository="example-user/repo-6"} 1.7668548e+09
+# TYPE github_repository_size_bytes gauge
+github_repository_size_bytes{repository="example-org/repo-1"} 6.1831168e+07
+github_repository_size_bytes{repository="example-org/repo-2"} 3.9262208e+07
+github_repository_size_bytes{repository="example-org/repo-3"} 8.3055616e+07
+github_repository_size_bytes{repository="example-user/repo-5"} 4.3257856e+07
+github_repository_size_bytes{repository="example-user/repo-6"} 1.8747392e+07
+# TYPE github_repository_stars gauge
+github_repository_stars{repository="example-org/repo-1"} 13
+github_repository_stars{repository="example-org/repo-2"} 810
+github_repository_stars{repository="example-org/repo-3"} 106
+github_repository_stars{repository="example-user/repo-5"} 837
+github_repository_stars{repository="example-user/repo-6"} 446
+# TYPE github_workflow_info gauge
+github_workflow_info{name="CI",repository="example-org/repo-1",workflow="ci.yml"} 1
+github_workflow_info{name="CI",repository="example-org/repo-2",workflow="ci.yml"} 1
+github_workflow_info{name="CI",repository="example-user/repo-5",workflow="ci.yml"} 1
+github_workflow_info{name="Lint",repository="example-org/repo-1",workflow="lint.yml"} 1
+github_workflow_info{name="Lint",repository="example-org/repo-2",workflow="lint.yml"} 1
+github_workflow_info{name="Lint",repository="example-user/repo-5",workflow="lint.yml"} 1
+github_workflow_info{name="Release",repository="example-org/repo-1",workflow="release.yml"} 1
+github_workflow_info{name="Release",repository="example-org/repo-2",workflow="release.yml"} 1
+github_workflow_info{name="Release",repository="example-user/repo-5",workflow="release.yml"} 1
+# TYPE github_workflow_last_run_duration_seconds gauge
+github_workflow_last_run_duration_seconds{repository="example-org/repo-1",workflow="ci.yml"} 194
+github_workflow_last_run_duration_seconds{repository="example-org/repo-1",workflow="lint.yml"} 115
+github_workflow_last_run_duration_seconds{repository="example-org/repo-1",workflow="release.yml"} 184
+github_workflow_last_run_duration_seconds{repository="example-org/repo-2",workflow="ci.yml"} 69
+github_workflow_last_run_duration_seconds{repository="example-org/repo-2",workflow="lint.yml"} 610
+github_workflow_last_run_duration_seconds{repository="example-org/repo-2",workflow="release.yml"} 61
+github_workflow_last_run_duration_seconds{repository="example-user/repo-5",workflow="ci.yml"} 405
+github_workflow_last_run_duration_seconds{repository="example-user/repo-5",workflow="lint.yml"} 129
+github_workflow_last_run_duration_seconds{repository="example-user/repo-5",workflow="release.yml"} 608
+# TYPE github_workflow_last_run_success gauge
+github_workflow_last_run_success{repository="example-org/repo-1",workflow="ci.yml"} 1
+github_workflow_last_run_success{repository="example-org/repo-1",workflow="lint.yml"} 1
+github_workflow_last_run_success{repository="example-org/repo-1",workflow="release.yml"} 1
+github_workflow_last_run_success{repository="example-org/repo-2",workflow="ci.yml"} 1
+github_workflow_last_run_success{repository="example-org/repo-2",workflow="lint.yml"} 0
+github_workflow_last_run_success{repository="example-org/repo-2",workflow="release.yml"} 1
+github_workflow_last_run_success{repository="example-user/repo-5",workflow="ci.yml"} 1
+github_workflow_last_run_success{repository="example-user/repo-5",workflow="lint.yml"} 0
+github_workflow_last_run_success{repository="example-user/repo-5",workflow="release.yml"} 1
+# TYPE github_workflow_last_run_timestamp_seconds gauge
+github_workflow_last_run_timestamp_seconds{repository="example-org/repo-1",workflow="ci.yml"} 1.767222194e+09
+github_workflow_last_run_timestamp_seconds{repository="example-org/repo-1",workflow="lint.yml"} 1.767223315e+09
+github_workflow_last_run_timestamp_seconds{repository="example-org/repo-1",workflow="release.yml"} 1.767224584e+09
+github_workflow_last_run_timestamp_seconds{repository="example-org/repo-2",workflow="ci.yml"} 1.767218469e+09
+github_workflow_last_run_timestamp_seconds{repository="example-org/repo-2",workflow="lint.yml"} 1.76722381e+09
+github_workflow_last_run_timestamp_seconds{repository="example-org/repo-2",workflow="release.yml"} 1.767224461e+09
+github_workflow_last_run_timestamp_seconds{repository="example-user/repo-5",workflow="ci.yml"} 1.767215205e+09
+github_workflow_last_run_timestamp_seconds{repository="example-user/repo-5",workflow="lint.yml"} 1.767223329e+09
+github_workflow_last_run_timestamp_seconds{repository="example-user/repo-5",workflow="release.yml"} 1.767217808e+09
