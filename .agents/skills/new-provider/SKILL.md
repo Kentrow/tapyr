@@ -27,7 +27,7 @@ Before writing YAML, collect from the vendor documentation, with a link for each
 - authentication: header, bearer, basic, OAuth2 client credentials, session login, or something else (if it needs Go, stop and open an issue);
 - pagination: offset, page, cursor, link header, or none, with the page size limits;
 - **every limit**: requests per second or minute, per day or month, concurrency, and what they are scoped by (token, account, organization, IP); quota headers (limit, remaining, reset) and `Retry-After`;
-- errors: the status of rate limiting (429 or other), of expired credentials, of transient failures. `errors.rateLimited` matches on status codes only: when an API also uses the rate-limit status for other errors (403 for permissions, for example), declare it anyway and say in the README that those errors are treated as rate limiting.
+- errors: the status of rate limiting (429 or other), of expired credentials, of transient failures. `errors.rateLimited.statuses` matches on status codes: when an API signals rate limiting with a status that has another meaning (403 for permissions, 200 with an error in the body), leave that status out and recognize the response with `errors.rateLimited.when`, a CEL expression on `response`. Make the simulator answer the same way (`rateLimited` in `sim/sim.yaml`).
 
 Write down what is documented, what you measured (with the date) and what you assume. Ask the person if a limit is unknown: an invented limit makes `tapyr plan` lie.
 

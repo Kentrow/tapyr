@@ -28,7 +28,7 @@ Variables are declared only where they are meaningful, so `validate` rejects, fo
 | `extract.post.*` | `responses`, `vars`, `account`, `target`, `now` |
 | `forEach.vars`, `forEach.filter` | `parent`, `account`, `target`, `now` |
 | `request.query` and `request.body` values `{ expr }` | `vars`, `account`, `target`, `now` |
-| `sessionLogin.token`, `sessionLogin.expiresIn` | `response`, `now` |
+| `sessionLogin.token`, `sessionLogin.expiresIn`, `errors.rateLimited.when` | `response`, `now` |
 
 Custom functions:
 

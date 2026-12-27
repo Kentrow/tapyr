@@ -1158,6 +1158,10 @@
           },
           "minItems": 1,
           "type": "array"
+        },
+        "when": {
+          "$ref": "#/$defs/Expr",
+          "description": "When recognizes a rate-limited response by its content, next to\nStatuses, for APIs that signal it with a status of another meaning\n(200, 403). A bool, from response and now; an expression that fails\ncounts as false."
         }
       },
       "type": "object"

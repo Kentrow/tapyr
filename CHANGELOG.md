@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `errors.rateLimited.when`: an expression recognizes a rate-limited response by its content, for APIs that signal it with a 200 or a 403. The simulator can answer the same way (`rateLimited` in `sim/sim.yaml`).
+
 ## [0.9.1] - 2026-12-27
 
 ### Fixed

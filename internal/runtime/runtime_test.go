@@ -173,6 +173,52 @@ spec:
 	}
 }
 
+func TestCompileRateLimitedWhen(t *testing.T) {
+	const doc = `apiVersion: tapyr/v1alpha1
+kind: Provider
+metadata: { name: acme, version: 0.1.0 }
+spec:
+  baseURL: https://api.example.invalid
+  auth: { type: none }
+  errors: { rateLimited: { when: "WHEN" } }
+---
+apiVersion: tapyr/v1alpha1
+kind: Account
+metadata: { name: demo }
+spec: { provider: acme }
+---
+apiVersion: tapyr/v1alpha1
+kind: Job
+metadata: { name: things }
+spec:
+  account: demo
+  interval: 1m
+  request: { path: /things }
+  extract: { metrics: [{ name: things, value: "1.0" }] }
+`
+	for when, want := range map[string]string{
+		"response.status == 403":     "",
+		"response.status":            "", // dyn: checked at runtime
+		"size(response.headers)":     "spec.errors.rateLimited.when: expression must return a bool, not int",
+		"vars.site == response.body": "spec.errors.rateLimited.when: invalid expression: undeclared reference to 'vars' (at column 1)",
+	} {
+		g, err := Compile(load(t, writeConfig(t, strings.Replace(doc, "WHEN", when, 1))), withAuth(t, Options{}))
+		if want != "" {
+			if err == nil || !strings.Contains(err.Error(), want) {
+				t.Errorf("%s: error = %v, want %q", when, err, want)
+			}
+			continue
+		}
+		if err != nil {
+			t.Errorf("%s: %v", when, err)
+			continue
+		}
+		if p := g.Jobs[0].RateLimited; p == nil || p.Source() != when {
+			t.Errorf("%s: not compiled on the job: %v", when, p)
+		}
+	}
+}
+
 // authCodeProvider is a provider with the oauth2_authorization_code auth
 // type, for the compile tests of its account rules.
 const authCodeProvider = `apiVersion: tapyr/v1alpha1

@@ -51,6 +51,7 @@ spec:
 - A route with `pagination` serves the items of its fixture (a JSON array) page by page. The pagination parameters are not redeclared: they come from the job templates requesting that path, or from the provider default.
 - Fixtures are JSON templates (Go `text/template` with helpers: `range` over inventory, deterministic pseudo-random values, counters increasing with time, timestamps from the simulated clock).
 - Static JSON fixtures (e.g. recorded) are supported directly.
+- A request over a limit gets a 429 with `Retry-After`. An API that answers otherwise declares it with `spec.rateLimited`: `status`, `retryAfter: false` to leave the header out, and `body` (a JSON object), for example `rateLimited: { status: 403, retryAfter: false, body: { message: "API rate limit exceeded" } }`. The provider must recognize the answer (`errors.rateLimited.statuses` or `when`). Token and login endpoints always answer 429.
 - Unknown routes return 404 like a real API.
 
 ### Synthetic inventory and templated fixtures

@@ -32,17 +32,18 @@ const (
 	ContextParent
 	// ContextRequest: request query and body values.
 	ContextRequest
-	// ContextLogin: sessionLogin token and expiresIn.
-	ContextLogin
+	// ContextResponse: sessionLogin token and expiresIn,
+	// errors.rateLimited.when.
+	ContextResponse
 )
 
 var contextVars = map[Context][]string{
-	ContextPage:    {"response", "vars", "account", "target", "now"},
-	ContextItem:    {"response", "vars", "account", "target", "now", "item"},
-	ContextPost:    {"responses", "vars", "account", "target", "now"},
-	ContextParent:  {"parent", "account", "target", "now"},
-	ContextRequest: {"vars", "account", "target", "now"},
-	ContextLogin:   {"response", "now"},
+	ContextPage:     {"response", "vars", "account", "target", "now"},
+	ContextItem:     {"response", "vars", "account", "target", "now", "item"},
+	ContextPost:     {"responses", "vars", "account", "target", "now"},
+	ContextParent:   {"parent", "account", "target", "now"},
+	ContextRequest:  {"vars", "account", "target", "now"},
+	ContextResponse: {"response", "now"},
 }
 
 var varTypes = map[string]*cel.Type{

@@ -75,6 +75,8 @@ Persistent. Window boundaries are computed from the calendar in the declared tim
 
 Persistent. Implemented with per-minute buckets (bounded memory, 1-minute precision).
 
+A rolling window takes any duration from one minute, so it also declares the fixed windows that are not a calendar period, such as 15 minutes aligned on :00, :15, :30 and :45 (`window: { rolling: 15m }`): what never exceeds the maximum over any 15 minutes does not exceed it between two resets either. The cost: after a burst that empties the quota just before a reset, Tapyr waits for the burst to age instead of resuming at the reset ([ADR 0018](../adr/0018-engine-gaps.md)).
+
 ### Applicability filters
 
 A limit applies to a request only if its scope can be resolved and its filters match:
@@ -161,7 +163,19 @@ Until then, an API that counts points can be tried with `max` in points and `syn
 
 ## 429 handling
 
-When a response matches `errors.rateLimited`:
+A response matches `errors.rateLimited` when its status is in `statuses` (default `[429]`; an API that answers 204 over a quota declares `statuses: [204, 429]`) or when the optional expression `when` is true. `when` is for APIs that reuse a status: a 403 that is also a missing permission, a 200 with an error in its body.
+
+```yaml
+errors:
+  rateLimited:
+    when: >-
+      response.status == 403 &&
+      response.headers[?"x-ratelimit-remaining"].orValue([""])[0] == "0"
+```
+
+It is a CEL expression returning a bool, with the variables `response` and `now` ([06](06-mapping-and-outputs.md)). An expression that fails, on an absent field for example, counts as false: the response follows its status. Token and login requests are recognized by `statuses` only. The executor evaluates it and passes the verdict to the engine with the outcome of the request.
+
+When a response matches:
 
 - Determine the penalty duration from `Retry-After` (seconds or HTTP date), else from the provider default (`errors.rateLimited.defaultPenalty`, default 2s), with exponential growth on consecutive 429s for the same scope (cap 10 minutes).
 - Apply the penalty to the **narrowest scope** among applicable limits by default, or to all applicable scopes if `errors.rateLimited.penalize: all`.

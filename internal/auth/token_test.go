@@ -334,11 +334,11 @@ func loginPrograms(t *testing.T, token, expiresIn string, body map[string]string
 		t.Fatal(err)
 	}
 	lp := &LoginPrograms{Body: map[string]*mapping.Program{}}
-	if lp.Token, err = env.Compile(mapping.ContextLogin, token, mapping.OutputString); err != nil {
+	if lp.Token, err = env.Compile(mapping.ContextResponse, token, mapping.OutputString); err != nil {
 		t.Fatal(err)
 	}
 	if expiresIn != "" {
-		if lp.ExpiresIn, err = env.Compile(mapping.ContextLogin, expiresIn, mapping.OutputDuration); err != nil {
+		if lp.ExpiresIn, err = env.Compile(mapping.ContextResponse, expiresIn, mapping.OutputDuration); err != nil {
 			t.Fatal(err)
 		}
 	}

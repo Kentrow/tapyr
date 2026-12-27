@@ -33,6 +33,7 @@ SimulationSpec is the specification of a Simulation.
 | `headers` | map of string to string |  | Headers added to every response, computed from the limit state: "limit:&lt;name&gt;.max", "limit:&lt;name&gt;.remaining" or "limit:&lt;name&gt;.reset" (seconds until the window resets). |
 | `inventory` | [SimulationInventory](#simulationinventory) |  | Inventory generates synthetic items for templated fixtures. |
 | `portOffset` | integer |  | `portOffset` is the port of the simulator in tapyr sim --all, as an offset from --listen-base, so that adding a package does not move the others. Simulators without one take the ports after the largest declared offset, in provider name order. Minimum 0. |
+| `rateLimited` | [SimulationRateLimited](#simulationratelimited) |  | `rateLimited` is the answer to a request over a limit, for APIs that do not answer 429 with a Retry-After header. Token and login endpoints always answer 429. |
 | `routes` | list of [SimulationRoute](#simulationroute) | yes | Routes served by the simulator. Unknown routes return 404. Minimum items 1. |
 
 ## Name
@@ -57,6 +58,16 @@ SimulationInventory is a synthetic inventory: sets of items, each item under a p
 |---|---|---|---|
 | `seed` | integer |  | Seed of the generated values. The same seed gives the same items and the same dynamics. Default `42`. |
 | `sets` | list of [SimulationSet](#simulationset) | yes | Sets of items, generated in order: a parent set comes first. Minimum items 1. |
+
+## SimulationRateLimited
+
+SimulationRateLimited is the answer to a request over a limit.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `body` | object |  | Body is the JSON object of the answer (default: an error and its reason). |
+| `retryAfter` | boolean |  | `retryAfter` sends the Retry-After header. Default `true`. |
+| `status` | integer |  | Status code of the answer. Another status than those of the provider (errors.rateLimited.statuses) needs errors.rateLimited.when. Default `429`. Minimum 200. Maximum 599. |
 
 ## SimulationRoute
 

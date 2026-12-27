@@ -145,6 +145,9 @@ func New(pkg *config.Package, opts Options) (*Server, error) {
 	if err := s.checkHeaders(); err != nil {
 		return nil, fmt.Errorf("provider %s simulator: %w", name, err)
 	}
+	if err := checkRateLimited(spec.RateLimited, pkg.Provider.Spec.Errors); err != nil {
+		return nil, fmt.Errorf("provider %s simulator: %w", name, err)
+	}
 	if s.issuer, err = s.newIssuer(pkg.Provider.Spec.Auth, spec.Auth); err != nil {
 		return nil, fmt.Errorf("provider %s simulator: %w", name, err)
 	}
@@ -546,6 +549,27 @@ func (s *Server) injectedError(r *route, now time.Time) int {
 	return 0
 }
 
+// checkRateLimited checks that the provider definition can recognize the
+// answer of the simulator to a request over a limit.
+func checkRateLimited(rl *config.SimulationRateLimited, e *config.ErrorSemantics) error {
+	if rl == nil || rl.Status == 0 {
+		return nil
+	}
+	statuses := []int{http.StatusTooManyRequests}
+	if e != nil && e.RateLimited != nil {
+		if e.RateLimited.When != "" {
+			return nil
+		}
+		if len(e.RateLimited.Statuses) > 0 {
+			statuses = e.RateLimited.Statuses
+		}
+	}
+	if !slices.Contains(statuses, rl.Status) {
+		return fmt.Errorf("rateLimited: the provider does not recognize the status %d (errors.rateLimited.statuses or when)", rl.Status)
+	}
+	return nil
+}
+
 // checkHeaders validates the dynamic header definitions.
 func (s *Server) checkHeaders() error {
 	for name, def := range s.headers {
@@ -650,9 +674,19 @@ func (s *Server) serve(w http.ResponseWriter, req *http.Request) {
 	if refused != nil {
 		retryAfter := max(1, int64(math.Ceil(refused.Until.Sub(s.clock.Now()).Seconds())))
 		s.count(func(st *Stats) { st.Refused[refused.Reason]++ })
-		headers := map[string]string{"Retry-After": strconv.FormatInt(retryAfter, 10)}
+		status, headers, body := http.StatusTooManyRequests, map[string]string{}, any(map[string]string{"error": "rate limited", "reason": refused.Reason})
+		rl := s.pkg.Simulation.Spec.RateLimited
+		if rl != nil && rl.Status != 0 {
+			status = rl.Status
+		}
+		if rl == nil || rl.RetryAfter == nil || *rl.RetryAfter {
+			headers["Retry-After"] = strconv.FormatInt(retryAfter, 10)
+		}
+		if rl != nil && rl.Body != nil {
+			body = rl.Body
+		}
 		s.quotaHeaders(d, headers)
-		writeJSON(w, http.StatusTooManyRequests, headers, map[string]string{"error": "rate limited", "reason": refused.Reason})
+		writeJSON(w, status, headers, body)
 		return
 	}
 	defer release()

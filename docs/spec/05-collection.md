@@ -164,7 +164,7 @@ The mapping receives all pages: `responses` (list) and `response` (the current p
 
 | Condition | Class | Action |
 |---|---|---|
-| Matches `errors.rateLimited` | `rate_limited` | Penalty via budget engine, retry after penalty if within run deadline |
+| Matches `errors.rateLimited` (`statuses` or `when`), whatever its status | `rate_limited` | Penalty via budget engine, retry after penalty if within run deadline |
 | Matches `errors.authFailed` | `auth` | `OnAuthFailure`, single retry if it returns true |
 | Matches `errors.retryable`, network error, timeout | `transient` | Retry with backoff |
 | Other 4xx | `client` | No retry, job run fails, logged with response excerpt (redacted) |

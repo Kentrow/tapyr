@@ -105,7 +105,7 @@ func TestTokenFlows(t *testing.T) {
 				session.Vars = map[string]string{"tokenURL": srv.URL + "/oauth/token"}
 			}
 			if l := a.SessionLogin; l != nil {
-				prg, err := env.Compile(mapping.ContextLogin, string(l.Token), mapping.OutputString)
+				prg, err := env.Compile(mapping.ContextResponse, string(l.Token), mapping.OutputString)
 				if err != nil {
 					t.Fatal(err)
 				}
@@ -194,11 +194,11 @@ func TestLogout(t *testing.T) {
 		t.Fatal(err)
 	}
 	l := p.Provider.Spec.Auth.SessionLogin
-	token, err := env.Compile(mapping.ContextLogin, string(l.Token), mapping.OutputString)
+	token, err := env.Compile(mapping.ContextResponse, string(l.Token), mapping.OutputString)
 	if err != nil {
 		t.Fatal(err)
 	}
-	expires, err := env.Compile(mapping.ContextLogin, string(l.ExpiresIn), mapping.OutputDuration)
+	expires, err := env.Compile(mapping.ContextResponse, string(l.ExpiresIn), mapping.OutputDuration)
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -39,6 +39,9 @@ type Outcome struct {
 	Status int
 	Header http.Header
 	Err    error
+	// RateLimited marks a response recognized as rate limited by its content
+	// (errors.rateLimited.when), whatever its status.
+	RateLimited bool
 	// Transient marks failures of the transient class (network errors,
 	// timeouts, retryable statuses), which feed the circuit breakers.
 	Transient bool
