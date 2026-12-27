@@ -10,19 +10,8 @@ spec:
     token: { env: TAPYR_RMS_TOKEN }   # personal access token, scope devices:read
   labels:
     platform: rms
----
-apiVersion: tapyr/v1beta1
-kind: Job
-metadata: { name: rms-devices }
-spec:
-  account: rms
-  template: rms-devices
----
-# Uncomment to collect the data usage (about 120 requests per device and
-# month at the default 6h interval).
-# apiVersion: tapyr/v1beta1
-# kind: Job
-# metadata: { name: rms-data-usage }
-# spec:
-#   account: rms
-#   template: rms-device-data-usage
+  templates:
+    - rms-devices
+    # Uncomment to collect the data usage (about 120 requests per device and
+    # month at the default 6h interval).
+    # - rms-device-data-usage

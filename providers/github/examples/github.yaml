@@ -12,22 +12,11 @@ spec:
     # A fine-grained personal access token with read access to Metadata and
     # Actions.
     token: { env: TAPYR_GITHUB_TOKEN }
----
-# The repositories, also the inventory of the workflow runs.
-apiVersion: tapyr/v1beta1
-kind: Job
-metadata: { name: github-repositories }
-spec: { account: github, template: github-repositories }
----
-# The last run of every workflow on the default branch: one request per
-# repository.
-apiVersion: tapyr/v1beta1
-kind: Job
-metadata: { name: github-workflow-runs }
-spec: { account: github, template: github-workflow-runs }
----
-# The rate limits of the user (REST, search, GraphQL). Free.
-apiVersion: tapyr/v1beta1
-kind: Job
-metadata: { name: github-rate-limits }
-spec: { account: github, template: github-rate-limits }
+  templates:
+    # The repositories, also the inventory of the workflow runs.
+    - github-repositories
+    # The last run of every workflow on the default branch: one request per
+    # repository.
+    - github-workflow-runs
+    # The rate limits of the user (REST, search, GraphQL). Free.
+    - github-rate-limits
