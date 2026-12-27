@@ -1,8 +1,10 @@
 package auth
 
 import (
+	"bytes"
 	"context"
 	"errors"
+	"log/slog"
 	"net/http"
 	"net/url"
 	"strings"
@@ -156,5 +158,32 @@ func TestPlugins(t *testing.T) {
 	}
 	if err := c.Decorate(context.Background(), req); err != nil {
 		t.Fatal(err)
+	}
+}
+
+// TestPluginStoreUnencrypted checks that the warning of a store without a
+// state key is logged for the plugins too, once.
+func TestPluginStoreUnencrypted(t *testing.T) {
+	var logs bytes.Buffer
+	m, err := NewManager(ManagerOptions{
+		Clock: clock.NewFake(start), Store: newMemStore(), Plugins: NewPlugins(&echoPlugin{}),
+		Logger: slog.New(slog.NewTextHandler(&logs, nil)),
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	block := &config.Auth{Type: config.AuthPlugin, Plugin: &config.PluginAuth{Name: "echo", Config: map[string]any{"key": map[string]any{"secret": "apiKey"}}}}
+	a, err := m.For(block, Session{Scope: Scope{Provider: "p", Account: "acme"}, Secrets: secretsOf(map[string]string{"apiKey": "one"})})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for range 2 {
+		req, _ := http.NewRequestWithContext(context.Background(), http.MethodGet, "https://api.example.invalid/x", http.NoBody)
+		if err := a.Decorate(context.Background(), req); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if n := strings.Count(logs.String(), "TAPYR_STATE_KEY is not set"); n != 1 {
+		t.Errorf("%d warnings, want 1:\n%s", n, logs.String())
 	}
 }

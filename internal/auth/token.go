@@ -615,15 +615,20 @@ func (m *Manager) load(ctx context.Context, key string) (secret.Value, time.Time
 	return secret.New(token), expiry, true
 }
 
-func (m *Manager) save(ctx context.Context, key string, token secret.Value, expiry time.Time) {
-	if m.store == nil || m.readOnly {
-		return
-	}
+// warnUnencrypted logs once that the tokens are stored in clear.
+func (m *Manager) warnUnencrypted() {
 	if m.aead == nil {
 		m.warn.Do(func() {
 			m.logger.Warn("TAPYR_STATE_KEY is not set: auth tokens are stored unencrypted in the state store", "component", "auth")
 		})
 	}
+}
+
+func (m *Manager) save(ctx context.Context, key string, token secret.Value, expiry time.Time) {
+	if m.store == nil || m.readOnly {
+		return
+	}
+	m.warnUnencrypted()
 	sealed, err := m.seal(key, token.Reveal())
 	if err == nil {
 		err = m.store.SaveToken(ctx, key, sealed, expiry)

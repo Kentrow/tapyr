@@ -21,6 +21,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `github` provider package: the last run of every GitHub Actions workflow, the repositories and the rate limits of a user (validated against its simulator only).
 - `errors.rateLimited.when`: an expression recognizes a rate-limited response by its content, for APIs that signal it with a 200 or a 403. The simulator can answer the same way (`rateLimited` in `sim/sim.yaml`).
 
+### Security
+
+- The warning about tokens stored unencrypted without `TAPYR_STATE_KEY` is also logged for the auth plugins (`aruba-central-classic`), which stored theirs without a word.
+
 ## [0.9.1] - 2026-12-27
 
 ### Fixed
