@@ -125,6 +125,7 @@ tapyr record --config ./config --job devices --out ./recording [--anonymize ./an
 ```
 
 - Serials, MAC and IP addresses, identifiers, names, emails, phone numbers, coordinates and addresses are replaced by consistent pseudonyms that keep their format (a MAC stays a MAC, an identifier keeps its length and its digits); the same value gets the same pseudonym in every page and in the request variables, so the recording stays consistent.
+- Your credentials and tokens are removed wherever a response sends them back, and the fields named after a secret (`password`, `psk`, `token`, `community`, `pin`...) are replaced by `redacted`.
 - `anonymize.yaml` adds rules and exceptions:
 
   ```yaml
@@ -134,7 +135,7 @@ tapyr record --config ./config --job devices --out ./recording [--anonymize ./an
     - "data[*].model"
   ```
 
-- `report.txt` lists every replaced path and rule, never a value. **Review the recording before committing anything**: free-text fields can still hold identifying data.
+- `report.txt` lists every replaced path and rule, never a value. **Review the recording before committing anything**: free-text fields can still hold identifying data, and a secret under a generic name (`key`, `value`) is not recognized.
 - Only the quota headers of the provider and `Retry-After` are recorded; request credentials never are.
 - Run it with the configuration and `TAPYR_STATE_KEY` of `tapyr run`: it reads the token pair an auth plugin stored (`aruba-central-classic`), read-only, and never renews a rotating refresh token, which would leave `tapyr run` with a spent one.
 

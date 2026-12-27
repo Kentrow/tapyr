@@ -38,7 +38,8 @@ type State struct {
 	Sent, Dropped int64
 	// LastSuccess is the last successful send, zero before the first.
 	LastSuccess time.Time
-	// LastError is the last failed send, redacted, with its time.
+	// LastError is the last failed send, with its time. It can quote the
+	// backend: redact it before showing it.
 	LastError   string
 	LastErrorAt time.Time
 	// Buffer is the disk buffer of the queue (ADR 0015), nil without one.

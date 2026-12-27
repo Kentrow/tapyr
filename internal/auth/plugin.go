@@ -229,6 +229,7 @@ func (s *pluginStore) Save(ctx context.Context, value string, expiry time.Time) 
 	if s.m.store == nil || s.m.readOnly {
 		return nil
 	}
+	s.m.warnUnencrypted()
 	sealed, err := s.m.seal(s.key, value)
 	if err == nil {
 		err = s.m.store.SaveToken(ctx, s.key, sealed, expiry)

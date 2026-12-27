@@ -82,6 +82,7 @@ func newRecordCmd(e *env, flags *globalFlags) *cobra.Command {
 				return err
 			}
 			redactor := selfobs.NewRedactor()
+			anon.Redact = redactor.Redact
 			secrets := &config.SecretSource{LookupEnv: e.lookupEnv, ReadFile: os.ReadFile, OnResolve: func(v string) { redactor.Add(v) }}
 			logger, err := settingsLogger(e, flags, &cfg.Settings.Spec.Log, redactor)
 			if err != nil {
@@ -125,12 +126,12 @@ func newRecordCmd(e *env, flags *globalFlags) *cobra.Command {
 			}
 			exec := collect.New(collect.Options{
 				Budget: engine, Clock: e.clock, Logger: logger, Retry: cfg.Settings.Spec.Retry,
-				MaxConcurrentRequests: cfg.Settings.Spec.Collection.MaxConcurrentRequests, ClientFor: tlsClients(graph, logger),
+				MaxConcurrentRequests: cfg.Settings.Spec.Collection.MaxConcurrentRequests, ClientFor: tlsClients(graph, logger), Redact: redactor.Redact,
 			})
 			tokens.SetSender(exec)
 			return record(cmd, e, recording{
 				exec: exec, tokens: tokens, anon: anon, jobs: selected,
-				headers: collector.KeptHeaders(cfg.Providers), out: out, redact: redactor.Redact,
+				headers: collector.KeptHeaders(cfg.Providers), out: out,
 			})
 		},
 	}
@@ -148,7 +149,6 @@ type recording struct {
 	jobs    []*runtime.Job
 	headers map[string][]string // provider -> response headers kept
 	out     string
-	redact  func(string) string
 }
 
 func record(cmd *cobra.Command, e *env, r recording) error {
@@ -176,7 +176,7 @@ func record(cmd *cobra.Command, e *env, r recording) error {
 		}
 		if v.Result == nil {
 			failed++
-			entry.Error = r.redact(v.Err.Error())
+			entry.Error = r.anon.Text("error", v.Err.Error())
 			entries = append(entries, entry)
 			fmt.Fprintf(e.stderr, "%s: %s\n", v.Job.Name, entry.Error)
 			return
@@ -200,14 +200,14 @@ func record(cmd *cobra.Command, e *env, r recording) error {
 					if page.Headers == nil {
 						page.Headers = map[string]string{}
 					}
-					page.Headers[h] = val
+					page.Headers[h] = r.anon.Header(h, val)
 				}
 			}
 			entry.Pages = append(entry.Pages, page)
 		}
 		if v.Err != nil {
 			failed++
-			entry.Error = r.redact(v.Err.Error())
+			entry.Error = r.anon.Text("error", v.Err.Error())
 			fmt.Fprintf(e.stderr, "%s: %s\n", v.Job.Name, entry.Error)
 		}
 		entries = append(entries, entry)

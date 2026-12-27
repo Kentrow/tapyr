@@ -6,6 +6,7 @@ package auth
 
 import (
 	"context"
+	"encoding/base64"
 	"errors"
 	"fmt"
 	"net/http"
@@ -98,6 +99,12 @@ func (h header) Decorate(_ context.Context, req *http.Request) error {
 func (header) OnAuthFailure(context.Context, *http.Response) (bool, error) { return false, nil }
 
 type basic struct{ user, pass secret.Value }
+
+// BasicCredentials returns the credentials of an HTTP basic Authorization
+// header, encoded: a secret to redact like the password it holds.
+func BasicCredentials(user, password string) string {
+	return base64.StdEncoding.EncodeToString([]byte(user + ":" + password))
+}
 
 func (b basic) Decorate(_ context.Context, req *http.Request) error {
 	req.SetBasicAuth(b.user.Reveal(), b.pass.Reveal())

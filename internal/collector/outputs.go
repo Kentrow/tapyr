@@ -9,6 +9,7 @@ import (
 	"sync/atomic"
 	"time"
 
+	"github.com/kentrow/tapyr/internal/auth"
 	"github.com/kentrow/tapyr/internal/buildinfo"
 	"github.com/kentrow/tapyr/internal/config"
 	"github.com/kentrow/tapyr/internal/output"
@@ -164,17 +165,20 @@ func (c *Collector) newOutput(o *config.Output, stateFile string, creds *runtime
 	if spec.Type == config.OutputPrometheus {
 		return prometheus.New(name, spec.Prometheus.ExposeTimestamps, c.logger), nil
 	}
+	if creds != nil && !creds.Username.IsZero() {
+		c.opts.Redactor.Add(auth.BasicCredentials(creds.Username.Reveal(), creds.Password.Reveal()))
+	}
 	queue := c.openBuffer(o, stateFile)
 	switch spec.Type {
 	case config.OutputRemoteWrite:
 		return remotewrite.New(remotewrite.Options{
 			Name: name, Spec: spec, Credentials: creds, Client: c.client, Clock: c.clock, Logger: c.logger,
-			Observer: c.metrics, UserAgent: userAgent(), Queue: queue,
+			Observer: c.metrics, UserAgent: userAgent(), Queue: queue, Redact: c.redact,
 		}), nil
 	default:
 		out, err := otlp.New(otlp.Options{
 			Name: name, Spec: spec, Credentials: creds, Client: c.client, Clock: c.clock, Logger: c.logger,
-			Observer: c.metrics, Version: buildinfo.Get().Version, InstanceID: c.instance, Queue: queue,
+			Observer: c.metrics, Version: buildinfo.Get().Version, InstanceID: c.instance, Queue: queue, Redact: c.redact,
 		})
 		if err != nil && queue.Buffer != nil {
 			_ = queue.Buffer.Close()

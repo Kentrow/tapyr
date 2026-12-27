@@ -250,11 +250,7 @@ func (a *authCode) saveLocked(ctx context.Context) error {
 		a.unsaved = false
 		return nil
 	}
-	if m.aead == nil {
-		m.warn.Do(func() {
-			m.logger.Warn("TAPYR_STATE_KEY is not set: auth tokens are stored unencrypted in the state store", "component", "auth")
-		})
-	}
+	m.warnUnencrypted()
 	data, err := json.Marshal(a.st) //nolint:gosec // G117: sealed by the token store, never logged.
 	if err != nil {
 		return err

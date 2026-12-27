@@ -35,7 +35,7 @@ The default rules, the format of `anonymize.yaml` (extra `replace` rules for fie
 ## 3. Review, before anything enters the repository
 
 - Read `report.txt`: every field holding an identifier must be listed as replaced.
-- Read the pages themselves, looking for what rules cannot know: free-text fields (descriptions, notes, comments, tags), names inside URLs or messages, account or company names, locations in strings, tokens or session identifiers in bodies.
+- Read the pages themselves, looking for what rules cannot know: free-text fields (descriptions, notes, comments, tags), names inside URLs or messages, account or company names, locations in strings, tokens or session identifiers in bodies, secrets of the platform under a generic key (`key`, `value`: a Wi-Fi password, an SNMP community).
 - Search the recording for the values the person knows (their organization name, a serial, a domain, a public IP). Ask them to do it too: you do not know their data.
 - If anything leaks, add a rule and record again; do not hand-edit pseudonyms (consistency breaks).
 

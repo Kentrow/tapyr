@@ -48,6 +48,9 @@ type Options struct {
 	// Queue overrides the sender loop options (tests); Name, Sender, Clock,
 	// Logger and Observer are set by New.
 	Queue push.Options
+	// Redact removes the secrets from the responses quoted in errors;
+	// optional.
+	Redact func(string) string
 }
 
 // Output pushes samples with remote write.
@@ -62,6 +65,7 @@ type Output struct {
 	agent    string
 	external model.Labels
 	queue    *push.Queue
+	redact   func(string) string
 
 	mu       sync.Mutex
 	families map[string]metadata
@@ -76,7 +80,7 @@ func New(opts Options) *Output {
 	rw := opts.Spec.RemoteWrite
 	o := &Output{
 		name: opts.Name, url: rw.URL, timeout: rw.Timeout.Std(), creds: opts.Credentials, client: opts.Client,
-		clock: opts.Clock, logger: opts.Logger, agent: opts.UserAgent,
+		clock: opts.Clock, logger: opts.Logger, agent: opts.UserAgent, redact: opts.Redact,
 		external: model.LabelsFromMap(opts.Spec.ExternalLabels),
 		families: map[string]metadata{}, types: map[string]model.MetricType{},
 	}
@@ -284,7 +288,7 @@ func (o *Output) post(ctx context.Context, body []byte) error {
 	}
 	defer resp.Body.Close()
 	data, _ := io.ReadAll(io.LimitReader(resp.Body, maxResponseBody))
-	if e := push.HTTPError(resp, data, o.clock.Now(), func(status int) bool { return status >= 500 }); e != nil {
+	if e := push.HTTPError(resp, data, o.clock.Now(), func(status int) bool { return status >= 500 }, o.redact); e != nil {
 		return e
 	}
 	return nil

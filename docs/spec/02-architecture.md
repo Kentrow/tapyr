@@ -106,7 +106,7 @@ Pluggable outputs, each with its own bounded in-memory queue and retry policy: `
 
 ### State store (`internal/state`)
 
-SQLite (`modernc.org/sqlite`, pure Go) behind a `state.Store` interface. Holds: quota ledger, auth tokens, inventory cache, series registry snapshots, run history (bounded). See "State" below.
+SQLite (`modernc.org/sqlite`, pure Go) behind a `state.Store` interface. Holds: quota ledger, auth tokens, inventory cache, series registry snapshots, run history (bounded). The files of the database are readable by their owner only (mode 0600). See "State" below.
 
 ### Self-observability (`internal/selfobs`)
 

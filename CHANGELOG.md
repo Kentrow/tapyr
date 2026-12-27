@@ -21,6 +21,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `github` provider package: the last run of every GitHub Actions workflow, the repositories and the rate limits of a user (validated against its simulator only).
 - `errors.rateLimited.when`: an expression recognizes a rate-limited response by its content, for APIs that signal it with a 200 or a 403. The simulator can answer the same way (`rateLimited` in `sim/sim.yaml`).
 
+### Security
+
+- The warning about tokens stored unencrypted without `TAPYR_STATE_KEY` is also logged for the auth plugins (`aruba-central-classic`), which stored theirs without a word.
+- The state store is created readable by its owner only (mode 0600), and an existing one is restricted at startup: it was readable by every user of the host, except with the systemd unit.
+- The HTTP server closes the connections idle for 2 minutes.
+- Secrets that an API sends back escaped in JSON, encoded in a URL or as basic credentials are redacted: only their plain form was.
+- The status API redacts the last error of an output and the headers of the live debug, and an error that quotes a response is redacted before it is cut, which could leave the beginning of a secret.
+- `tapyr record` removes your credentials from the recorded responses, headers and errors, and the fields named after a secret (`password`, `psk`, `token`, `community`...). Check the recordings you shared.
+
 ## [0.9.1] - 2026-12-27
 
 ### Fixed

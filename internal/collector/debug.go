@@ -62,7 +62,7 @@ type debugFailure struct {
 }
 
 // keep records the last run of an instance: its pages (redacted bodies,
-// truncated, with the headers of interest), the response that failed, and
+// truncated, with the headers of interest, redacted too), the response that failed, and
 // its samples.
 func (d *debugCaptures) keep(job *runtime.Job, runID string, at time.Time, result, errMsg string,
 	res *collect.Result, samples []model.Sample, headers []string, failure debugFailure,
@@ -81,7 +81,7 @@ func (d *debugCaptures) keep(job *runtime.Job, runID string, at time.Time, resul
 		p := api.DebugPage{Status: status, Headers: map[string]string{}}
 		for _, h := range headers {
 			if v := header.Get(h); v != "" {
-				p.Headers[h] = v
+				p.Headers[h] = d.redact(v)
 			}
 		}
 		text := d.redact(body)

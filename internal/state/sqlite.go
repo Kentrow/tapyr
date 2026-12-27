@@ -126,6 +126,9 @@ func OpenSQLite(ctx context.Context, path string, readOnly bool) (*SQLite, error
 		if err := os.MkdirAll(filepath.Dir(path), 0o750); err != nil {
 			return nil, fmt.Errorf("creating the state directory: %w", err)
 		}
+		if err := restrict(path); err != nil {
+			return nil, fmt.Errorf("creating state %s: %w", path, err)
+		}
 		dsn += "&_pragma=journal_mode(WAL)"
 	}
 	db, err := sql.Open("sqlite", dsn)
@@ -143,6 +146,28 @@ func OpenSQLite(ctx context.Context, path string, readOnly bool) (*SQLite, error
 		s.runErrors = "'', 0, '', 0"
 	}
 	return s, nil
+}
+
+// restrict keeps the database to its owner: it holds inventories, and the
+// auth tokens in clear without a state key. SQLite would create it with the
+// umask, and gives its -wal and -shm files the mode of the database. The
+// files of an earlier Tapyr are restricted too.
+func restrict(path string) error {
+	f, err := os.OpenFile(path, os.O_CREATE|os.O_RDWR, 0o600)
+	if err != nil {
+		return err
+	}
+	if err := f.Close(); err != nil {
+		return err
+	}
+	for _, p := range []string{path, path + "-wal", path + "-shm"} {
+		if fi, err := os.Stat(p); err == nil && fi.Mode().Perm()&0o077 != 0 {
+			// Best effort: a file of another user, or a file system without
+			// modes, still works as before.
+			_ = os.Chmod(p, 0o600)
+		}
+	}
+	return nil
 }
 
 func (s *SQLite) migrate(ctx context.Context) error {

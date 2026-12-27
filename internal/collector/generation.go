@@ -128,6 +128,7 @@ func (c *Collector) newGeneration(cfg *config.Config, graph *runtime.Graph) (*ge
 		MaxConcurrentRequests: graph.Settings.Collection.MaxConcurrentRequests,
 		Retry:                 graph.Settings.Retry,
 		Observer:              c.metrics,
+		Redact:                c.redact,
 	})
 	return g, nil
 }

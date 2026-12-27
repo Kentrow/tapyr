@@ -4,7 +4,9 @@ import (
 	"context"
 	"database/sql"
 	"fmt"
+	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 	"time"
@@ -433,4 +435,51 @@ func TestLedgerWritesChanges(t *testing.T) {
 	if diff := cmp.Diff(changed, load(s)); diff != "" {
 		t.Errorf("after a failed save (-want +got):\n%s", diff)
 	}
+}
+
+// TestFileMode checks that the database and its journal are readable by
+// their owner only, those of an earlier Tapyr included.
+func TestFileMode(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("no file modes")
+	}
+	path := filepath.Join(t.TempDir(), "tapyr.db")
+	files := []string{path, path + "-wal", path + "-shm"}
+	check := func(when string) {
+		t.Helper()
+		for _, p := range files {
+			fi, err := os.Stat(p)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if mode := fi.Mode().Perm(); mode != 0o600 {
+				t.Errorf("%s: %s has mode %o, want 600", when, filepath.Base(p), mode)
+			}
+		}
+	}
+	ctx := context.Background()
+	s := open(t, path)
+	if err := s.SetMeta(ctx, "k", "v"); err != nil {
+		t.Fatal(err)
+	}
+	check("created")
+	for _, p := range files {
+		if err := os.Chmod(p, 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	// Read-only, the files of another process are left alone.
+	ro, err := OpenSQLite(ctx, path, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_ = ro.Close()
+	if fi, err := os.Stat(path); err != nil || fi.Mode().Perm() != 0o644 {
+		t.Errorf("read-only: %v, %v", fi.Mode(), err)
+	}
+	again := open(t, path)
+	if v, ok, err := again.Meta(ctx, "k"); err != nil || !ok || v != "v" {
+		t.Fatalf("Meta() = %q, %v, %v", v, ok, err)
+	}
+	check("restricted")
 }

@@ -14,10 +14,20 @@ import (
 // shutdownTimeout bounds the graceful shutdown of HTTP servers.
 const shutdownTimeout = 10 * time.Second
 
+// idleTimeout closes the connections kept alive without a request: longer
+// than the usual scrape intervals, so that scrapers reuse theirs.
+const idleTimeout = 2 * time.Minute
+
+// newServer returns the HTTP server of h. It has no WriteTimeout: the event
+// stream of the status API stays open.
+func newServer(h http.Handler) *http.Server {
+	return &http.Server{Handler: h, ReadHeaderTimeout: 10 * time.Second, IdleTimeout: idleTimeout}
+}
+
 // Serve serves h on ln until ctx is done, then shuts the server down
 // gracefully; with HTTPS when certFile and keyFile are set.
 func Serve(ctx context.Context, ln net.Listener, h http.Handler, certFile, keyFile string) error {
-	srv := &http.Server{Handler: h, ReadHeaderTimeout: 10 * time.Second}
+	srv := newServer(h)
 	errc := make(chan error, 1)
 	go func() {
 		if certFile != "" {

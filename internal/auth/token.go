@@ -91,8 +91,8 @@ type ManagerOptions struct {
 	StateKey string
 	// Observer receives the token requests (self-metrics); optional.
 	Observer Observer
-	// OnToken is called with every token obtained or loaded, so that logs
-	// redact it; optional.
+	// OnToken is called with every token obtained or loaded, and with the
+	// encoded form of basic credentials, so that logs redact them; optional.
 	OnToken func(token string)
 	// Plugins are the auth plugins available to providers.
 	Plugins Plugins
@@ -219,6 +219,10 @@ func (m *Manager) send(ctx context.Context, scope Scope, endpoint string, req *h
 	if s == nil {
 		return nil, errors.New("token requests are not available in this command")
 	}
+	// The encoded client credentials are a secret of their own.
+	if v, ok := strings.CutPrefix(req.Header.Get("Authorization"), "Basic "); ok {
+		m.onTok(v)
+	}
 	return s.SendAuth(ctx, scope, endpoint, req)
 }
 
@@ -260,7 +264,11 @@ func (m *Manager) For(a *config.Auth, s Session) (Authenticator, error) {
 	case config.AuthPlugin:
 		return m.plugin(a.Plugin, s)
 	}
-	return New(a, s.Secrets)
+	static, err := New(a, s.Secrets)
+	if b, ok := static.(basic); ok {
+		m.onTok(BasicCredentials(b.user.Reveal(), b.pass.Reveal()))
+	}
+	return static, err
 }
 
 // shared returns the session of key, created by mk when absent.
@@ -615,15 +623,20 @@ func (m *Manager) load(ctx context.Context, key string) (secret.Value, time.Time
 	return secret.New(token), expiry, true
 }
 
-func (m *Manager) save(ctx context.Context, key string, token secret.Value, expiry time.Time) {
-	if m.store == nil || m.readOnly {
-		return
-	}
+// warnUnencrypted logs once that the tokens are stored in clear.
+func (m *Manager) warnUnencrypted() {
 	if m.aead == nil {
 		m.warn.Do(func() {
 			m.logger.Warn("TAPYR_STATE_KEY is not set: auth tokens are stored unencrypted in the state store", "component", "auth")
 		})
 	}
+}
+
+func (m *Manager) save(ctx context.Context, key string, token secret.Value, expiry time.Time) {
+	if m.store == nil || m.readOnly {
+		return
+	}
+	m.warnUnencrypted()
 	sealed, err := m.seal(key, token.Reveal())
 	if err == nil {
 		err = m.store.SaveToken(ctx, key, sealed, expiry)

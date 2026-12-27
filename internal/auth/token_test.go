@@ -513,7 +513,8 @@ func TestObserverAndSessions(t *testing.T) {
 	}
 	obs.mu.Lock()
 	defer obs.mu.Unlock()
-	if !cmp.Equal(obs.results, []string{"p/acme success", "p/acme failed"}) || !cmp.Equal(tokens, []string{"tok-1"}) {
+	basic := BasicCredentials("i", "s") // of the token requests
+	if !cmp.Equal(obs.results, []string{"p/acme success", "p/acme failed"}) || !cmp.Equal(tokens, []string{basic, "tok-1", basic}) {
 		t.Errorf("observed %v, tokens %v", obs.results, tokens)
 	}
 }

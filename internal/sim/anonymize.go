@@ -59,6 +59,11 @@ type PathRule struct {
 // same input gives the same pseudonym within a recording, from an HMAC with
 // a random key that is never written.
 type Anonymizer struct {
+	// Redact removes the secrets of the configuration and the tokens from a
+	// text; optional. It applies to every value, those of kept paths
+	// included.
+	Redact func(string) string
+
 	key     []byte
 	replace map[string]Rule
 	keep    map[string]bool
@@ -109,11 +114,38 @@ func (a *Anonymizer) Report() []Replacement {
 
 // Document anonymizes a decoded JSON document (as decoded by
 // mapping.DecodeJSON) and returns the copy.
-func (a *Anonymizer) Document(doc any) any { return a.walk(doc, "", "") }
+func (a *Anonymizer) Document(doc any) any { return a.value(doc, "", "", false) }
+
+// Text anonymizes a text that is not a field of a document, such as an
+// error quoting a response: secrets and addresses are replaced in place.
+func (a *Anonymizer) Text(path, s string) string {
+	s = a.redact(path, s)
+	out, n := a.patterns(s)
+	if n > 0 {
+		a.report[[2]string{path, "pattern"}] += n
+	}
+	return out
+}
+
+// Header returns the value of a recorded response header without secrets.
+func (a *Anonymizer) Header(name, value string) string { return a.redact("headers."+name, value) }
+
+// redact removes the secrets from a string, and reports it.
+func (a *Anonymizer) redact(path, s string) string {
+	if a.Redact == nil {
+		return s
+	}
+	out := a.Redact(s)
+	if out != s {
+		a.report[[2]string{path, string(RuleRedact)}]++
+	}
+	return out
+}
 
 // Var anonymizes a request variable (an identifier from the inventory), the
 // way an identifier of a document is, so that fixtures stay consistent.
 func (a *Anonymizer) Var(name, value string) string {
+	value = a.redact("vars."+name, value)
 	rule, ok := keyRule(name)
 	if !ok {
 		// Addresses inside a value (a base URL) are replaced in place.
@@ -128,24 +160,36 @@ func (a *Anonymizer) Var(name, value string) string {
 	return fmt.Sprint(v)
 }
 
-func (a *Anonymizer) walk(v any, path, key string) any {
-	if a.keep[path] {
-		return v
-	}
+// value anonymizes a value; kept values only lose their secrets.
+func (a *Anonymizer) value(v any, path, key string, kept bool) any {
+	kept = kept || a.keep[path]
 	switch x := v.(type) {
 	case map[string]any:
 		out := make(map[string]any, len(x))
 		for k, val := range x {
-			out[k] = a.walk(val, join(path, k), k)
+			if a.Redact != nil {
+				k = a.Redact(k) // the report lists the paths
+			}
+			out[k] = a.value(val, join(path, k), k, kept)
 		}
 		return out
 	case []any:
 		out := make([]any, len(x))
 		for i, val := range x {
-			out[i] = a.walk(val, path+"[*]", key)
+			out[i] = a.value(val, path+"[*]", key, kept)
 		}
 		return out
 	case nil, bool:
+		return v
+	case string:
+		v = a.redact(path, x)
+	default:
+		// A secret made of digits only, sent back as a number.
+		if s := fmt.Sprint(x); a.Redact != nil && !strings.ContainsAny(a.Redact(s), "0123456789") {
+			return a.redact(path, s)
+		}
+	}
+	if kept {
 		return v
 	}
 	rule, ok := a.replace[path]
@@ -178,6 +222,8 @@ func keyRule(key string) (Rule, bool) {
 	switch {
 	case k == "":
 		return "", false
+	case secretKey(k):
+		return RuleRedact, true
 	case strings.Contains(k, "serial"):
 		return RuleSerial, true
 	case k == "mac" || strings.HasSuffix(k, "mac") || strings.HasPrefix(k, "macaddr") || k == "bssid":
@@ -205,6 +251,23 @@ func keyRule(key string) (Rule, bool) {
 		return RuleID, true
 	}
 	return "", false
+}
+
+// secretKey reports keys (lower case, without separators) that hold a
+// secret of the platform: a Wi-Fi password, an SNMP community, a token, the
+// PIN of a SIM. They have no useful pseudonym.
+func secretKey(k string) bool {
+	for _, s := range []string{"password", "passwd", "passphrase", "secret", "credential", "apikey", "privatekey", "sharedkey", "cookie"} {
+		if strings.Contains(k, s) {
+			return true
+		}
+	}
+	for _, s := range []string{"token", "psk", "accesskey", "encryptionkey", "authkey", "wepkey", "wpakey", "community", "communitystring", "authorization"} {
+		if strings.HasSuffix(k, s) {
+			return true
+		}
+	}
+	return slices.Contains([]string{"pin", "simpin", "pincode", "puk", "pukcode"}, k)
 }
 
 // versionKey reports keys whose values look like addresses but are
