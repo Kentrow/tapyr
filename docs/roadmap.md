@@ -26,12 +26,12 @@ Packages stay simple to maintain: an API with public documentation and an auth T
 ### v0.10: ready for 1.0
 
 - Rate limiting recognized by an expression on the response, for APIs that signal it with a 200 or a 403, with the `github` package as its first user. The other [engine gaps](provider-ideas.md#engine-gaps) are decided ([ADR 0017](adr/0017-request-cost.md), [ADR 0018](adr/0018-engine-gaps.md)): optional fields, added with the first package that needs them.
-- A review of the whole configuration format, which becomes `tapyr/v1beta1`, with a migration of the `v1alpha1` files that says what changed.
+- The configuration format `tapyr/v1beta1`, reviewed as a whole ([ADR 0019](adr/0019-config-v1beta1.md)), with `tapyr migrate` for the `v1alpha1` files, and accounts that list their templates instead of one job each.
 - A security review: secrets and redaction, the HTTP surface, the state store.
 
 ### v1.0: stable
 
-- The configuration format `tapyr/v1`, with a written compatibility and deprecation policy.
+- The configuration format `tapyr/v1`, which takes over `v1beta1`, with a written compatibility and deprecation policy. `v1alpha1` is no longer read.
 - Upgrade tests from one version to the next, the state store included.
 - A soak of 30 days on the canary instance.
 - Complete documentation: guides, reference, provider packages.
