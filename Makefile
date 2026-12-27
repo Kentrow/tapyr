@@ -65,7 +65,7 @@ fuzz: ## Run every fuzz target for FUZZTIME (default 30s); a failing input lands
 	@for t in $(FUZZ_TARGETS); do \
 		pkg=$${t%%:*}; fn=$${t#*:}; \
 		echo "== $$fn ($$pkg, $(FUZZTIME))"; \
-		$(GO) test -run '^$$' -fuzz "^$$fn\$$" -fuzztime $(FUZZTIME) ./internal/$$pkg/ || exit 1; \
+		$(GO) test -run '^$$' -fuzz "^$$fn\$$" -fuzztime $(FUZZTIME) -fuzzminimizetime 1x ./internal/$$pkg/ || exit 1; \
 	done
 
 .PHONY: providers-update
