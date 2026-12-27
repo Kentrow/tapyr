@@ -3,7 +3,7 @@
 ## Principles
 
 - YAML, multi-document, Kubernetes-like envelope: `apiVersion`, `kind`, `metadata`, `spec`.
-- `apiVersion: tapyr/v1alpha1` for every document.
+- `apiVersion: tapyr/v1alpha1` for every document. Its successor is specified in [Format `tapyr/v1beta1`](#format-tapyrv1beta1).
 - Documents can be spread across any number of files and directories. Tapyr loads all of them and resolves references by name.
 - Every `kind` has a JSON Schema generated from Go types, published in `schemas/v1alpha1/` and printable with `tapyr schema`; the [configuration reference](../reference/README.md) lists every field, generated from the same types. `schemas/v1alpha1/tapyr.json` accepts any kind (dispatched on `kind`) and is meant for editors, for example with the YAML language server: `# yaml-language-server: $schema=https://raw.githubusercontent.com/kentrow/tapyr/main/schemas/v1alpha1/tapyr.json`.
 - Secrets are never inline. They are references to environment variables or files.
@@ -460,6 +460,84 @@ providers/<name>/
 - Each `providerPaths` entry is either a package directory (it contains `provider.yaml`) or a directory of packages (each subdirectory containing a `provider.yaml` is a package).
 - In a package, `provider.yaml` holds exactly one `Provider`, `templates/*.yaml` hold only `JobTemplate` documents whose `spec.provider` is the package name, and `sim/sim.yaml` holds at most one `Simulation`. The package directory name must equal the provider name.
 - `tapyr provider lint <dir>` validates a package and runs its contract test (see [`08-simulator.md`](08-simulator.md#contract-tests)). With `--catalog`, it also requires the catalog metadata: a `displayName`, at least one category of [`providers/categories.yaml`](../../providers/categories.yaml), at least one maintainer, a `tier`, a `validation` (with its `date` and `platformVersion` when its status is `real-platform`), and a `source` on every limit (with its `url` for `vendor-docs`, its `date` for `measured`); dates must exist. The CI runs it on the built-in packages.
+
+## Format `tapyr/v1beta1`
+
+Decided in [ADR 0019](../adr/0019-config-v1beta1.md) and planned for v0.10: no release reads it yet, and the rest of the specification describes `v1alpha1` until the implementation updates it. A field that is not listed here does not change.
+
+### Renamed fields and values
+
+| Kind | `v1alpha1` | `v1beta1` |
+|---|---|---|
+| `Provider` | `auth.type`: `oauth2_client_credentials`, `oauth2_authorization_code`, `session_login` | `oauth2ClientCredentials`, `oauth2AuthorizationCode`, `sessionLogin` |
+| `Provider`, `JobTemplate`, `Job`, `Simulation` | Pagination type `link_header` | `linkHeader` |
+| `Output` | `type: remote_write` | `type: remoteWrite` |
+| `Provider` | `limits[].kind`, `limits[].source.kind` | `limits[].type`, `limits[].source.type` |
+| `Provider`, `JobTemplate`, `Job` | `pagination.offset.limitParam`, `pagination.page.sizeParam` | `pageSizeParam` in both |
+| `JobTemplate`, `Job` | `extract.post` | `extract.runMetrics` |
+| `JobTemplate`, `Job` | `windowField` of a metric | `window` |
+| `Account` | `budget.share: 0.7` (a number in (0, 1]) | `budget.share: 70%` (a percentage in (0%, 100%]) |
+| `Settings` | `server.debug.maxBodyBytes: 1048576` | `server.debug.maxBodySize: 1MiB` |
+| `Scenario` | `errors.ratio: 0.05` (a number in [0, 1]) | `errors.ratio: 5%` |
+| `Scenario` | `externalConsumption.ratePerHour: 300` | `externalConsumption.rate: 300/h` |
+
+`kind` is only the kind of a document, and a `type` is spelled exactly like the block it opens. A part of something is always a percentage, and a size or a rate always has its unit.
+
+### Params in provider fields
+
+`Provider.spec.baseURL`, the values of `Provider.spec.defaults.headers` and the URLs of the OAuth blocks take `{param}` placeholders instead of Go templates, and `params[].default` gives the value of a param that neither the target nor the account sets:
+
+```yml
+spec:
+  baseURL: "{baseURL}/v1"
+  params:
+    - name: baseURL
+      default: https://api.example.com
+```
+
+- A placeholder names a declared param that is `required` or has a `default`; a param cannot have both. Anything else is a validation error.
+- Values are resolved once per account and target, at compile time, and inserted as they are: they are not path-escaped, unlike the variables of `request.path`.
+- A trailing `/` in the value is dropped when a `/` follows the placeholder, and at the end of the base URL. It is kept anywhere else: a redirect URL must stay identical to the one registered at the provider.
+- `tapyr provider show` prints the default of each param.
+
+### Role of a job
+
+`role` no longer exists. A job with `extract.inventory` can be the parent of a `forEach`; a job that declares metrics (`metrics`, `info` or `runMetrics`) sends them; a job can do both. The status API and the [provider catalog output](09-cli-api-ui.md#provider-catalog-output) keep their `role` field, with the same values, derived from `extract`.
+
+### Outputs of a job
+
+Without `outputs`, a job sends to all outputs. An empty list is an error. `Settings.spec.selfMetrics.outputs` does not change: empty, its default, pushes the self-metrics nowhere.
+
+### Templates of an account
+
+`Account.spec.templates` lists the job templates to collect, instead of a `Job` for each:
+
+```yml
+apiVersion: tapyr/v1beta1
+kind: Account
+metadata:
+  name: rms
+spec:
+  provider: teltonika-rms
+  secrets:
+    token: { env: TAPYR_RMS_TOKEN }
+  templates: [rms-devices, rms-device-data-usage]
+```
+
+- An entry is a job named `<account>.<template>`, with the `defaultInterval` and `defaultPriority` of the template, sent to all outputs. On a multi-target account it runs once per target, like any job.
+- A `Job` of the same account and template replaces the entry. It is how `interval`, `priority`, `outputs`, `labels` and `staleAfter` are set.
+- A template that is the parent of another one does not need to be listed. When it is, the entry is the parent, with the default priority of the template instead of `low`.
+- An unknown template, a template of another provider or the same template twice is an error. There is no value for "all templates".
+- Moving a `Job` to the list changes its name: its run history, its accumulated counters and the `job` label of its self-metrics start again.
+
+### Migration
+
+- v0.10 reads both versions, and one configuration can mix them, document by document. A `v1alpha1` document is validated against its own schema, then converted in memory. `validate` and `run` report one warning per file, with the `tapyr migrate` command to run.
+- `tapyr migrate <path>...` takes files and directories, prints the changes as a diff and writes nothing. `--write` applies them. `-` reads standard input and writes the result to standard output.
+- The text is edited in place: comments, order, quotes and line endings are kept. The comment of a removed line stays, on a line of its own. The schema URL of a `yaml-language-server` comment follows the version. Files and documents that are not `tapyr/v1alpha1` are left untouched, so running it twice changes nothing more.
+- `outputs: []` on a job is removed, which keeps its meaning. Jobs are not moved to `templates`, which would rename them.
+- Some documents have no equivalent: a Go template other than `.params.<name>` with `default` and `trimSuffix "/"`, two different defaults for one param, a param with neither a default nor `required`, and `role: inventory` on a job that declares metrics. Each is an error with its line and what to write instead, at loading and in `tapyr migrate`, which leaves that file untouched and exits with code 2.
+- v1.0 rejects `v1alpha1` with an error that points to `tapyr migrate`.
 
 ## Validation rules (non-exhaustive)
 

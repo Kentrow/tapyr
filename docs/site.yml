@@ -83,6 +83,7 @@ nav:
           - docs/adr/0016-oauth2-authorization-code.md
           - docs/adr/0017-request-cost.md
           - docs/adr/0018-engine-gaps.md
+          - docs/adr/0019-config-v1beta1.md
 
 # Pages for contributors and maintainers, read on GitHub.
 unpublished:
