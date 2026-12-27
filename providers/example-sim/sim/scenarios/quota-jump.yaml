@@ -1,4 +1,4 @@
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Scenario
 metadata:
   name: quota-jump
@@ -13,7 +13,7 @@ spec:
         daily: { max: 2000 }
     - at: 12h
       for: 10m
-      externalConsumption: { limit: daily, ratePerHour: 1800 }
+      externalConsumption: { limit: daily, rate: 1800/h }
     - at: 18h
       for: 10m
-      externalConsumption: { limit: daily, ratePerHour: 3600 }
+      externalConsumption: { limit: daily, rate: 3600/h }

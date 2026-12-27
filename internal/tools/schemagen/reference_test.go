@@ -26,7 +26,7 @@ func TestTypeOf(t *testing.T) {
 		{`{"$ref": "#/$defs/SecretRef"}`, "[SecretRef](#secretref)"},
 		{`{"type": "array", "items": {"$ref": "#/$defs/Limit"}}`, "list of [Limit](#limit)"},
 		{`{"type": "object", "additionalProperties": {"type": "string"}}`, "map of string to string"},
-		{`{"const": "tapyr/v1alpha1"}`, "`tapyr/v1alpha1`"},
+		{`{"const": "tapyr/v1beta1"}`, "`tapyr/v1beta1`"},
 		{`{"type": "object"}`, "object"},
 		{`{}`, "any"},
 	}

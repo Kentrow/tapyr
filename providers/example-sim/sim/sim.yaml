@@ -1,4 +1,4 @@
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Simulation
 metadata:
   name: example-sim
@@ -18,7 +18,7 @@ spec:
       response:
         file: fixtures/sites.json
     - path: /devices
-      pagination: link_header
+      pagination: linkHeader
       response:
         file: fixtures/devices.json
     - path: /sites/{siteId}/networks

@@ -31,7 +31,7 @@ func newSchemaCmd(e *env) *cobra.Command {
 				if kind != "" {
 					name = files[0]
 				}
-				b, err := fs.ReadFile(schemas.V1alpha1, "v1alpha1/"+name)
+				b, err := fs.ReadFile(schemas.FS, schemas.Current+name)
 				if err != nil {
 					return err
 				}
@@ -42,7 +42,7 @@ func newSchemaCmd(e *env) *cobra.Command {
 				return err
 			}
 			for _, name := range files {
-				b, err := fs.ReadFile(schemas.V1alpha1, "v1alpha1/"+name)
+				b, err := fs.ReadFile(schemas.FS, schemas.Current+name)
 				if err != nil {
 					return err
 				}

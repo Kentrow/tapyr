@@ -1,7 +1,7 @@
 # Example configuration for an Aruba Central (classic) account. The daily
 # quota is the binding constraint: the defaults spend about 520 calls a day
 # per 1000 devices of each kind, out of at least 5000.
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Account
 metadata: { name: campus }
 spec:
@@ -17,22 +17,22 @@ spec:
     refreshToken: { env: TAPYR_ARUBA_REFRESH_TOKEN }
     accessToken: { env: TAPYR_ARUBA_ACCESS_TOKEN }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Job
 metadata: { name: aruba-aps }
 spec: { account: campus, template: aruba-aps }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Job
 metadata: { name: aruba-switches }
 spec: { account: campus, template: aruba-switches }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Job
 metadata: { name: aruba-gateways }
 spec: { account: campus, template: aruba-gateways }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Job
 metadata: { name: aruba-sites }
 spec: { account: campus, template: aruba-sites }

@@ -1,0 +1,93 @@
+apiVersion: tapyr/v1alpha1
+kind: Provider
+metadata:
+  name: aruba-central-classic
+  version: 0.1.0
+  description: HPE Aruba Networking Central (classic platform) REST API
+  docs: https://developer.arubanetworks.com/aruba-central/
+  displayName: HPE Aruba Networking Central (classic)
+  categories: [network, wireless]
+  maintainers: [Kentrow]
+  tier: official
+  validation:
+    status: real-platform
+    date: 2026-11-10
+    platformVersion: Central classic API Gateway
+    notes: >-
+      A production Central account, strictly read-only: every template, the
+      refresh of the rotating token pair, a restart resuming from the stored
+      pair, and the daily quota headers. Built from the Aruba developer hub
+      and the pycentral SDK
+spec:
+  baseURL: '{{ .params.baseURL | trimSuffix "/" }}'
+  params:
+    - name: baseURL
+      required: true
+      description: API gateway of the Central cluster, for example https://apigw-eucentral3.central.arubanetworks.com
+  secrets:
+    - name: clientId
+      required: true
+      description: Client ID of the API Gateway application
+    - name: clientSecret
+      required: true
+      description: Client secret of the API Gateway application
+    - name: refreshToken
+      required: true
+      description: Bootstrap refresh token (API Gateway > My Apps & Tokens > Download Token)
+    - name: accessToken
+      description: Bootstrap access token, used until the first refresh (optional)
+  auth:
+    type: plugin
+    plugin:
+      name: aruba_central_classic
+      config:
+        clientId: { secret: clientId }
+        clientSecret: { secret: clientSecret }
+        refreshToken: { secret: refreshToken }
+        accessToken: { secret: accessToken }
+  defaults:
+    headers:
+      Accept: application/json
+    timeout: 30s
+  pagination:
+    type: offset
+    offset:
+      offsetParam: offset
+      limitParam: limit
+      pageSize: 1000
+      total: "int(response.body.total)"
+  limits:
+    - name: daily
+      description: >-
+        Calls per account and day: the maximum of 5000 and 30 per Foundation
+        device plus 90 per Advanced device, reset at midnight GMT, reported in
+        X-RateLimit-*-day headers (developer.arubanetworks.com, Usage and Rate
+        Limits)
+      source:
+        kind: vendor-docs
+        url: https://developer.arubanetworks.com/hpe-aruba-networking-central/docs/usage-and-rate-limits
+        date: 2026-11
+      kind: quota
+      max: auto
+      initialMax: 5000
+      window: { period: day, resetAt: "00:00", timezone: UTC }
+      scope: { by: [account] }
+      sync:
+        limitHeader: X-RateLimit-Limit-day
+        remainingHeader: X-RateLimit-Remaining-day
+    - name: second
+      description: 7 calls per account per second (developer.arubanetworks.com, Usage and Rate Limits)
+      source:
+        kind: vendor-docs
+        url: https://developer.arubanetworks.com/hpe-aruba-networking-central/docs/usage-and-rate-limits
+        date: 2026-11
+      kind: rate
+      rate: 7/s
+      burst: 7
+      scope: { by: [account] }
+  errors:
+    rateLimited:
+      statuses: [429]
+      defaultPenalty: 2s
+    authFailed:
+      statuses: [401]

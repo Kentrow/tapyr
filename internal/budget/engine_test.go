@@ -27,7 +27,7 @@ const waitTimeout = 5 * time.Second
 // accounts.
 func newEngine(t *testing.T, clk clock.Clock, limits string, extra string) *Engine {
 	t.Helper()
-	doc := `apiVersion: tapyr/v1alpha1
+	doc := `apiVersion: tapyr/v1beta1
 kind: Provider
 metadata: { name: p, version: 0.1.0 }
 spec:
@@ -35,15 +35,15 @@ spec:
   limits:
 ` + limits + `
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Account
 metadata: { name: a }
 spec: { provider: p }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Account
 metadata: { name: b }
-spec: { provider: p, budget: { share: 0.5 } }
+spec: { provider: p, budget: { share: 50% } }
 ` + extra
 	path := filepath.Join(t.TempDir(), "config.yaml")
 	if err := os.WriteFile(path, []byte(doc), 0o600); err != nil {
@@ -183,7 +183,7 @@ func TestGlobMatch(t *testing.T) {
 func TestRateLimit(t *testing.T) {
 	clk := clock.NewFake(epoch)
 	// A burst of 3: two requests at once, the third token kept in hand.
-	e := newEngine(t, clk, "    - { name: rate, kind: rate, rate: 2/s, burst: 3, scope: { by: [account] } }", "")
+	e := newEngine(t, clk, "    - { name: rate, type: rate, rate: 2/s, burst: 3, scope: { by: [account] } }", "")
 	reserve(t, e, desc("a")).Done(Outcome{})
 	reserve(t, e, desc("a")).Done(Outcome{})
 	// Another account has its own bucket.
@@ -216,7 +216,7 @@ func TestRateHeadroom(t *testing.T) {
 		now   int // requests admitted at once
 	}{{1, 1}, {2, 1}, {4, 3}} {
 		t.Run(fmt.Sprintf("burst %d", tc.burst), func(t *testing.T) {
-			limits := fmt.Sprintf("    - { name: rate, kind: rate, rate: 2/s, burst: %d }", tc.burst)
+			limits := fmt.Sprintf("    - { name: rate, type: rate, rate: 2/s, burst: %d }", tc.burst)
 			clk := clock.NewFake(epoch)
 			e := newEngine(t, clk, limits, "")
 			for range tc.now {
@@ -246,7 +246,7 @@ func TestRateHeadroom(t *testing.T) {
 
 func TestConcurrencyLimit(t *testing.T) {
 	clk := clock.NewFake(epoch)
-	e := newEngine(t, clk, "    - { name: conc, kind: concurrency, max: 2 }", "")
+	e := newEngine(t, clk, "    - { name: conc, type: concurrency, max: 2 }", "")
 	r1 := reserve(t, e, desc("a"))
 	r2 := reserve(t, e, desc("b"))
 	ch := async(context.Background(), e, desc("a"))
@@ -277,7 +277,7 @@ func TestQuotaWindowShareAndReserve(t *testing.T) {
 	// max 100: account a (share 1) may use 90 normal requests (10% reserve)
 	// and 100 with retries or critical; account b (share 0.5) has its own
 	// scope: 50 usable, 5 reserved.
-	e := newEngine(t, clk, "    - { name: daily, kind: quota, max: 100, window: { period: day }, scope: { by: [account] } }", "")
+	e := newEngine(t, clk, "    - { name: daily, type: quota, max: 100, window: { period: day }, scope: { by: [account] } }", "")
 	for range 90 {
 		reserve(t, e, desc("a")).Done(Outcome{})
 	}
@@ -314,7 +314,7 @@ func TestQuotaWindowShareAndReserve(t *testing.T) {
 
 func TestSharedScopeUsesSmallestShare(t *testing.T) {
 	clk := clock.NewFake(epoch)
-	e := newEngine(t, clk, "    - { name: shared, kind: quota, max: 20, window: { period: day }, scope: { by: [instance] } }", "")
+	e := newEngine(t, clk, "    - { name: shared, type: quota, max: 20, window: { period: day }, scope: { by: [instance] } }", "")
 	reserve(t, e, desc("a")).Done(Outcome{})
 	reserve(t, e, desc("b")).Done(Outcome{})
 	// share 0.5 -> usable 10, reserve 1: 9 normal requests in total.
@@ -326,7 +326,7 @@ func TestSharedScopeUsesSmallestShare(t *testing.T) {
 
 func TestRollingQuota(t *testing.T) {
 	clk := clock.NewFake(epoch)
-	e := newEngine(t, clk, "    - { name: hourly, kind: quota, max: 10, window: { rolling: 1h } }", "")
+	e := newEngine(t, clk, "    - { name: hourly, type: quota, max: 10, window: { rolling: 1h } }", "")
 	for range 9 {
 		reserve(t, e, desc("a")).Done(Outcome{})
 	}
@@ -341,7 +341,7 @@ func TestRollingQuota(t *testing.T) {
 func TestHeaderSync(t *testing.T) {
 	clk := clock.NewFake(epoch)
 	e := newEngine(t, clk, `    - name: daily
-      kind: quota
+      type: quota
       max: auto
       initialMax: 50
       window: { period: day }
@@ -392,7 +392,7 @@ func TestExhaustionEndsWithItsWindow(t *testing.T) {
 		t.Run(tt.period, func(t *testing.T) {
 			clk := clock.NewFake(epoch)
 			e := newEngine(t, clk, `    - name: q
-      kind: quota
+      type: quota
       max: 100
       window: { period: `+tt.period+` }
       sync: { remainingHeader: X-Remaining, resetHeader: X-Reset }`, "")
@@ -414,8 +414,8 @@ func TestExhaustionEndsWithItsWindow(t *testing.T) {
 
 func TestRateLimitedPenalties(t *testing.T) {
 	clk := clock.NewFake(epoch)
-	e := newEngine(t, clk, `    - { name: global, kind: rate, rate: 100/s, burst: 100 }
-    - { name: per-account, kind: rate, rate: 100/s, burst: 100, scope: { by: [account] } }`, "")
+	e := newEngine(t, clk, `    - { name: global, type: rate, rate: 100/s, burst: 100 }
+    - { name: per-account, type: rate, rate: 100/s, burst: 100, scope: { by: [account] } }`, "")
 	rec := &recorder{}
 	e.observer = rec
 
@@ -468,8 +468,8 @@ func TestRateLimitedPenalties(t *testing.T) {
 
 func TestPenalizeAll(t *testing.T) {
 	clk := clock.NewFake(epoch)
-	e := newEngine(t, clk, `    - { name: global, kind: rate, rate: 100/s, burst: 100 }
-    - { name: per-account, kind: rate, rate: 100/s, burst: 100, scope: { by: [account] } }
+	e := newEngine(t, clk, `    - { name: global, type: rate, rate: 100/s, burst: 100 }
+    - { name: per-account, type: rate, rate: 100/s, burst: 100, scope: { by: [account] } }
   errors: { rateLimited: { statuses: [429], penalize: all } }`, "")
 	reserve(t, e, desc("a")).Done(Outcome{Status: 429, Header: http.Header{"Retry-After": {"10"}}})
 	d := desc("b")
@@ -481,8 +481,8 @@ func TestPenalizeAll(t *testing.T) {
 
 func TestCircuitBreaker(t *testing.T) {
 	clk := clock.NewFake(epoch)
-	e := newEngine(t, clk, "    - { name: rate, kind: rate, rate: 100/s }", `---
-apiVersion: tapyr/v1alpha1
+	e := newEngine(t, clk, "    - { name: rate, type: rate, rate: 100/s }", `---
+apiVersion: tapyr/v1beta1
 kind: Settings
 metadata: { name: s }
 spec: { circuitBreaker: { failureThreshold: 3, cooldown: 1m, maxCooldown: 3m } }
@@ -520,7 +520,7 @@ spec: { circuitBreaker: { failureThreshold: 3, cooldown: 1m, maxCooldown: 3m } }
 
 func TestPriorityOrder(t *testing.T) {
 	clk := clock.NewFake(epoch)
-	e := newEngine(t, clk, "    - { name: rate, kind: rate, rate: 1/s, burst: 1 }", "")
+	e := newEngine(t, clk, "    - { name: rate, type: rate, rate: 1/s, burst: 1 }", "")
 	reserve(t, e, desc("a")).Done(Outcome{})
 
 	order := make(chan string, 3)
@@ -631,9 +631,9 @@ func (r *recorder) RateLimited(provider, account, limit string, unexpected bool)
 
 func TestObserver(t *testing.T) {
 	clk := clock.NewFake(epoch)
-	e := newEngine(t, clk, `    - { name: conc, kind: concurrency, max: 1 }
-    - { name: rate, kind: rate, rate: 1/s, burst: 1, scope: { by: [account] } }
-    - { name: daily, kind: quota, max: 3, window: { period: day }, scope: { by: [account] } }`, "")
+	e := newEngine(t, clk, `    - { name: conc, type: concurrency, max: 1 }
+    - { name: rate, type: rate, rate: 1/s, burst: 1, scope: { by: [account] } }
+    - { name: daily, type: quota, max: 3, window: { period: day }, scope: { by: [account] } }`, "")
 	rec := &recorder{}
 	e.observer = rec
 
@@ -667,7 +667,7 @@ func TestObserver(t *testing.T) {
 // 429, whatever its status.
 func TestRateLimitedByContent(t *testing.T) {
 	clk := clock.NewFake(epoch)
-	e := newEngine(t, clk, "    - { name: per-account, kind: rate, rate: 100/s, burst: 100, scope: { by: [account] } }", "")
+	e := newEngine(t, clk, "    - { name: per-account, type: rate, rate: 100/s, burst: 100, scope: { by: [account] } }", "")
 	rec := &recorder{}
 	e.observer = rec
 	short := desc("a")

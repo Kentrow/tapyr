@@ -12,9 +12,9 @@ import (
 
 func TestTimeline(t *testing.T) {
 	clk := clock.NewFake(epoch) // 2026-11-02 12:00 UTC
-	e := newEngine(t, clk, `    - { name: daily, kind: quota, max: 1000, window: { period: day }, scope: { by: [account] } }
-    - { name: monthly, kind: quota, max: 100000, window: { period: month }, scope: { by: [account] } }
-    - { name: hourly, kind: quota, max: 100, window: { rolling: 1h }, scope: { by: [account] } }`, "")
+	e := newEngine(t, clk, `    - { name: daily, type: quota, max: 1000, window: { period: day }, scope: { by: [account] } }
+    - { name: monthly, type: quota, max: 100000, window: { period: month }, scope: { by: [account] } }
+    - { name: hourly, type: quota, max: 100, window: { rolling: 1h }, scope: { by: [account] } }`, "")
 	use := func(n int) {
 		for range n {
 			reserve(t, e, desc("a")).Done(Outcome{Status: 200})
@@ -53,7 +53,7 @@ func TestTimeline(t *testing.T) {
 	}
 
 	// The ledger carries the current window over a restart.
-	restored := newEngine(t, clk, `    - { name: daily, kind: quota, max: 1000, window: { period: day }, scope: { by: [account] } }`, "")
+	restored := newEngine(t, clk, `    - { name: daily, type: quota, max: 1000, window: { period: day }, scope: { by: [account] } }`, "")
 	restored.Restore(e.Export())
 	if got, _ := restored.Timeline("p", "daily", "account=a"); !cmp.Equal(got.Current.Buckets, want.Current.Buckets) {
 		t.Errorf("restored = %+v", got.Current.Buckets)
@@ -71,9 +71,9 @@ func TestTimeline(t *testing.T) {
 
 func TestLimits(t *testing.T) {
 	clk := clock.NewFake(epoch)
-	e := newEngine(t, clk, `    - { name: conc, kind: concurrency, max: 2 }
-    - { name: rate, kind: rate, rate: 10/s, burst: 5, scope: { by: [account] } }
-    - { name: daily, kind: quota, max: 10, window: { period: day } }`, "")
+	e := newEngine(t, clk, `    - { name: conc, type: concurrency, max: 2 }
+    - { name: rate, type: rate, rate: 10/s, burst: 5, scope: { by: [account] } }
+    - { name: daily, type: quota, max: 10, window: { period: day } }`, "")
 	r := reserve(t, e, desc("a"))
 	reserve(t, e, desc("a")).Done(Outcome{Status: 429})
 	got := e.Limits()

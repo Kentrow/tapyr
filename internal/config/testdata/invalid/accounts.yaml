@@ -1,15 +1,15 @@
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Provider
 metadata: { name: devices, version: 0.1.0 }
 spec:
-  baseURL: "{{ .params.baseURL }}"
+  baseURL: "{baseURL}"
   params:
     - { name: baseURL, required: true }
   secrets:
     - { name: username, required: true }
     - { name: password, required: true }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Account
 metadata: { name: single }
 spec:
@@ -19,7 +19,7 @@ spec:
     username: { env: TAPYR_USER }
     token: { env: TAPYR_TOKEN }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Account
 metadata: { name: fleet }
 spec:

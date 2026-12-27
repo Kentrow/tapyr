@@ -1,4 +1,4 @@
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Scenario
 metadata:
   name: bad-day
@@ -15,4 +15,4 @@ spec:
       tokenExpiry: true
     - at: 2h
       for: 30m
-      errors: { routes: ["/modems/**"], status: 500, ratio: 0.5 }
+      errors: { routes: ["/modems/**"], status: 500, ratio: 50% }

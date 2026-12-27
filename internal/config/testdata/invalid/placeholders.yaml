@@ -1,0 +1,23 @@
+apiVersion: tapyr/v1beta1
+kind: Provider
+metadata: { name: placeholders, version: 0.1.0 }
+spec:
+  baseURL: "https://{host}/{region}"
+  params:
+    - { name: region }
+    - { name: site, required: true, default: main }
+  defaults:
+    headers:
+      X-Tenant: "{tenant}"
+      X-Site: "{site}"
+  auth: { type: none }
+---
+apiVersion: tapyr/v1beta1
+kind: Account
+metadata: { name: too-much }
+spec: { provider: placeholders, params: { site: a }, budget: { share: 120% } }
+---
+apiVersion: tapyr/v1beta1
+kind: Account
+metadata: { name: nothing }
+spec: { provider: placeholders, params: { site: a }, budget: { share: 0% } }

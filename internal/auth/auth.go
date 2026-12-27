@@ -1,7 +1,7 @@
 // Package auth applies provider authentication to requests (see
 // docs/spec/05-collection.md, "Auth"): the static types none, header,
-// bearer and basic (New), and the token types oauth2_client_credentials and
-// session_login, whose sessions a Manager shares between jobs.
+// bearer and basic (New), and the token types oauth2ClientCredentials and
+// sessionLogin, whose sessions a Manager shares between jobs.
 package auth
 
 import (

@@ -1,0 +1,36 @@
+apiVersion: tapyr/v1alpha1
+kind: Simulation
+metadata:
+  name: github
+spec:
+  # tapyr sim --all serves this simulator at --listen-base plus this offset.
+  portOffset: 9
+  # A user with 6 repositories: 4 of the organization example-org (one
+  # without workflows, one archived) and 2 of their own (one fork). Fields
+  # follow the response schemas of the REST API, version 2026-03-10.
+  inventory:
+    seed: 42
+    sets:
+      - { name: repositories, count: 6 }
+  auth:
+    accept:
+      bearer: [sim-github-token]
+  headers:
+    X-RateLimit-Limit: "limit:hourly.max"
+    X-RateLimit-Remaining: "limit:hourly.remaining"
+    X-RateLimit-Reset: "limit:hourly.reset"
+  # Over a limit, GitHub answers 403 (or 429), and Retry-After is optional.
+  rateLimited:
+    status: 403
+    retryAfter: false
+    body:
+      message: API rate limit exceeded for user ID 1.
+      documentation_url: https://docs.github.com/rest/overview/rate-limits-for-the-rest-api
+  routes:
+    - path: /user/repos
+      pagination: link_header
+      response: { template: fixtures/repositories.json.tmpl }
+    - path: /repos/{owner}/{repo}/actions/runs
+      response: { template: fixtures/workflow-runs.json.tmpl }
+    - path: /rate_limit
+      response: { template: fixtures/rate-limit.json.tmpl }

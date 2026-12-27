@@ -72,7 +72,7 @@ type JobSpec struct {
 	// Priority of the job. Defaults to the template's defaultPriority, else normal.
 	Priority Priority `json:"priority,omitempty"`
 	// Outputs receiving the job's samples. Default: all outputs.
-	Outputs []Name `json:"outputs,omitempty"`
+	Outputs []Name `json:"outputs,omitempty" jsonschema:"minItems=1"`
 	// Labels added to every sample of the job.
 	Labels map[string]string `json:"labels,omitempty"`
 	// StaleAfter removes series of failing runs after this delay. Default:
@@ -84,8 +84,6 @@ type JobSpec struct {
 
 // JobDefinition holds the fields shared by JobTemplate and inline Job.
 type JobDefinition struct {
-	// Role of the job: inventory items, metrics, or both.
-	Role JobRole `json:"role,omitempty"`
 	// Request to send.
 	Request *Request `json:"request,omitempty"`
 	// Pagination overrides the provider default.
@@ -101,9 +99,6 @@ type JobDefinition struct {
 // definitionFields returns the JSON names of the definition fields that are set.
 func (d *JobDefinition) definitionFields() []string {
 	var set []string
-	if d.Role != "" {
-		set = append(set, "role")
-	}
 	if d.Request != nil {
 		set = append(set, "request")
 	}
@@ -122,7 +117,8 @@ func (d *JobDefinition) definitionFields() []string {
 	return set
 }
 
-// JobRole is the role of a job in discovery.
+// JobRole is the role of a job in discovery, which follows from what it
+// extracts (see JobDefinition.Role).
 type JobRole string
 
 // Job roles.
@@ -132,13 +128,23 @@ const (
 	RoleBoth      JobRole = "both"
 )
 
-// JSONSchema implements the schema reflector hook.
-func (JobRole) JSONSchema() *jsonschema.Schema {
-	return &jsonschema.Schema{Type: "string", Enum: []any{"inventory", "metrics", "both"}, Default: "metrics"}
+// Role returns what a job is for: a job with extract.inventory provides
+// items to the jobs that fan out over it, a job that declares metrics sends
+// them, a job can do both.
+func (d *JobDefinition) Role() JobRole {
+	switch {
+	case !d.providesInventory():
+		return RoleMetrics
+	case d.Extract.declaresMetrics():
+		return RoleBoth
+	}
+	return RoleInventory
 }
 
-// producesInventory reports whether a job with this role can be a parent.
-func (r JobRole) producesInventory() bool { return r == RoleInventory || r == RoleBoth }
+// providesInventory reports whether a job can be the parent of a forEach.
+func (d *JobDefinition) providesInventory() bool {
+	return d.Extract != nil && d.Extract.Inventory != nil
+}
 
 // Priority orders jobs when the budget is tight.
 type Priority string
@@ -186,32 +192,23 @@ const (
 	PaginationNone       PaginationType = "none"
 	PaginationOffset     PaginationType = "offset"
 	PaginationPage       PaginationType = "page"
-	PaginationLinkHeader PaginationType = "link_header"
+	PaginationLinkHeader PaginationType = "linkHeader"
 	PaginationCursor     PaginationType = "cursor"
 	PaginationExpression PaginationType = "expression"
 )
 
-// paginationBlocks maps each pagination type to its configuration block.
-var paginationBlocks = map[PaginationType]string{
-	PaginationOffset:     "offset",
-	PaginationPage:       "page",
-	PaginationLinkHeader: "linkHeader",
-	PaginationCursor:     "cursor",
-	PaginationExpression: "expression",
-}
-
 // Pagination configures how successive pages are requested. Every page is a
-// budgeted request.
+// budgeted request. The block of a type has the name of the type.
 type Pagination struct {
 	// Type of pagination.
-	Type PaginationType `json:"type" jsonschema:"required,enum=none,enum=offset,enum=page,enum=link_header,enum=cursor,enum=expression"`
+	Type PaginationType `json:"type" jsonschema:"required,enum=none,enum=offset,enum=page,enum=linkHeader,enum=cursor,enum=expression"`
 	// MaxPages is a hard safety cap on pages per run.
 	MaxPages int `json:"maxPages,omitempty" jsonschema:"minimum=1,default=100"`
 	// Offset pagination (type offset).
 	Offset *OffsetPagination `json:"offset,omitempty"`
 	// Page pagination (type page).
 	Page *PagePagination `json:"page,omitempty"`
-	// LinkHeader pagination following RFC 8288 Link headers (type link_header).
+	// LinkHeader pagination following RFC 8288 Link headers (type linkHeader).
 	LinkHeader *LinkHeaderPagination `json:"linkHeader,omitempty"`
 	// Cursor pagination (type cursor).
 	Cursor *CursorPagination `json:"cursor,omitempty"`
@@ -222,7 +219,7 @@ type Pagination struct {
 // JSONSchemaExtend implements the schema reflector hook.
 func (Pagination) JSONSchemaExtend(s *jsonschema.Schema) {
 	for _, t := range []PaginationType{PaginationOffset, PaginationPage, PaginationCursor, PaginationExpression} {
-		requireWhen(s, "type", string(t), paginationBlocks[t])
+		requireWhen(s, "type", string(t), string(t))
 	}
 }
 
@@ -230,8 +227,8 @@ func (Pagination) JSONSchemaExtend(s *jsonschema.Schema) {
 type OffsetPagination struct {
 	// OffsetParam is the query parameter carrying the offset.
 	OffsetParam string `json:"offsetParam" jsonschema:"required,minLength=1"`
-	// LimitParam is the query parameter carrying the page size.
-	LimitParam string `json:"limitParam" jsonschema:"required,minLength=1"`
+	// PageSizeParam is the query parameter carrying the page size.
+	PageSizeParam string `json:"pageSizeParam" jsonschema:"required,minLength=1"`
 	// PageSize is the number of items per page.
 	PageSize int `json:"pageSize" jsonschema:"required,minimum=1"`
 	// Start is the first offset.
@@ -246,8 +243,8 @@ type OffsetPagination struct {
 type PagePagination struct {
 	// PageParam is the query parameter carrying the page number.
 	PageParam string `json:"pageParam" jsonschema:"required,minLength=1"`
-	// SizeParam is the query parameter carrying the page size.
-	SizeParam string `json:"sizeParam,omitempty"`
+	// PageSizeParam is the query parameter carrying the page size.
+	PageSizeParam string `json:"pageSizeParam,omitempty"`
 	// PageSize is the number of items per page.
 	PageSize int `json:"pageSize,omitempty" jsonschema:"minimum=1"`
 	// Start is the first page number.
@@ -329,10 +326,15 @@ type Extract struct {
 	Metrics []Metric `json:"metrics,omitempty"`
 	// Info metrics (value 1, descriptive labels) produced per item.
 	Info []InfoMetric `json:"info,omitempty"`
-	// Inventory items produced per item (role inventory or both).
+	// Inventory items produced per item, for the jobs that fan out over them.
 	Inventory *Inventory `json:"inventory,omitempty"`
-	// Post metrics computed once per run over all pages (responses).
-	Post []Metric `json:"post,omitempty"`
+	// RunMetrics are computed once per run over all pages (responses).
+	RunMetrics []Metric `json:"runMetrics,omitempty"`
+}
+
+// declaresMetrics reports whether an extract produces samples.
+func (e *Extract) declaresMetrics() bool {
+	return len(e.Metrics)+len(e.Info)+len(e.RunMetrics) > 0
 }
 
 // MetricType is the type of a metric.
@@ -365,9 +367,9 @@ type Metric struct {
 	// Accumulate sums successive window values into a persisted counter
 	// (type counter only).
 	Accumulate bool `json:"accumulate,omitempty"`
-	// WindowField is a CEL expression identifying the window of a value,
-	// used by accumulate to avoid counting a window twice.
-	WindowField Expr `json:"windowField,omitempty"`
+	// Window is a CEL expression identifying the window of a value, used by
+	// accumulate to avoid counting a window twice.
+	Window Expr `json:"window,omitempty"`
 }
 
 // JSONSchemaExtend implements the schema reflector hook.

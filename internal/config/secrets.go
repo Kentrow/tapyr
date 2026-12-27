@@ -19,7 +19,7 @@ type SecretSource struct {
 }
 
 // loginSecret returns the secret of an account that tapyr auth login writes:
-// the bootstrap refresh token of an oauth2_authorization_code provider.
+// the bootstrap refresh token of an oauth2AuthorizationCode provider.
 func loginSecret(cfg *Config, a *Account) string {
 	for _, p := range cfg.Providers {
 		if p.Metadata.Name != a.Spec.Provider || p.Spec.Auth == nil {

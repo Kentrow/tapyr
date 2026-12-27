@@ -4,11 +4,11 @@
 
 An instance of a provider with credentials, params, targets and labels.
 
-Schema: [`account.json`](../../schemas/v1alpha1/account.json). Explanations and examples: [configuration model](../spec/03-configuration.md#account).
+Schema: [`account.json`](../../schemas/v1beta1/account.json). Explanations and examples: [configuration model](../spec/03-configuration.md#account).
 
 | Field | Type | Required | Description |
 |---|---|---|---|
-| `apiVersion` | `tapyr/v1alpha1` | yes | Version of the configuration format. |
+| `apiVersion` | `tapyr/v1beta1` | yes | Version of the configuration format. |
 | `kind` | `Account` | yes | Kind of the document. |
 | `metadata` | [ObjectMeta](#objectmeta) | yes | Name and description of the document. |
 | `spec` | [AccountSpec](#accountspec) | yes | Specification of the document. |
@@ -47,7 +47,7 @@ AccountBudget configures the share of quotas the account may use.
 | Field | Type | Required | Description |
 |---|---|---|---|
 | `scaleRates` | boolean |  | `scaleRates` also scales rate and concurrency limits by the share. |
-| `share` | number |  | Share of every quota limit Tapyr may use, when other consumers share the same credentials. In (0, 1]. Default `1`. Greater than 0. Maximum 1. |
+| `share` | [Percent](#percent) |  | Share of every quota limit Tapyr may use, when other consumers share the same credentials: more than 0%, at most 100%. Default `100%`. |
 
 ## SecretRef
 
@@ -79,3 +79,7 @@ TLSClient configures TLS towards the provider.
 |---|---|---|---|
 | `caFile` | string |  | `caFile` is a PEM bundle of trusted CAs, relative to the declaring file. |
 | `insecureSkipVerify` | boolean |  | `insecureSkipVerify` disables certificate verification. Logged loudly. |
+
+## Percent
+
+Type: string. Pattern `^[0-9]+(\.[0-9]+)?%$`. Examples `10%`.

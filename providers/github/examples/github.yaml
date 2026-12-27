@@ -1,6 +1,6 @@
 # Example configuration for GitHub. With the defaults, 20 repositories spend
 # about 250 requests an hour of the 5,000 of a user.
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Account
 metadata: { name: github }
 spec:
@@ -14,20 +14,20 @@ spec:
     token: { env: TAPYR_GITHUB_TOKEN }
 ---
 # The repositories, also the inventory of the workflow runs.
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Job
 metadata: { name: github-repositories }
 spec: { account: github, template: github-repositories }
 ---
 # The last run of every workflow on the default branch: one request per
 # repository.
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Job
 metadata: { name: github-workflow-runs }
 spec: { account: github, template: github-workflow-runs }
 ---
 # The rate limits of the user (REST, search, GraphQL). Free.
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Job
 metadata: { name: github-rate-limits }
 spec: { account: github, template: github-rate-limits }

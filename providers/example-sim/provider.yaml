@@ -1,4 +1,4 @@
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Provider
 metadata:
   name: example-sim
@@ -13,9 +13,10 @@ metadata:
     status: simulator
     notes: Synthetic data, by design
 spec:
-  baseURL: '{{ .params.baseURL | default "http://127.0.0.1:8081/api/v1" | trimSuffix "/" }}'
+  baseURL: '{baseURL}'
   params:
     - name: baseURL
+      default: http://127.0.0.1:8081/api/v1
       description: Base URL of the API, for example the address of tapyr sim
   secrets:
     - name: apiKey
@@ -30,7 +31,7 @@ spec:
       Accept: application/json
     timeout: 10s
   pagination:
-    type: link_header
+    type: linkHeader
     linkHeader:
       pageSizeParam: perPage
       pageSize: 100
@@ -38,22 +39,22 @@ spec:
     - name: account-rate
       description: Per-account throughput (assumed, example only)
       source:
-        kind: assumed
-      kind: rate
+        type: assumed
+      type: rate
       rate: 10/s
       scope: { by: [account] }
     - name: concurrency
       description: Concurrent requests per source (assumed, example only)
       source:
-        kind: assumed
-      kind: concurrency
+        type: assumed
+      type: concurrency
       max: 4
       scope: { by: [instance] }
     - name: daily
       description: Daily quota, learned from response headers (example only)
       source:
-        kind: assumed
-      kind: quota
+        type: assumed
+      type: quota
       max: auto
       initialMax: 5000
       window: { period: day, resetAt: "00:00", timezone: UTC }

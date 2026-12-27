@@ -1,4 +1,4 @@
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Scenario
 metadata:
   name: hour-burst
@@ -10,4 +10,4 @@ spec:
   steps:
     - at: 90m
       for: 1m
-      externalConsumption: { limit: hourly, ratePerHour: 600000 }
+      externalConsumption: { limit: hourly, rate: 600000/h }

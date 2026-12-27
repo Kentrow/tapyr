@@ -1,4 +1,4 @@
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Simulation
 metadata:
   name: meraki-dashboard
@@ -20,20 +20,20 @@ spec:
       bearer: [sim-meraki-key]
   routes:
     - path: /organizations
-      pagination: link_header
+      pagination: linkHeader
       response: { template: fixtures/organizations.json.tmpl }
     - path: /organizations/{organizationId}/networks
-      pagination: link_header
+      pagination: linkHeader
       response: { template: fixtures/networks.json.tmpl }
     - path: /organizations/{organizationId}/devices
-      pagination: link_header
+      pagination: linkHeader
       response: { template: fixtures/devices.json.tmpl }
     - path: /organizations/{organizationId}/devices/availabilities
-      pagination: link_header
+      pagination: linkHeader
       response: { template: fixtures/availabilities.json.tmpl }
     - path: /organizations/{organizationId}/appliance/uplink/statuses
-      pagination: link_header
+      pagination: linkHeader
       response: { template: fixtures/uplinks.json.tmpl }
     - path: /organizations/{organizationId}/wireless/clients/overview/byDevice
-      pagination: link_header
+      pagination: linkHeader
       response: { template: fixtures/clients.json.tmpl, itemsField: items }

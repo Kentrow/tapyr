@@ -27,7 +27,7 @@ func TestReloadUnderLoad(t *testing.T) {
 	simAddr, stopSim := backgroundWith(t, nil, clk, "sim", "--provider", "example-sim")
 
 	dir := t.TempDir()
-	base := fmt.Sprintf(`apiVersion: tapyr/v1alpha1
+	base := fmt.Sprintf(`apiVersion: tapyr/v1beta1
 kind: Account
 metadata: { name: fleet }
 spec:
@@ -35,22 +35,22 @@ spec:
   params: { baseURL: "http://%s/api/v1" }
   secrets: { apiKey: { env: TAPYR_FLEET_API_KEY } }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Job
 metadata: { name: devices }
 spec: { account: fleet, template: example-sim-devices, interval: 2m, priority: critical }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Job
 metadata: { name: network-devices }
 spec: { account: fleet, template: example-sim-network-devices, interval: 5m }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Output
 metadata: { name: prom }
 spec: { type: prometheus }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Settings
 metadata: { name: reload }
 spec:
@@ -60,7 +60,7 @@ spec:
   log: { format: text }
 `, simAddr, filepath.Join(dir, "tapyr.db"))
 	extra := `---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Job
 metadata: { name: devices-extra }
 spec: { account: fleet, template: example-sim-devices, interval: 3m, labels: { copy: "yes" } }
@@ -178,7 +178,7 @@ func TestReloadRejectsInvalidConfig(t *testing.T) {
 	defer stopSim()
 	dir := t.TempDir()
 	path := filepath.Join(dir, "config.yaml")
-	valid := fmt.Sprintf(`apiVersion: tapyr/v1alpha1
+	valid := fmt.Sprintf(`apiVersion: tapyr/v1beta1
 kind: Account
 metadata: { name: fleet }
 spec:
@@ -186,17 +186,17 @@ spec:
   params: { baseURL: "http://%s/api/v1" }
   secrets: { apiKey: { env: TAPYR_FLEET_API_KEY } }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Job
 metadata: { name: sites }
 spec: { account: fleet, template: example-sim-sites }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Output
 metadata: { name: prom }
 spec: { type: prometheus }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Settings
 metadata: { name: reload }
 spec:

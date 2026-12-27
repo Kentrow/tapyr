@@ -36,7 +36,7 @@ func TestStatusAPI(t *testing.T) {
 	simAddr, stopSim := backgroundWith(t, nil, clk, "sim", "--provider", "example-sim")
 	defer stopSim()
 	dir := t.TempDir()
-	config := fmt.Sprintf(`apiVersion: tapyr/v1alpha1
+	config := fmt.Sprintf(`apiVersion: tapyr/v1beta1
 kind: Account
 metadata: { name: fleet }
 spec:
@@ -45,19 +45,19 @@ spec:
   secrets: { apiKey: { env: TAPYR_FLEET_API_KEY } }
   labels: { tenant: acme }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Job
 metadata: { name: network-devices }
 spec: { account: fleet, template: example-sim-network-devices, interval: 5m }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Job
 metadata: { name: devices }
 spec: { account: fleet, template: example-sim-devices, interval: 2m, outputs: [prom] }
 ---
 # A second account whose key the simulator rejects: it fails, and its
 # provider is only degraded since the other account works.
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Account
 metadata: { name: broken }
 spec:
@@ -65,17 +65,17 @@ spec:
   params: { baseURL: "http://%s/api/v1" }
   secrets: { apiKey: { env: TAPYR_BROKEN_API_KEY } }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Job
 metadata: { name: broken-devices }
 spec: { account: broken, template: example-sim-devices, interval: 2m }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Output
 metadata: { name: prom }
 spec: { type: prometheus }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Settings
 metadata: { name: api }
 spec:
@@ -275,12 +275,12 @@ spec:
 func TestServerTLS(t *testing.T) {
 	dir := t.TempDir()
 	certFile, keyFile := selfSigned(t, dir)
-	config := fmt.Sprintf(`apiVersion: tapyr/v1alpha1
+	config := fmt.Sprintf(`apiVersion: tapyr/v1beta1
 kind: Output
 metadata: { name: prom }
 spec: { type: prometheus }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Settings
 metadata: { name: tls }
 spec:

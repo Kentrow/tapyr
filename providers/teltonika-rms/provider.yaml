@@ -1,4 +1,4 @@
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Provider
 metadata:
   name: teltonika-rms
@@ -15,10 +15,11 @@ metadata:
     platformVersion: RMS API v3-BETA
     notes: Every template run against the real platform by the e2e test
 spec:
-  baseURL: '{{ .params.baseURL | default "https://api.rms.teltonika-networks.com" | trimSuffix "/" }}'
+  baseURL: '{baseURL}'
   params:
     - name: baseURL
-      description: Base URL of the RMS API (default https://api.rms.teltonika-networks.com)
+      default: https://api.rms.teltonika-networks.com
+      description: Base URL of the RMS API
   secrets:
     - name: token
       required: true
@@ -35,7 +36,7 @@ spec:
     type: offset
     offset:
       offsetParam: offset
-      limitParam: limit
+      pageSizeParam: limit
       pageSize: 100
       total: "int(response.body.meta.total)"
   limits:
@@ -46,10 +47,10 @@ spec:
         reports the limit, the remaining requests and the reset time in
         X-RateLimit-* headers (measured), the window starting at the first request
       source:
-        kind: vendor-docs
+        type: vendor-docs
         url: https://developers.rms.teltonika-networks.com/pages/web-api.html
         date: 2026-11
-      kind: quota
+      type: quota
       max: auto
       initialMax: 100000
       window: { period: month, timezone: UTC }
@@ -61,16 +62,16 @@ spec:
     - name: rate
       description: Throughput per token (assumed, none documented)
       source:
-        kind: assumed
-      kind: rate
+        type: assumed
+      type: rate
       rate: 2/s
       burst: 4
       scope: { by: [credential] }
     - name: concurrency
       description: Concurrent requests per token (assumed, none documented)
       source:
-        kind: assumed
-      kind: concurrency
+        type: assumed
+      type: concurrency
       max: 2
       scope: { by: [credential] }
   errors:

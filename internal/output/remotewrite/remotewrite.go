@@ -1,5 +1,5 @@
 // Package remotewrite is the Prometheus remote write 1.0 output (see
-// "remote_write" in docs/spec/06-mapping-and-outputs.md).
+// "remoteWrite" in docs/spec/06-mapping-and-outputs.md).
 package remotewrite
 
 import (

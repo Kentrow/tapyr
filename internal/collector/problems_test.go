@@ -21,7 +21,7 @@ func TestReauthProblemNamesLogin(t *testing.T) {
 		Accounts:  []*config.Account{account("home", "athletes"), account("campus", "central")},
 	}
 	if got := reauthProblem(cfg, "home").Action; !strings.Contains(got, "tapyr auth login home") || !strings.Contains(got, "refreshToken") {
-		t.Errorf("oauth2_authorization_code account: %q", got)
+		t.Errorf("oauth2AuthorizationCode account: %q", got)
 	}
 	if got := reauthProblem(cfg, "campus").Action; strings.Contains(got, "auth login") {
 		t.Errorf("plugin account: %q", got)

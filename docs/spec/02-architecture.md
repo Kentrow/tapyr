@@ -102,7 +102,7 @@ Evaluates compiled CEL programs on responses to produce samples in the internal 
 
 ### Outputs (`internal/output`)
 
-Pluggable outputs, each with its own bounded in-memory queue and retry policy: `prometheus` (pull), `remote_write`, `otlp`. See `06-mapping-and-outputs.md`.
+Pluggable outputs, each with its own bounded in-memory queue and retry policy: `prometheus` (pull), `remoteWrite`, `otlp`. See `06-mapping-and-outputs.md`.
 
 ### State store (`internal/state`)
 

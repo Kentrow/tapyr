@@ -1,4 +1,4 @@
-// Package config defines the Tapyr configuration model (tapyr/v1alpha1),
+// Package config defines the Tapyr configuration model (tapyr/v1beta1),
 // loads YAML documents from files and directories, validates them against
 // the generated JSON Schemas and applies semantic validation and defaults.
 //
@@ -15,8 +15,9 @@ import (
 	"github.com/invopop/jsonschema"
 )
 
-// APIVersion is the configuration API version supported by this release.
-const APIVersion = "tapyr/v1alpha1"
+// APIVersion is the version of the configuration format. Documents of
+// deprecatedAPIVersion are converted to it (see convert.go).
+const APIVersion = "tapyr/v1beta1"
 
 // Kind identifies the type of a configuration document.
 type Kind string
@@ -90,14 +91,13 @@ func (Expr) JSONSchema() *jsonschema.Schema {
 	return &jsonschema.Schema{Type: "string", MinLength: ptr(uint64(1)), Description: "CEL expression."}
 }
 
-// Template is a Go text/template string evaluated once per account and
-// target, with .params holding the account params overridden by the target
-// params. Allowed functions: default, trimSuffix, lower, upper.
+// Template is a string with {param} placeholders, resolved once per account
+// and target (see ExpandParams).
 type Template string
 
 // JSONSchema implements the schema reflector hook.
 func (Template) JSONSchema() *jsonschema.Schema {
-	return &jsonschema.Schema{Type: "string", Description: "Go text/template evaluated per account and target."}
+	return &jsonschema.Schema{Type: "string", Description: "String with {param} placeholders, resolved per account and target."}
 }
 
 // ObjectMeta identifies a document.

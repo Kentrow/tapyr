@@ -73,7 +73,7 @@ func leafDiagnostics(e *jsonschema.ValidationError, idx *positionIndex, schemaAt
 		}
 		slices.Sort(allowed)
 		for _, p := range k.Properties {
-			out = append(out, diag(child(loc, p), true, fmt.Sprintf("unknown field %q%s", p, didYouMean(p, allowed))))
+			out = append(out, diag(child(loc, p), true, fmt.Sprintf("unknown field %q%s", p, unknownFieldHint(p, allowed))))
 		}
 		return out
 	case *kind.Required:
@@ -142,6 +142,29 @@ func leafDiagnostics(e *jsonschema.ValidationError, idx *positionIndex, schemaAt
 		return Diagnostics{diag(loc, false, fmt.Sprintf("%s is not a valid %s", quoteAny(k.Got), k.Want))}
 	}
 	return Diagnostics{diag(loc, false, e.ErrorKind.LocalizedString(printer))}
+}
+
+// renamedFields are the fields of v1alpha1 with another name in v1beta1.
+var renamedFields = map[string]string{
+	"kind":         "type",
+	"limitParam":   "pageSizeParam",
+	"maxBodyBytes": "maxBodySize",
+	"post":         "runMetrics",
+	"ratePerHour":  "rate",
+	"sizeParam":    "pageSizeParam",
+	"windowField":  "window",
+}
+
+// unknownFieldHint says what to write instead of an unknown field: its new
+// name when v1beta1 renamed it, else the closest field.
+func unknownFieldHint(field string, allowed []string) string {
+	if name := renamedFields[field]; name != "" && slices.Contains(allowed, name) {
+		return fmt.Sprintf(" (renamed %q in %s)", name, APIVersion)
+	}
+	if field == "role" && slices.Contains(allowed, "extract") {
+		return " (removed in " + APIVersion + ": a job with extract.inventory lists items, a job with metrics sends them)"
+	}
+	return didYouMean(field, allowed)
 }
 
 // propertyNameLocations works around jsonschema/v6 reusing its location

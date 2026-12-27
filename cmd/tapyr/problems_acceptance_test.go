@@ -51,7 +51,7 @@ func TestProblems(t *testing.T) {
 	dir := t.TempDir()
 	var docs strings.Builder
 	for _, account := range []string{"lab", "flaky", "spent"} {
-		fmt.Fprintf(&docs, `apiVersion: tapyr/v1alpha1
+		fmt.Fprintf(&docs, `apiVersion: tapyr/v1beta1
 kind: Account
 metadata: { name: %[1]s }
 spec:
@@ -59,19 +59,19 @@ spec:
   params: { baseURL: %[2]q }
   secrets: { apiKey: { env: TAPYR_%[3]s_API_KEY } }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Job
 metadata: { name: devices-%[1]s }
 spec: { account: %[1]s, template: example-sim-devices, interval: 2m }
 ---
 `, account, stub.URL, strings.ToUpper(account))
 	}
-	fmt.Fprintf(&docs, `apiVersion: tapyr/v1alpha1
+	fmt.Fprintf(&docs, `apiVersion: tapyr/v1beta1
 kind: Output
 metadata: { name: prom }
 spec: { type: prometheus }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Settings
 metadata: { name: s }
 spec:

@@ -104,12 +104,12 @@ type SimulationCredentials struct {
 	// Basic credentials accepted with auth type basic.
 	Basic []SimulationBasicCredential `json:"basic,omitempty"`
 	// Clients accepted by the token endpoint with auth type
-	// oauth2_client_credentials.
+	// oauth2ClientCredentials.
 	Clients []SimulationClient `json:"clients,omitempty"`
 	// AuthorizationCode lists the clients of the authorize, token and device
-	// endpoints with auth type oauth2_authorization_code.
+	// endpoints with auth type oauth2AuthorizationCode.
 	AuthorizationCode []SimulationAuthCodeClient `json:"authorizationCode,omitempty"`
-	// Logins accepted by the login endpoint with auth type session_login:
+	// Logins accepted by the login endpoint with auth type sessionLogin:
 	// the login body must carry both values.
 	Logins []SimulationBasicCredential `json:"logins,omitempty"`
 	// Plugin holds the credentials accepted by the simulator side of an
@@ -161,7 +161,7 @@ type SimulationRoute struct {
 	Path string `json:"path" jsonschema:"required,pattern=^/"`
 	// Pagination serves the fixture items page by page. Its parameters come
 	// from the job templates requesting this path, or from the provider.
-	Pagination PaginationType `json:"pagination,omitempty" jsonschema:"enum=none,enum=offset,enum=page,enum=link_header,enum=cursor,enum=expression,default=none"`
+	Pagination PaginationType `json:"pagination,omitempty" jsonschema:"enum=none,enum=offset,enum=page,enum=linkHeader,enum=cursor,enum=expression,default=none"`
 	// Response returned by the route.
 	Response SimulationResponse `json:"response" jsonschema:"required"`
 }
@@ -225,7 +225,7 @@ type ScenarioStep struct {
 	Limits map[string]ScenarioLimit `json:"limits,omitempty"`
 	// ExternalConsumption simulates another client consuming a quota.
 	ExternalConsumption *ExternalConsumption `json:"externalConsumption,omitempty"`
-	// Errors answers a ratio of the requests to matching routes with a status.
+	// Errors answers a part of the requests to matching routes with a status.
 	Errors *ScenarioErrors `json:"errors,omitempty"`
 	// Fixtures replaces the fixture of routes, by route path, to simulate
 	// inventory changes. Files are relative to the sim/ directory and take
@@ -258,8 +258,8 @@ type ScenarioLimit struct {
 type ExternalConsumption struct {
 	// Limit is the name of a quota limit of the provider.
 	Limit Name `json:"limit" jsonschema:"required"`
-	// RatePerHour is the consumption rate.
-	RatePerHour float64 `json:"ratePerHour" jsonschema:"required,minimum=0"`
+	// Rate of the consumption, for example 300/h.
+	Rate Rate `json:"rate" jsonschema:"required"`
 }
 
 // ScenarioErrors injects error responses.
@@ -269,6 +269,6 @@ type ScenarioErrors struct {
 	Routes []string `json:"routes,omitempty"`
 	// Status of the injected responses.
 	Status int `json:"status" jsonschema:"required,minimum=400,maximum=599"`
-	// Ratio of the matching requests that fail (0 to 1).
-	Ratio float64 `json:"ratio" jsonschema:"required,minimum=0,maximum=1"`
+	// Ratio of the matching requests that fail, at most 100%.
+	Ratio Percent `json:"ratio" jsonschema:"required"`
 }

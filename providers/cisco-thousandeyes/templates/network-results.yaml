@@ -1,4 +1,4 @@
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: JobTemplate
 metadata:
   name: thousandeyes-network-results
@@ -65,7 +65,7 @@ spec:
         labels: { test_id: vars.testId, agent_id: string(item.agent.agentId) }
         timestamp: fromUnix(item.roundId)
         skipIf: "!has(item.healthScore) || item.healthScore == null || toFloat(item.healthScore) < 0.0"
-    post:
+    runMetrics:
       # One page is read: without a window, the latest round of every agent
       # fits it. 1 means the API had more pages: report it.
       - name: thousandeyes_network_results_truncated

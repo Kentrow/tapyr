@@ -210,7 +210,7 @@ func TestProviderListOverride(t *testing.T) {
 	if err := os.CopyFS(filepath.Join(dir, "providers", "example-sim"), os.DirFS(filepath.Join("..", "..", "providers", "example-sim"))); err != nil {
 		t.Fatal(err)
 	}
-	config := fmt.Sprintf("apiVersion: tapyr/v1alpha1\nkind: Settings\nmetadata: { name: local }\nspec:\n  providerPaths: [%q]\n", filepath.Join(dir, "providers"))
+	config := fmt.Sprintf("apiVersion: tapyr/v1beta1\nkind: Settings\nmetadata: { name: local }\nspec:\n  providerPaths: [%q]\n", filepath.Join(dir, "providers"))
 	if err := os.WriteFile(filepath.Join(dir, "config.yaml"), []byte(config), 0o600); err != nil {
 		t.Fatal(err)
 	}
@@ -241,9 +241,9 @@ func TestLimitValue(t *testing.T) {
 		limit config.Limit
 		want  string
 	}{
-		{"rate with the default burst", config.Limit{Kind: config.LimitRate, Rate: rate}, "10/s, burst 10"},
-		{"rate", config.Limit{Kind: config.LimitRate, Rate: &config.Rate{Count: 600, Per: time.Minute}, Burst: 20}, "600/m, burst 20"},
-		{"concurrency", config.Limit{Kind: config.LimitConcurrency, Max: &config.IntOrAuto{Value: 4}}, "4 concurrent requests"},
+		{"rate with the default burst", config.Limit{Type: config.LimitRate, Rate: rate}, "10/s, burst 10"},
+		{"rate", config.Limit{Type: config.LimitRate, Rate: &config.Rate{Count: 600, Per: time.Minute}, Burst: 20}, "600/m, burst 20"},
+		{"concurrency", config.Limit{Type: config.LimitConcurrency, Max: &config.IntOrAuto{Value: 4}}, "4 concurrent requests"},
 		{"quota per hour", quota(1000, config.Window{Period: "hour"}), "1000 per hour"},
 		{"quota per day", quota(5000, config.Window{Period: "day"}), "5000 per day, reset at 00:00 UTC"},
 		{"quota per day in a timezone", quota(5000, config.Window{Period: "day", ResetAt: "07:00", Timezone: "Europe/Paris"}), "5000 per day, reset at 07:00 Europe/Paris"},
@@ -252,12 +252,12 @@ func TestLimitValue(t *testing.T) {
 		{"rolling quota", quota(10000, config.Window{Rolling: config.Duration(24 * time.Hour)}), "10000 per rolling 24h"},
 		{
 			"learned quota",
-			config.Limit{Kind: config.LimitQuota, Max: &config.IntOrAuto{Auto: true}, InitialMax: 5000, Window: &config.Window{Period: "day"}},
+			config.Limit{Type: config.LimitQuota, Max: &config.IntOrAuto{Auto: true}, InitialMax: 5000, Window: &config.Window{Period: "day"}},
 			"auto (5000 until learned) per day, reset at 00:00 UTC",
 		},
-		{"quota without window", config.Limit{Kind: config.LimitQuota, Max: &config.IntOrAuto{Value: 1}}, ""},
-		{"rate without rate", config.Limit{Kind: config.LimitRate}, ""},
-		{"concurrency without max", config.Limit{Kind: config.LimitConcurrency}, ""},
+		{"quota without window", config.Limit{Type: config.LimitQuota, Max: &config.IntOrAuto{Value: 1}}, ""},
+		{"rate without rate", config.Limit{Type: config.LimitRate}, ""},
+		{"concurrency without max", config.Limit{Type: config.LimitConcurrency}, ""},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -269,5 +269,5 @@ func TestLimitValue(t *testing.T) {
 }
 
 func quota(maximum int64, w config.Window) config.Limit {
-	return config.Limit{Kind: config.LimitQuota, Max: &config.IntOrAuto{Value: maximum}, Window: &w}
+	return config.Limit{Type: config.LimitQuota, Max: &config.IntOrAuto{Value: maximum}, Window: &w}
 }

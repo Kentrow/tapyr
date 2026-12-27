@@ -16,7 +16,7 @@ The budget engine is the heart of Tapyr. Its contract: **no request leaves Tapyr
 
 ```yaml
 - name: org-rate
-  kind: rate
+  type: rate
   rate: 10/s          # refill rate
   burst: 10           # bucket capacity (default: rate per second, minimum 1)
   scope: { by: [account, "var:organizationId"] }
@@ -28,7 +28,7 @@ In-memory. Requests wait for a token (bounded by the request's deadline). When t
 
 ```yaml
 - name: ip-concurrency
-  kind: concurrency
+  type: concurrency
   max: 10
   scope: { by: [instance] }
 ```
@@ -39,7 +39,7 @@ In-memory semaphore. Released when the response is fully read or the request fai
 
 ```yaml
 - name: daily
-  kind: quota
+  type: quota
   max: 5000                 # or "auto" (learned from headers, see Header sync)
   # initialMax: 5000        # required with max: auto, used until a header is seen
   window:
@@ -67,7 +67,7 @@ Persistent. Window boundaries are computed from the calendar in the declared tim
 
 ```yaml
 - name: rolling-24h
-  kind: quota
+  type: quota
   max: 10000
   window: { rolling: 24h }
   scope: { by: [credential] }

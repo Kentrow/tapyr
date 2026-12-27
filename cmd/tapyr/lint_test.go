@@ -71,7 +71,7 @@ func TestProviderLint(t *testing.T) {
 			name: "quota-tight spent by the other client alone",
 			change: func(t *testing.T, dir string) {
 				edit(t, filepath.Join(dir, "sim", "scenarios", "quota-tight.yaml"), `daily: { max: 600 }`, `daily: { max: 600 }
-      externalConsumption: { limit: daily, ratePerHour: 25 }`)
+      externalConsumption: { limit: daily, rate: 25/h }`)
 			},
 			want: []string{"scenario quota-tight: step 1: the other client spends 600 of the 600 calls of the daily quota in a window by itself"},
 		},
@@ -241,23 +241,23 @@ func TestProviderLintCatalog(t *testing.T) {
 		},
 		{
 			name:   "limit without source",
-			change: func(t *testing.T, dir string) { edit(t, provider(dir), "      source:\n        kind: assumed\n", "") },
+			change: func(t *testing.T, dir string) { edit(t, provider(dir), "      source:\n        type: assumed\n", "") },
 			want:   []string{"catalog: limit account-rate has no source"},
 		},
 		{
 			name:   "vendor documentation without url",
-			change: func(t *testing.T, dir string) { edit(t, provider(dir), "kind: assumed", "kind: vendor-docs") },
+			change: func(t *testing.T, dir string) { edit(t, provider(dir), "type: assumed", "type: vendor-docs") },
 			want:   []string{"catalog: limit account-rate: a vendor-docs source needs a url"},
 		},
 		{
 			name:   "measurement without date",
-			change: func(t *testing.T, dir string) { edit(t, provider(dir), "kind: assumed", "kind: measured") },
+			change: func(t *testing.T, dir string) { edit(t, provider(dir), "type: assumed", "type: measured") },
 			want:   []string{"catalog: limit account-rate: a measured source needs a date"},
 		},
 		{
 			name: "source date that does not exist",
 			change: func(t *testing.T, dir string) {
-				edit(t, provider(dir), "kind: assumed", "kind: measured\n        date: 2026-04-31")
+				edit(t, provider(dir), "type: assumed", "type: measured\n        date: 2026-04-31")
 			},
 			want: []string{`catalog: limit account-rate: source.date: "2026-04-31" is not a date`},
 		},
@@ -286,8 +286,8 @@ func TestProviderLintCatalog(t *testing.T) {
 		{"unknown tier", "tier: official", "tier: gold", "tier"},
 		{"malformed date", "status: simulator", "status: simulator\n    date: November 2026", "must be a date such as 2026-11-04 or 2026-11"},
 		{"handle with @", "maintainers: [Kentrow]", "maintainers: ['@Kentrow']", "must be a GitHub handle, without @"},
-		{"unknown source kind", "kind: assumed", "kind: guessed", "kind"},
-		{"source without kind", "      source:\n        kind: assumed\n", "      source: {}\n", "kind"},
+		{"unknown source kind", "type: assumed", "type: guessed", "kind"},
+		{"source without kind", "      source:\n        type: assumed\n", "      source: {}\n", "kind"},
 	}
 	for _, tt := range schema {
 		t.Run(tt.name, func(t *testing.T) {

@@ -19,7 +19,7 @@ import (
 	"github.com/kentrow/tapyr/internal/secret"
 )
 
-const authCodeProvider = `{ type: oauth2_authorization_code, oauth2AuthorizationCode: {
+const authCodeProvider = `{ type: oauth2AuthorizationCode, oauth2AuthorizationCode: {
   authorizeURL: "http://127.0.0.1/oauth/authorize", tokenURL: "http://127.0.0.1/oauth/token",
   deviceAuthorizationURL: "http://127.0.0.1/oauth/device",
   clientId: app, clientSecret: s3cr3t, refreshToken: { secret: refreshToken } } }`
@@ -40,7 +40,7 @@ func authCodePkg(t *testing.T) *config.Package {
 	doc := strings.Replace(providerDoc, "  auth: AUTH", "  secrets: [{ name: refreshToken }]\n  auth: "+authCodeProvider, 1)
 	fsys := fstest.MapFS{
 		"provider.yaml": &fstest.MapFile{Data: []byte(doc)},
-		"sim/sim.yaml":  &fstest.MapFile{Data: []byte("apiVersion: tapyr/v1alpha1\nkind: Simulation\nmetadata: { name: acme }\nspec:\n" + authCodeAccept)},
+		"sim/sim.yaml":  &fstest.MapFile{Data: []byte("apiVersion: tapyr/v1beta1\nkind: Simulation\nmetadata: { name: acme }\nspec:\n" + authCodeAccept)},
 		"sim/orgs.json": &fstest.MapFile{Data: []byte(`[{"id": "o1"}]`)},
 	}
 	p, err := loader(t).LoadPackage(fsys, "acme", "acme", "test")
@@ -51,7 +51,7 @@ func authCodePkg(t *testing.T) *config.Package {
 }
 
 // authCodeServer starts the simulator of a package with the
-// oauth2_authorization_code auth type.
+// oauth2AuthorizationCode auth type.
 func authCodeServer(t *testing.T, clk clock.Clock) (*Server, *httptest.Server) {
 	t.Helper()
 	p := authCodePkg(t)
@@ -225,7 +225,7 @@ func TestAuthCodeSimRegisteredRedirects(t *testing.T) {
 	doc := strings.Replace(providerDoc, "  auth: AUTH", "  secrets: [{ name: refreshToken }]\n  auth: "+authCodeProvider, 1)
 	p, err := loader(t).LoadPackage(fstest.MapFS{
 		"provider.yaml": &fstest.MapFile{Data: []byte(doc)},
-		"sim/sim.yaml":  &fstest.MapFile{Data: []byte("apiVersion: tapyr/v1alpha1\nkind: Simulation\nmetadata: { name: acme }\nspec:\n" + accept)},
+		"sim/sim.yaml":  &fstest.MapFile{Data: []byte("apiVersion: tapyr/v1beta1\nkind: Simulation\nmetadata: { name: acme }\nspec:\n" + accept)},
 		"sim/orgs.json": &fstest.MapFile{Data: []byte(`[]`)},
 	}, "acme", "acme", "test")
 	if err != nil {
@@ -312,7 +312,7 @@ func TestAuthCodeSimWithClient(t *testing.T) {
 	s, srv := authCodeServer(t, clk)
 	a := *authCodePkg(t).Provider.Spec.Auth
 	o := *a.OAuth2AuthorizationCode
-	o.TokenURL = "{{ .params.tokenURL }}"
+	o.TokenURL = "{tokenURL}"
 	a.OAuth2AuthorizationCode = &o
 	m, err := auth.NewManager(auth.ManagerOptions{Clock: clk})
 	if err != nil {

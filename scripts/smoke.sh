@@ -28,7 +28,7 @@ fail() {
 }
 
 cat > "$tmp/config.yaml" <<YAML
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Account
 metadata: { name: smoke }
 spec:
@@ -36,17 +36,17 @@ spec:
   params: { baseURL: "http://${sim_addr}/api/v1" }
   secrets: { apiKey: { env: TAPYR_SMOKE_API_KEY } }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Job
 metadata: { name: smoke-devices }
 spec: { account: smoke, template: example-sim-devices }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Output
 metadata: { name: prom }
 spec: { type: prometheus }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Settings
 metadata: { name: smoke }
 spec:

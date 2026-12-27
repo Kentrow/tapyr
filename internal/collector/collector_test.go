@@ -26,7 +26,7 @@ func TestWarnRestartSettings(t *testing.T) {
 	}{
 		{"nothing", func(*config.SettingsSpec) {}, ""},
 		// The live debug is applied on reload.
-		{"debug only", func(s *config.SettingsSpec) { s.Server.Debug = config.DebugSettings{Enabled: true, MaxBodyBytes: 1024} }, ""},
+		{"debug only", func(s *config.SettingsSpec) { s.Server.Debug = config.DebugSettings{Enabled: true, MaxBodySize: 1024} }, ""},
 		{"listen", func(s *config.SettingsSpec) { s.Server.Listen = "0.0.0.0:9790" }, "server"},
 		{"ui", func(s *config.SettingsSpec) { s.Server.UI.Enabled = &enabled }, "server"},
 		{"listen and debug", func(s *config.SettingsSpec) {

@@ -1,6 +1,6 @@
 # example-oauth
 
-A vendor-neutral example of the `oauth2_authorization_code` auth type ([ADR 0016](../../docs/adr/0016-oauth2-authorization-code.md)), served by the built-in simulator: a consent once with `tapyr auth login`, then access tokens renewed and refresh tokens rotated by Tapyr. It is the reference for packages of APIs that use the OAuth 2.0 authorization code flow, and the package of the end-to-end test of that flow.
+A vendor-neutral example of the `oauth2AuthorizationCode` auth type ([ADR 0016](../../docs/adr/0016-oauth2-authorization-code.md)), served by the built-in simulator: a consent once with `tapyr auth login`, then access tokens renewed and refresh tokens rotated by Tapyr. It is the reference for packages of APIs that use the OAuth 2.0 authorization code flow, and the package of the end-to-end test of that flow.
 
 **Validation status**: simulator only, by design. All fixture data is synthetic.
 

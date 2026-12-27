@@ -34,6 +34,9 @@ type nodeInfo struct {
 	scalar bool
 	raw    string // source text of a scalar
 	inSeq  bool   // the node is a sequence item
+	// was is the key as the file has it, when the conversion of a
+	// deprecated document renamed it.
+	was string
 }
 
 // pointer builds an escaped JSON pointer from unescaped tokens.
@@ -92,6 +95,29 @@ func (p *positionIndex) position(tokens []string, preferKey bool) Position {
 	return pos
 }
 
+// rename moves the nodes under renamed keys (the pointer of a key and its
+// new name) to their new pointers. Paths keep the names of the file.
+func (p *positionIndex) rename(names map[string]string) {
+	if len(names) == 0 {
+		return
+	}
+	nodes := make(map[string]*nodeInfo, len(p.nodes))
+	for ptr, n := range p.nodes {
+		tokens := parsePointer(ptr)
+		renamed := slices.Clone(tokens)
+		for i := range tokens {
+			if name, ok := names[pointer(tokens[:i+1])]; ok {
+				renamed[i] = name
+				if i == len(tokens)-1 {
+					n.was = tokens[i]
+				}
+			}
+		}
+		nodes[pointer(renamed)] = n
+	}
+	p.nodes = nodes
+}
+
 // raw returns the source text of the scalar at tokens.
 func (p *positionIndex) raw(tokens []string) (string, bool) {
 	n, exact := p.lookup(tokens)
@@ -111,6 +137,9 @@ func (p *positionIndex) path(tokens []string) string {
 		if p != nil {
 			if n, ok := p.nodes[pointer(tokens[:i+1])]; ok {
 				inSeq = n.inSeq
+				if n.was != "" {
+					t = n.was
+				}
 			}
 		}
 		switch {

@@ -17,7 +17,7 @@ func TestRecord(t *testing.T) {
 	simAddr, stopSim := background(t, nil, "sim", "--provider", "example-sim")
 	defer stopSim()
 	dir := t.TempDir()
-	config := fmt.Sprintf(`apiVersion: tapyr/v1alpha1
+	config := fmt.Sprintf(`apiVersion: tapyr/v1beta1
 kind: Account
 metadata: { name: lab }
 spec:
@@ -25,17 +25,17 @@ spec:
   params: { baseURL: "http://%s/api/v1" }
   secrets: { apiKey: { env: TAPYR_LAB_API_KEY } }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Job
 metadata: { name: network-devices }
 spec: { account: lab, template: example-sim-network-devices }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Job
 metadata: { name: devices }
 spec: { account: lab, template: example-sim-devices }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Settings
 metadata: { name: record }
 spec: { log: { format: text } }

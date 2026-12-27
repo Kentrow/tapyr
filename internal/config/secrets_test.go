@@ -12,14 +12,14 @@ import (
 func TestCheckSecrets(t *testing.T) {
 	dir := t.TempDir()
 	path := filepath.Join(dir, "config.yaml")
-	write(t, path, `apiVersion: tapyr/v1alpha1
+	write(t, path, `apiVersion: tapyr/v1beta1
 kind: Provider
 metadata: { name: p, version: 0.1.0 }
 spec:
   baseURL: https://api.example.invalid
   secrets: [{ name: apiKey }, { name: password }]
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Account
 metadata: { name: a }
 spec:
@@ -32,11 +32,11 @@ spec:
       secrets:
         password: { file: secrets/missing }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Output
 metadata: { name: vm }
 spec:
-  type: remote_write
+  type: remoteWrite
   remoteWrite:
     url: http://vm:8428/api/v1/write
     headers:
@@ -46,7 +46,7 @@ spec:
       username: { file: secrets/user }
       password: { file: secrets/password }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Settings
 metadata: { name: default }
 spec:
@@ -98,25 +98,25 @@ spec:
 }
 
 func TestCheckSecretsNamesLogin(t *testing.T) {
-	// The bootstrap refresh token of oauth2_authorization_code is written
+	// The bootstrap refresh token of oauth2AuthorizationCode is written
 	// by tapyr auth login: a missing one says so (ADR 0016).
 	dir := t.TempDir()
 	path := filepath.Join(dir, "config.yaml")
-	write(t, path, `apiVersion: tapyr/v1alpha1
+	write(t, path, `apiVersion: tapyr/v1beta1
 kind: Provider
 metadata: { name: athletes, version: 0.1.0 }
 spec:
   baseURL: https://api.example.invalid
   secrets: [{ name: clientId }, { name: refreshToken }]
   auth:
-    type: oauth2_authorization_code
+    type: oauth2AuthorizationCode
     oauth2AuthorizationCode:
       authorizeURL: https://auth.example.invalid/authorize
       tokenURL: https://auth.example.invalid/token
       clientId: { secret: clientId }
       refreshToken: { secret: refreshToken }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Account
 metadata: { name: home }
 spec:

@@ -1,4 +1,4 @@
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: JobTemplate
 metadata:
   name: example-sim-sites
@@ -7,14 +7,13 @@ spec:
   defaultInterval: 1h
   defaultPriority: low
   # Sites are also the inventory the network jobs fan out over.
-  role: both
   request:
     path: /sites
   pagination:
     type: offset
     offset:
       offsetParam: offset
-      limitParam: limit
+      pageSizeParam: limit
       pageSize: 2
   estimate:
     pagesPerRun: 2

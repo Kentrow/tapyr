@@ -1,4 +1,4 @@
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Scenario
 metadata:
   name: quota-tight
@@ -11,4 +11,4 @@ spec:
     - at: 0s
       limits:
         daily: { max: 5000 }
-      externalConsumption: { limit: daily, ratePerHour: 150 }
+      externalConsumption: { limit: daily, rate: 150/h }

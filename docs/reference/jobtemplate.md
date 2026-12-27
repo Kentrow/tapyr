@@ -4,11 +4,11 @@
 
 A reusable job definition shipped by a provider package.
 
-Schema: [`jobtemplate.json`](../../schemas/v1alpha1/jobtemplate.json). Explanations and examples: [configuration model](../spec/03-configuration.md#jobtemplate).
+Schema: [`jobtemplate.json`](../../schemas/v1beta1/jobtemplate.json). Explanations and examples: [configuration model](../spec/03-configuration.md#jobtemplate).
 
 | Field | Type | Required | Description |
 |---|---|---|---|
-| `apiVersion` | `tapyr/v1alpha1` | yes | Version of the configuration format. |
+| `apiVersion` | `tapyr/v1beta1` | yes | Version of the configuration format. |
 | `kind` | `JobTemplate` | yes | Kind of the document. |
 | `metadata` | [ObjectMeta](#objectmeta) | yes | Name and description of the document. |
 | `spec` | [JobTemplateSpec](#jobtemplatespec) | yes | Specification of the document. |
@@ -36,7 +36,6 @@ JobTemplateSpec is the specification of a JobTemplate.
 | `pagination` | [Pagination](#pagination) |  | Pagination overrides the provider default. |
 | `provider` | [Name](#name) | yes | Provider the template belongs to. |
 | `request` | [Request](#request) | yes | Request to send. |
-| `role` | [JobRole](#jobrole) |  | Role of the job: inventory items, metrics, or both. |
 
 ## Name
 
@@ -66,11 +65,11 @@ Extract maps responses to samples and inventory items.
 |---|---|---|---|
 | `filter` | [Expr](#expr) |  | Filter is a CEL expression on item; false skips the item. |
 | `info` | list of [InfoMetric](#infometric) |  | Info metrics (value 1, descriptive labels) produced per item. |
-| `inventory` | [Inventory](#inventory) |  | Inventory items produced per item (role inventory or both). |
+| `inventory` | [Inventory](#inventory) |  | Inventory items produced per item, for the jobs that fan out over them. |
 | `items` | [Expr](#expr) |  | Items is a CEL expression returning the list of items of a page. Default: response.body when it is a list. |
 | `metrics` | list of [Metric](#metric) |  | Metrics produced per item. |
 | `partial` | boolean |  | Partial emits the samples of a run even when a later page fails. |
-| `post` | list of [Metric](#metric) |  | Post metrics computed once per run over all pages (responses). |
+| `runMetrics` | list of [Metric](#metric) |  | `runMetrics` are computed once per run over all pages (responses). |
 
 ## ForEach
 
@@ -92,11 +91,11 @@ Pagination configures how successive pages are requested.
 |---|---|---|---|
 | `cursor` | [CursorPagination](#cursorpagination) |  | Cursor pagination (type cursor). |
 | `expression` | [ExpressionPagination](#expressionpagination) |  | Expression pagination computed by CEL (type expression). |
-| `linkHeader` | [LinkHeaderPagination](#linkheaderpagination) |  | `linkHeader` pagination following RFC 8288 Link headers (type link\_header). |
+| `linkHeader` | [LinkHeaderPagination](#linkheaderpagination) |  | `linkHeader` pagination following RFC 8288 Link headers (type linkHeader). |
 | `maxPages` | integer |  | `maxPages` is a hard safety cap on pages per run. Default `100`. Minimum 1. |
 | `offset` | [OffsetPagination](#offsetpagination) |  | Offset pagination (type offset). |
 | `page` | [PagePagination](#pagepagination) |  | Page pagination (type page). |
-| `type` | string | yes | Type of pagination. One of `none`, `offset`, `page`, `link_header`, `cursor`, `expression`. |
+| `type` | string | yes | Type of pagination. One of `none`, `offset`, `page`, `linkHeader`, `cursor`, `expression`. |
 
 - When `type` is `offset`: `offset` is required.
 - When `type` is `page`: `page` is required.
@@ -117,10 +116,6 @@ Request describes the HTTP request of a job.
 | `query` | map of string to [Value](#value) |  | Query parameters; values are literals, secrets or CEL expressions. |
 | `readOnly` | boolean |  | `readOnly` must be true for POST requests: Tapyr never writes to providers. |
 | `timeout` | [Duration](#duration) |  | Timeout of a single request. Defaults to the provider default. |
-
-## JobRole
-
-Type: string. Default `metrics`. One of `inventory`, `metrics`, `both`.
 
 ## Expr
 
@@ -164,7 +159,7 @@ Metric maps items to samples of one metric.
 | `type` | string |  | Type of the metric. Default `gauge`. One of `gauge`, `counter`. |
 | `unit` | string |  | Unit of the metric, preferably a Prometheus base unit. |
 | `value` | [Expr](#expr) | yes | Value is a CEL expression returning a number or a bool. |
-| `windowField` | [Expr](#expr) |  | `windowField` is a CEL expression identifying the window of a value, used by accumulate to avoid counting a window twice. |
+| `window` | [Expr](#expr) |  | Window is a CEL expression identifying the window of a value, used by accumulate to avoid counting a window twice. |
 
 ## CursorPagination
 
@@ -202,9 +197,9 @@ OffsetPagination requests pages by item offset.
 
 | Field | Type | Required | Description |
 |---|---|---|---|
-| `limitParam` | string | yes | `limitParam` is the query parameter carrying the page size. Minimum length 1. |
 | `offsetParam` | string | yes | `offsetParam` is the query parameter carrying the offset. Minimum length 1. |
 | `pageSize` | integer | yes | `pageSize` is the number of items per page. Minimum 1. |
+| `pageSizeParam` | string | yes | `pageSizeParam` is the query parameter carrying the page size. Minimum length 1. |
 | `start` | integer |  | Start is the first offset. Default `0`. Minimum 0. |
 | `stop` | [Expr](#expr) |  | Stop is a CEL expression; pagination stops when it returns true. |
 | `total` | [Expr](#expr) |  | Total is a CEL expression returning the total number of items. |
@@ -217,7 +212,7 @@ PagePagination requests pages by page number.
 |---|---|---|---|
 | `pageParam` | string | yes | `pageParam` is the query parameter carrying the page number. Minimum length 1. |
 | `pageSize` | integer |  | `pageSize` is the number of items per page. Minimum 1. |
-| `sizeParam` | string |  | `sizeParam` is the query parameter carrying the page size. |
+| `pageSizeParam` | string |  | `pageSizeParam` is the query parameter carrying the page size. |
 | `start` | integer |  | Start is the first page number. Default `1`. Minimum 0. |
 | `stop` | [Expr](#expr) |  | Stop is a CEL expression; pagination stops when it returns true. |
 | `total` | [Expr](#expr) |  | Total is a CEL expression returning the total number of items. |

@@ -48,7 +48,7 @@ func TestBuiltinReportsBrokenPackages(t *testing.T) {
 	}
 }
 
-const providerDoc = `apiVersion: tapyr/v1alpha1
+const providerDoc = `apiVersion: tapyr/v1beta1
 kind: Provider
 metadata: { name: %s, version: 0.1.0 }
 spec: { baseURL: https://api.example.invalid }
@@ -111,14 +111,14 @@ func TestLoadConfig(t *testing.T) {
 		}
 	}
 
-	write(`apiVersion: tapyr/v1alpha1
+	write(`apiVersion: tapyr/v1beta1
 kind: Account
 metadata: { name: demo }
 spec:
   provider: example-sim
   secrets: { apiKey: { env: KEY } }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Job
 metadata: { name: devices }
 spec: { account: demo, template: example-sim-devices }
@@ -132,7 +132,7 @@ spec: { account: demo, template: example-sim-devices }
 	}
 
 	// A user package overrides the built-in one, templates included.
-	write(`apiVersion: tapyr/v1alpha1
+	write(`apiVersion: tapyr/v1beta1
 kind: Settings
 metadata: { name: default }
 spec: { providerPaths: [providers, missing] }
@@ -141,7 +141,7 @@ spec: { providerPaths: [providers, missing] }
 	if err == nil || !strings.Contains(err.Error(), "spec.providerPaths[1]: provider path "+filepath.Join(dir, "missing")+": no such file or directory") {
 		t.Fatalf("missing provider path error = %v", err)
 	}
-	write(`apiVersion: tapyr/v1alpha1
+	write(`apiVersion: tapyr/v1beta1
 kind: Settings
 metadata: { name: default }
 spec: { providerPaths: [providers] }

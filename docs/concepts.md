@@ -7,7 +7,7 @@ Tapyr polls the APIs of vendor platforms and turns their answers into metrics. W
 A configuration is a set of YAML documents, in one file or many, in a directory or several. Every document has the same envelope:
 
 ```yaml
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Account          # the kind of the document
 metadata:
   name: campus         # unique per kind
@@ -46,7 +46,7 @@ spec:
 
 Some APIs live on each device rather than in a cloud, like the local API of Teltonika routers. A **multi-target** account lists the devices as `targets`; every job of the account then runs once per target, and each target can override the params, secrets and labels of the account.
 
-When other tools share the same credentials, `budget.share` limits Tapyr to a part of every quota (`share: 0.5` leaves half for the others).
+When other tools share the same credentials, `budget.share` limits Tapyr to a part of every quota (`share: 50%` leaves half for the others).
 
 ## Jobs
 
@@ -64,7 +64,7 @@ The **interval** is a wish: the planner may stretch it to fit the quotas (see be
 
 ### Discovery
 
-Many APIs are hierarchical: organizations contain networks, networks contain devices, and the URL of a request needs the identifier of its parent. An **inventory** template (`role: inventory`, or `both` when it also produces metrics) lists items; a template with `forEach` runs **once per item** of its parent, with the variables of the item in its request:
+Many APIs are hierarchical: organizations contain networks, networks contain devices, and the URL of a request needs the identifier of its parent. An **inventory** template (`extract.inventory`) lists items, and can produce metrics too; a template with `forEach` runs **once per item** of its parent, with the variables of the item in its request:
 
 ```text
 organizations (inventory) -> networks (inventory, one instance per organization) -> devices (one instance per network)
@@ -145,7 +145,7 @@ Tapyr keeps track of the series each job instance produced at its last successfu
 - A **failed** run changes nothing: the series stay until `staleAfter` (3 times the effective interval by default), then go stale.
 - A sample whose source timestamp was already sent is dropped, since APIs often return overlapping windows.
 
-Three output types deliver the samples: `prometheus` (served on `/metrics` for a scrape), `remote_write` (Prometheus, VictoriaMetrics, Mimir, Thanos) and `otlp` (an OpenTelemetry Collector or any OTLP backend). Each push output has its own bounded queue: a slow backend never blocks the collection or the other outputs. [Outputs](outputs.md) has the details.
+Three output types deliver the samples: `prometheus` (served on `/metrics` for a scrape), `remoteWrite` (Prometheus, VictoriaMetrics, Mimir, Thanos) and `otlp` (an OpenTelemetry Collector or any OTLP backend). Each push output has its own bounded queue: a slow backend never blocks the collection or the other outputs. [Outputs](outputs.md) has the details.
 
 ## Self-observability
 

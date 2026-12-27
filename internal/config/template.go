@@ -1,51 +1,61 @@
 package config
 
 import (
-	"reflect"
 	"regexp"
 	"strings"
-	"text/template"
 )
 
-// templateFuncs is the restricted function set of Go template fields.
-var templateFuncs = template.FuncMap{
-	// default returns fallback when v is empty: {{ .params.x | default "y" }}.
-	"default": func(fallback, v any) any {
-		if v == nil {
-			return fallback
-		}
-		rv := reflect.ValueOf(v)
-		if rv.IsZero() {
-			return fallback
-		}
-		return v
-	},
-	// trimSuffix removes suffix from s: {{ .params.url | trimSuffix "/" }}.
-	"trimSuffix": func(suffix, s string) string { return strings.TrimSuffix(s, suffix) },
-	"lower":      strings.ToLower,
-	"upper":      strings.ToUpper,
+// placeholderRe matches the {param} placeholders of a Template. Braces
+// around anything else are literal.
+var placeholderRe = regexp.MustCompile(`\{([A-Za-z_][A-Za-z0-9_]*)\}`)
+
+// Params returns the names of the params a template uses, in order.
+func (t Template) Params() []string {
+	matches := placeholderRe.FindAllStringSubmatch(string(t), -1)
+	names := make([]string, 0, len(matches))
+	for _, m := range matches {
+		names = append(names, m[1])
+	}
+	return names
 }
 
-// parseTemplate parses a template field with the restricted function set.
-func parseTemplate(name, text string) (*template.Template, error) {
-	return template.New(name).Funcs(templateFuncs).Option("missingkey=zero").Parse(text)
-}
-
-// RenderTemplate evaluates a template field with the given params (the
-// account params overridden by the target params), available as .params.
-func RenderTemplate(name, text string, params map[string]string) (string, error) {
-	t, err := parseTemplate(name, text)
-	if err != nil {
-		return "", err
-	}
-	if params == nil {
-		params = map[string]string{}
-	}
+// Expand replaces the {param} placeholders of a template by the values of
+// params (see Provider.ParamValues), as they are: they are parts of a URL
+// or of a header, not escaped. A "/" at the end of a value is dropped when
+// the template continues with one.
+func (t Template) Expand(params map[string]string) string {
+	s := string(t)
 	var b strings.Builder
-	if err := t.Execute(&b, map[string]any{"params": params}); err != nil {
-		return "", err
+	at := 0
+	for _, m := range placeholderRe.FindAllStringSubmatchIndex(s, -1) {
+		b.WriteString(s[at:m[0]])
+		v := params[s[m[2]:m[3]]]
+		at = m[1]
+		if strings.HasPrefix(s[at:], "/") {
+			v = strings.TrimSuffix(v, "/")
+		}
+		b.WriteString(v)
 	}
-	return b.String(), nil
+	b.WriteString(s[at:])
+	return b.String()
+}
+
+// ParamValues returns the params of an account overridden by those of a
+// target, with the defaults of the provider for those neither sets, or sets
+// to an empty string.
+func (p *Provider) ParamValues(account, target map[string]string) map[string]string {
+	out := make(map[string]string, len(account)+len(target)+len(p.Spec.Params))
+	for _, m := range []map[string]string{account, target} {
+		for k, v := range m {
+			out[k] = v
+		}
+	}
+	for _, s := range p.Spec.Params {
+		if s.Default != "" && out[string(s.Name)] == "" {
+			out[string(s.Name)] = s.Default
+		}
+	}
+	return out
 }
 
 // PathVars returns the {name} placeholders of a request path.

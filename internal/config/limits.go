@@ -2,14 +2,14 @@ package config
 
 import "github.com/invopop/jsonschema"
 
-// LimitKind selects the behavior of a limit.
-type LimitKind string
+// LimitType selects the behavior of a limit.
+type LimitType string
 
-// Limit kinds.
+// Limit types.
 const (
-	LimitRate        LimitKind = "rate"
-	LimitConcurrency LimitKind = "concurrency"
-	LimitQuota       LimitKind = "quota"
+	LimitRate        LimitType = "rate"
+	LimitConcurrency LimitType = "concurrency"
+	LimitQuota       LimitType = "quota"
 )
 
 // Limit is a constraint of the provider API, enforced by the budget engine
@@ -19,8 +19,8 @@ type Limit struct {
 	Name Name `json:"name" jsonschema:"required"`
 	// Description is free text for humans, ideally with the source of the limit.
 	Description string `json:"description,omitempty"`
-	// Kind of limit: rate (token bucket), concurrency or quota (window).
-	Kind LimitKind `json:"kind" jsonschema:"required,enum=rate,enum=concurrency,enum=quota"`
+	// Type of limit: rate (token bucket), concurrency or quota (window).
+	Type LimitType `json:"type" jsonschema:"required,enum=rate,enum=concurrency,enum=quota"`
 	// Rate is the refill rate of a rate limit, for example 10/s.
 	Rate *Rate `json:"rate,omitempty"`
 	// Burst is the bucket capacity of a rate limit. Defaults to the rate per
@@ -47,9 +47,9 @@ type Limit struct {
 
 // JSONSchemaExtend implements the schema reflector hook.
 func (Limit) JSONSchemaExtend(s *jsonschema.Schema) {
-	requireWhen(s, "kind", string(LimitRate), "rate")
-	requireWhen(s, "kind", string(LimitConcurrency), "max")
-	requireWhen(s, "kind", string(LimitQuota), "max", "window")
+	requireWhen(s, "type", string(LimitRate), "rate")
+	requireWhen(s, "type", string(LimitConcurrency), "max")
+	requireWhen(s, "type", string(LimitQuota), "max", "window")
 }
 
 // Window is the window of a quota: exactly one of period or rolling.
@@ -127,9 +127,9 @@ type QuotaSync struct {
 
 // LimitSource says where a limit comes from.
 type LimitSource struct {
-	// Kind is vendor-docs (the vendor documentation, with its url), measured
+	// Type is vendor-docs (the vendor documentation, with its url), measured
 	// (against the real API, with its date) or assumed (nothing documented).
-	Kind string `json:"kind" jsonschema:"required,enum=vendor-docs,enum=measured,enum=assumed"`
+	Type string `json:"type" jsonschema:"required,enum=vendor-docs,enum=measured,enum=assumed"`
 	// URL of the vendor documentation, or of the notes of a measurement.
 	URL string `json:"url,omitempty" jsonschema:"format=uri"`
 	// Date the source was checked or the measurement made, YYYY-MM-DD or

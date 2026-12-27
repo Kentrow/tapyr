@@ -15,19 +15,19 @@ import (
 // is learned from the response headers.
 func TestTeltonikaRMS(t *testing.T) {
 	secrets := credentials(t, "TAPYR_E2E_RMS_TOKEN")
-	addr := run(t, `apiVersion: tapyr/v1alpha1
+	addr := run(t, `apiVersion: tapyr/v1beta1
 kind: Account
 metadata: { name: rms }
 spec:
   provider: teltonika-rms
   secrets: { token: { env: TAPYR_E2E_RMS_TOKEN } }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Job
 metadata: { name: devices }
 spec: { account: rms, template: rms-devices, interval: 1h }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Job
 metadata: { name: data-usage }
 spec: { account: rms, template: rms-device-data-usage, interval: 1m } # instances spread over the interval

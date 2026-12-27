@@ -1,4 +1,4 @@
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Scenario
 metadata:
   name: quota-tight
@@ -10,4 +10,4 @@ metadata:
 spec:
   steps:
     - at: 0s
-      errors: { routes: ["/v1/**"], status: 429, ratio: 0.25 }
+      errors: { routes: ["/v1/**"], status: 429, ratio: 25% }

@@ -97,6 +97,14 @@ func (r Rate) PerSecond() float64 {
 	return r.Count / r.Per.Seconds()
 }
 
+// Over returns how much the rate makes in a duration.
+func (r Rate) Over(d time.Duration) float64 {
+	if r.Per == 0 {
+		return 0
+	}
+	return r.Count * (float64(d) / float64(r.Per))
+}
+
 // String returns the "<n>/<unit>" form.
 func (r Rate) String() string {
 	unit := map[time.Duration]string{time.Second: "s", time.Minute: "m", time.Hour: "h"}[r.Per]

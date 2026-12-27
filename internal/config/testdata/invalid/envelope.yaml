@@ -5,13 +5,13 @@ apiVersion: tapyr/v1
 kind: Output
 metadata: { name: old-api-version }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 metadata: { name: no-kind }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Exporter
 metadata: { name: unknown-kind }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Scenario
 metadata: { name: package-kind }

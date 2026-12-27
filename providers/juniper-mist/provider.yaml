@@ -1,4 +1,4 @@
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Provider
 metadata:
   name: juniper-mist
@@ -16,9 +16,10 @@ metadata:
       clouds) and the Mist OpenAPI description (github.com/mistsys/mist_openapi,
       2610.1.0); not run against a real Mist organization yet
 spec:
-  baseURL: '{{ .params.baseURL | default "https://api.mist.com" | trimSuffix "/" }}'
+  baseURL: '{baseURL}'
   params:
     - name: baseURL
+      default: https://api.mist.com
       description: >-
         API host of the Mist cloud of the organization: https://api.mist.com
         (default, Global 01), or a regional one such as https://api.eu.mist.com
@@ -46,7 +47,7 @@ spec:
     type: page
     page:
       pageParam: page
-      sizeParam: limit
+      pageSizeParam: limit
       pageSize: 1000
       start: 1
   limits:
@@ -57,10 +58,10 @@ spec:
         token; a user token counts for the whole user account); 429 when
         exceeded (HPE Mist documentation, REST API HTTP response codes)
       source:
-        kind: vendor-docs
+        type: vendor-docs
         url: https://www.mist.com/documentation/api-rate-limiting/
         date: 2026-11
-      kind: quota
+      type: quota
       max: 5000
       window: { period: hour, timezone: UTC }
       scope: { by: [credential] }

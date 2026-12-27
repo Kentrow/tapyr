@@ -179,9 +179,9 @@ func TestExternalConsumptionStepEnd(t *testing.T) {
 	sc := &config.Scenario{Spec: config.ScenarioSpec{Steps: []config.ScenarioStep{
 		{
 			At: config.Duration(time.Hour), For: config.Duration(10 * time.Minute),
-			ExternalConsumption: &config.ExternalConsumption{Limit: "daily", RatePerHour: 1800},
+			ExternalConsumption: &config.ExternalConsumption{Limit: "daily", Rate: config.Rate{Count: 1800, Per: time.Hour}},
 		},
-		{At: config.Duration(2 * time.Hour), ExternalConsumption: &config.ExternalConsumption{Limit: "daily", RatePerHour: 60}},
+		{At: config.Duration(2 * time.Hour), ExternalConsumption: &config.ExternalConsumption{Limit: "daily", Rate: config.Rate{Count: 60, Per: time.Hour}}},
 	}}}
 	s, err := New(provider.Find(pkgs, "example-sim"), Options{Clock: clk, Scenario: sc})
 	if err != nil {
@@ -379,7 +379,7 @@ func TestLatencyAfterLimits(t *testing.T) {
 
 func TestTokenExpiry(t *testing.T) {
 	clk := clock.NewFake(midnight)
-	p := pkg(t, `{ type: session_login, sessionLogin: { request: { path: /login, body: { user: admin, pass: s3cr3t } },
+	p := pkg(t, `{ type: sessionLogin, sessionLogin: { request: { path: /login, body: { user: admin, pass: s3cr3t } },
 	  token: response.body.token, apply: { header: Authorization, format: "Bearer {token}" } } }`,
 		"  auth: { accept: { logins: [{ username: admin, password: s3cr3t }] }, tokenLifetime: 24h }\n  routes: [{ path: /orgs, response: { file: orgs.json } }]\n",
 		map[string]string{"sim/orgs.json": `[]`})

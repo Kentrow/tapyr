@@ -1,9 +1,9 @@
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Provider
 metadata:
   name: example-oauth
   version: 0.1.0
-  description: Vendor-neutral example of the oauth2_authorization_code auth type, served by tapyr sim, for development, tests and demos
+  description: Vendor-neutral example of the oauth2AuthorizationCode auth type, served by tapyr sim, for development, tests and demos
   docs: https://github.com/kentrow/tapyr/blob/main/docs/adr/0016-oauth2-authorization-code.md
   displayName: Example OAuth
   categories: [example]
@@ -11,16 +11,19 @@ metadata:
   tier: official
   validation:
     status: simulator
-    notes: Synthetic data, by design; the reference package of the oauth2_authorization_code auth type
+    notes: Synthetic data, by design; the reference package of the oauth2AuthorizationCode auth type
 spec:
-  baseURL: '{{ .params.baseURL | default "http://127.0.0.1:8081/api/v1" | trimSuffix "/" }}'
+  baseURL: '{baseURL}'
   params:
     - name: baseURL
+      default: http://127.0.0.1:8081/api/v1
       description: Base URL of the API, for example the address of tapyr sim with /api/v1
     - name: oauthBaseURL
+      default: http://127.0.0.1:8081
       description: Base URL of the OAuth endpoints, for example the address of tapyr sim
     - name: redirectURL
-      description: Redirect URL of the consent; http://127.0.0.1:8085/callback by default
+      default: http://127.0.0.1:8085/callback
+      description: Redirect URL of the consent
   secrets:
     - name: clientId
       required: true
@@ -35,12 +38,12 @@ spec:
   # login, then access tokens valid 6 hours and a new refresh token at every
   # refresh, the previous one spent (rotation, handled by Tapyr).
   auth:
-    type: oauth2_authorization_code
+    type: oauth2AuthorizationCode
     oauth2AuthorizationCode:
-      authorizeURL: '{{ .params.oauthBaseURL | default "http://127.0.0.1:8081" | trimSuffix "/" }}/oauth/authorize'
-      tokenURL: '{{ .params.oauthBaseURL | default "http://127.0.0.1:8081" | trimSuffix "/" }}/oauth/token'
-      deviceAuthorizationURL: '{{ .params.oauthBaseURL | default "http://127.0.0.1:8081" | trimSuffix "/" }}/oauth/device'
-      redirectURL: '{{ .params.redirectURL | default "http://127.0.0.1:8085/callback" }}'
+      authorizeURL: '{oauthBaseURL}/oauth/authorize'
+      tokenURL: '{oauthBaseURL}/oauth/token'
+      deviceAuthorizationURL: '{oauthBaseURL}/oauth/device'
+      redirectURL: '{redirectURL}'
       clientId: { secret: clientId }
       clientSecret: { secret: clientSecret }
       refreshToken: { secret: refreshToken }
@@ -54,16 +57,16 @@ spec:
     - name: rate-15min
       description: Requests per application every 15 minutes, counted over a rolling 15 minutes (assumed, example only)
       source:
-        kind: assumed
-      kind: quota
+        type: assumed
+      type: quota
       max: 100
       window: { rolling: 15m }
       scope: { by: [credential] }
     - name: daily
       description: Requests per application per day, reset at midnight UTC (assumed, example only)
       source:
-        kind: assumed
-      kind: quota
+        type: assumed
+      type: quota
       max: 1000
       window: { period: day, resetAt: "00:00", timezone: UTC }
       scope: { by: [credential] }

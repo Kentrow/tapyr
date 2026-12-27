@@ -1,4 +1,4 @@
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Provider
 metadata:
   name: meraki-dashboard
@@ -19,13 +19,13 @@ metadata:
       so the uplink statuses were checked on the shape of the response only.
       Built from the OpenAPI description v1.75.1
 spec:
-  baseURL: '{{ .params.baseURL | default "https://api.meraki.com/api/v1" | trimSuffix "/" }}'
+  baseURL: '{baseURL}'
   params:
     - name: baseURL
+      default: https://api.meraki.com/api/v1
       description: >-
-        Base URL of the Dashboard API: https://api.meraki.com/api/v1 (default),
-        or a regional one (api.meraki.ca, api.meraki.cn, api.meraki.in,
-        api.gov-meraki.com)
+        Base URL of the Dashboard API, to change for a regional one
+        (api.meraki.ca, api.meraki.cn, api.meraki.in, api.gov-meraki.com)
   secrets:
     - name: apiKey
       required: true
@@ -44,7 +44,7 @@ spec:
       Accept: application/json
     timeout: 30s
   pagination:
-    type: link_header
+    type: linkHeader
     linkHeader:
       pageSizeParam: perPage
       pageSize: 1000
@@ -55,10 +55,10 @@ spec:
         second (token bucket), shared by every application of the organization
         (developer.cisco.com/meraki/api-v1/rate-limit)
       source:
-        kind: vendor-docs
+        type: vendor-docs
         url: https://developer.cisco.com/meraki/api-v1/rate-limit/
         date: 2026-11
-      kind: rate
+      type: rate
       rate: 10/s
       burst: 20
       scope: { by: ["var:organizationId"] }
@@ -66,17 +66,17 @@ spec:
     - name: ip-rate
       description: 100 requests per second per source IP address (developer.cisco.com/meraki/api-v1/rate-limit)
       source:
-        kind: vendor-docs
+        type: vendor-docs
         url: https://developer.cisco.com/meraki/api-v1/rate-limit/
         date: 2026-11
-      kind: rate
+      type: rate
       rate: 100/s
       scope: { by: [instance] }
     - name: ip-concurrency
       description: Concurrent requests per source IP (assumed; not documented officially, 10 is community knowledge)
       source:
-        kind: assumed
-      kind: concurrency
+        type: assumed
+      type: concurrency
       max: 10
       scope: { by: [instance] }
   errors:

@@ -91,6 +91,7 @@ func newRootCmd(e *env) *cobra.Command {
 		newVersionCmd(e),
 		newValidateCmd(e, flags),
 		newSchemaCmd(e),
+		newMigrateCmd(e),
 		newRunCmd(e, flags),
 		newPlanCmd(e, flags),
 		newSimCmd(e),

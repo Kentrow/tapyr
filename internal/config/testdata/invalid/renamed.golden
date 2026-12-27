@@ -1,0 +1,15 @@
+testdata/invalid/renamed.yaml:7:17: spec.auth.type: invalid value "session_login" (want one of "none", "header", "bearer", "basic", "oauth2ClientCredentials", "oauth2AuthorizationCode", "sessionLogin", "plugin")
+testdata/invalid/renamed.yaml:9:7: spec.limits[0]: missing required field "type"
+testdata/invalid/renamed.yaml:9:21: spec.limits[0].kind: unknown field "kind" (renamed "type" in tapyr/v1beta1)
+testdata/invalid/renamed.yaml:9:45: spec.limits[0].source: missing required field "type"
+testdata/invalid/renamed.yaml:9:55: spec.limits[0].source.kind: unknown field "kind" (renamed "type" in tapyr/v1beta1)
+testdata/invalid/renamed.yaml:10:31: spec.pagination.offset: missing required field "pageSizeParam"
+testdata/invalid/renamed.yaml:10:62: spec.pagination.offset.limitParam: unknown field "limitParam" (renamed "pageSizeParam" in tapyr/v1beta1)
+testdata/invalid/renamed.yaml:18:3: spec.role: unknown field "role" (removed in tapyr/v1beta1: a job with extract.inventory lists items, a job with metrics sends them)
+testdata/invalid/renamed.yaml:19:3: spec.outputs: must have at least 1 item (got 0)
+testdata/invalid/renamed.yaml:24:76: spec.extract.metrics[0].windowField: unknown field "windowField" (renamed "window" in tapyr/v1beta1)
+testdata/invalid/renamed.yaml:25:5: spec.extract.post: unknown field "post" (renamed "runMetrics" in tapyr/v1beta1)
+testdata/invalid/renamed.yaml:31:45: spec.budget.share: 0.5 must be a percentage such as "10%"
+testdata/invalid/renamed.yaml:36:15: spec.type: invalid value "remote_write" (want one of "prometheus", "remoteWrite", "otlp")
+testdata/invalid/renamed.yaml:38:1: missing required field "metadata"
+testdata/invalid/renamed.yaml:40:28: spec.server.debug.maxBodyBytes: unknown field "maxBodyBytes" (renamed "maxBodySize" in tapyr/v1beta1)

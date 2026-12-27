@@ -1,4 +1,4 @@
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Settings
 metadata: { name: default }
 spec:
@@ -11,19 +11,19 @@ spec:
   log:
     level: verbose
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Provider
 metadata: { name: scalars, version: 0.1.0 }
 spec:
   baseURL: https://api.example.invalid
   limits:
-    - { name: rate, kind: rate, rate: 10/x }
+    - { name: rate, type: rate, rate: 10/x }
     - name: daily
-      kind: quota
+      type: quota
       max: lots
       window: { period: day, resetAt: "24:00", monthDay: 32 }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Account
 metadata: { name: unquoted }
 spec:

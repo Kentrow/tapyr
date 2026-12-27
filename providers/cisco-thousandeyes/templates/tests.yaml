@@ -1,4 +1,4 @@
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: JobTemplate
 metadata:
   name: thousandeyes-tests
@@ -7,7 +7,6 @@ spec:
   # The tests change rarely; they are the inventory of the network results.
   defaultInterval: 1h
   defaultPriority: low
-  role: both
   request:
     path: /tests
     query:

@@ -2,7 +2,7 @@
 # against the simulator and compares the samples with expected.prom. The
 # user template runs as its implicit parent. The OAuth endpoints are outside
 # the API base path, hence oauthBaseURL from $SIM_ADDR.
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Account
 metadata: { name: contract }
 spec:
@@ -13,7 +13,7 @@ spec:
     clientSecret: { env: EXAMPLE_OAUTH_CLIENT_SECRET }
     refreshToken: { env: EXAMPLE_OAUTH_REFRESH_TOKEN }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Job
 metadata: { name: usage }
 spec: { account: contract, template: example-oauth-usage }

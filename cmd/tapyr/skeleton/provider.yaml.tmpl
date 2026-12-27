@@ -1,7 +1,7 @@
 # Provider package written by tapyr provider new. Every TODO marks a value to
 # replace with what the vendor documentation says; docs/providers.md
 # ("Writing a package") walks through each file.
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Provider
 metadata:
   name: __NAME__
@@ -21,10 +21,11 @@ metadata:
   validation:
     status: simulator
 spec:
-  # TODO: the default base URL of the API.
-  baseURL: '{{ .params.baseURL | default "https://api.example.com/v1" | trimSuffix "/" }}'
+  # TODO: the base URL of the API is the default of the param.
+  baseURL: '{baseURL}'
   params:
     - name: baseURL
+      default: https://api.example.com/v1
       description: Base URL of the API, for example the address of tapyr sim
   secrets:
     - name: apiKey
@@ -46,16 +47,16 @@ spec:
     - name: rate
       description: Requests per second per account (assumed, to replace with the documented value)
       source:
-        kind: assumed
-      kind: rate
+        type: assumed
+      type: rate
       rate: 10/s
       scope: { by: [account] }
     # TODO: the quota of the API (daily, monthly), or remove it if there is none.
     - name: daily
       description: Daily quota per account, reset at 00:00 UTC (assumed, to replace with the documented value)
       source:
-        kind: assumed
-      kind: quota
+        type: assumed
+      type: quota
       max: 1000
       window: { period: day, resetAt: "00:00", timezone: UTC }
       scope: { by: [account] }

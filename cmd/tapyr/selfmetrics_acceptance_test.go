@@ -20,23 +20,23 @@ import (
 // flakyPackage is a provider package with OAuth2 tokens whose simulator
 // injects 503 and 429 responses.
 var flakyPackage = map[string]string{
-	"provider.yaml": `apiVersion: tapyr/v1alpha1
+	"provider.yaml": `apiVersion: tapyr/v1beta1
 kind: Provider
 metadata: { name: flaky-sim, version: 0.1.0 }
 spec:
-  baseURL: '{{ .params.baseURL | default "http://127.0.0.1:1/api" }}'
-  params: [{ name: baseURL }]
+  baseURL: '{baseURL}'
+  params: [{ name: baseURL, default: "http://127.0.0.1:1/api" }]
   secrets: [{ name: clientSecret, required: true }]
   auth:
-    type: oauth2_client_credentials
+    type: oauth2ClientCredentials
     oauth2ClientCredentials:
-      tokenURL: '{{ .params.baseURL | default "http://127.0.0.1:1/api" }}/oauth/token'
+      tokenURL: '{baseURL}/oauth/token'
       clientId: tapyr
       clientSecret: { secret: clientSecret }
   limits:
-    - { name: daily, kind: quota, max: 5000, window: { period: day }, scope: { by: [account] } }
+    - { name: daily, type: quota, max: 5000, window: { period: day }, scope: { by: [account] } }
 `,
-	"templates/items.yaml": `apiVersion: tapyr/v1alpha1
+	"templates/items.yaml": `apiVersion: tapyr/v1beta1
 kind: JobTemplate
 metadata: { name: flaky-sim-items }
 spec:
@@ -47,7 +47,7 @@ spec:
     items: response.body
     metrics: [{ name: flaky_sim_item_up, value: "1.0", labels: { id: item.id } }]
 `,
-	"templates/status.yaml": `apiVersion: tapyr/v1alpha1
+	"templates/status.yaml": `apiVersion: tapyr/v1beta1
 kind: JobTemplate
 metadata: { name: flaky-sim-status }
 spec:
@@ -58,7 +58,7 @@ spec:
     items: "[response.body]"
     metrics: [{ name: flaky_sim_status_up, value: "1.0" }]
 `,
-	"sim/sim.yaml": `apiVersion: tapyr/v1alpha1
+	"sim/sim.yaml": `apiVersion: tapyr/v1beta1
 kind: Simulation
 metadata: { name: flaky-sim }
 spec:
@@ -72,13 +72,13 @@ spec:
 `,
 	"sim/items.json":  `[{"id": "a"}, {"id": "b"}]`,
 	"sim/status.json": `{"ok": true}`,
-	"sim/scenarios/flaky.yaml": `apiVersion: tapyr/v1alpha1
+	"sim/scenarios/flaky.yaml": `apiVersion: tapyr/v1beta1
 kind: Scenario
 metadata: { name: flaky }
 spec:
   steps:
-    - { at: 0s, errors: { routes: ["/items"], status: 503, ratio: 0.3 } }
-    - { at: 0s, errors: { routes: ["/status"], status: 429, ratio: 0.25 } }
+    - { at: 0s, errors: { routes: ["/items"], status: 503, ratio: 30% } }
+    - { at: 0s, errors: { routes: ["/status"], status: 429, ratio: 25% } }
 `,
 }
 
@@ -94,7 +94,7 @@ func TestSelfMetricsMatchSimulator(t *testing.T) {
 	simAddr, stopSim := backgroundWith(t, nil, clk, "sim", "--provider", "flaky-sim", "--scenario", "flaky",
 		"--provider-path", filepath.Join(dir, "providers"))
 
-	config := fmt.Sprintf(`apiVersion: tapyr/v1alpha1
+	config := fmt.Sprintf(`apiVersion: tapyr/v1beta1
 kind: Account
 metadata: { name: acme }
 spec:
@@ -102,22 +102,22 @@ spec:
   params: { baseURL: "http://%s/api" }
   secrets: { clientSecret: { env: TAPYR_ACME_CLIENT_SECRET } }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Job
 metadata: { name: items }
 spec: { account: acme, template: flaky-sim-items }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Job
 metadata: { name: status }
 spec: { account: acme, template: flaky-sim-status }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Output
 metadata: { name: prom }
 spec: { type: prometheus }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Settings
 metadata: { name: flaky }
 spec:

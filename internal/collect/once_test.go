@@ -38,27 +38,26 @@ func TestRunOnce(t *testing.T) {
 	}))
 	defer api.Close()
 	path := filepath.Join(t.TempDir(), "config.yaml")
-	if err := os.WriteFile(path, []byte(fmt.Sprintf(`apiVersion: tapyr/v1alpha1
+	if err := os.WriteFile(path, []byte(fmt.Sprintf(`apiVersion: tapyr/v1beta1
 kind: Provider
 metadata: { name: once, version: 0.1.0 }
 spec: { baseURL: %q }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Account
 metadata: { name: acme }
 spec: { provider: once }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Job
 metadata: { name: sites }
 spec:
   account: acme
   interval: 1h
-  role: inventory
   request: { path: /sites }
   extract: { inventory: { key: item.id, fields: { siteId: item.id, zone: "default(item.zone, '')" } } }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Job
 metadata: { name: devices }
 spec:
@@ -72,7 +71,7 @@ spec:
   request: { path: "/sites/{siteId}/devices" }
   extract: { metrics: [{ name: device_up, value: "1.0", labels: { site: vars.siteId } }] }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Job
 metadata: { name: broken }
 spec:

@@ -4,11 +4,11 @@
 
 Where collected samples are sent.
 
-Schema: [`output.json`](../../schemas/v1alpha1/output.json). Explanations and examples: [configuration model](../spec/03-configuration.md#output).
+Schema: [`output.json`](../../schemas/v1beta1/output.json). Explanations and examples: [configuration model](../spec/03-configuration.md#output).
 
 | Field | Type | Required | Description |
 |---|---|---|---|
-| `apiVersion` | `tapyr/v1alpha1` | yes | Version of the configuration format. |
+| `apiVersion` | `tapyr/v1beta1` | yes | Version of the configuration format. |
 | `kind` | `Output` | yes | Kind of the document. |
 | `metadata` | [ObjectMeta](#objectmeta) | yes | Name and description of the document. |
 | `spec` | [OutputSpec](#outputspec) | yes | Specification of the document. |
@@ -34,10 +34,10 @@ OutputSpec is the specification of an Output.
 | `processing` | list of [ProcessingRule](#processingrule) |  | Processing is an ordered list of rules applied to the samples of the jobs sent to this output only, with the semantics of Prometheus metric\_relabel\_configs (ADR 0012). Self-metrics are never processed. |
 | `prometheus` | [PrometheusOutput](#prometheusoutput) |  | Prometheus pull exposition on /metrics (type prometheus, at most one). |
 | `queue` | [Queue](#queue) |  | Queue of a push output (not allowed for prometheus). |
-| `remoteWrite` | [RemoteWriteOutput](#remotewriteoutput) |  | `remoteWrite` pushes with Prometheus remote write 1.0 (type remote\_write). |
-| `type` | string | yes | Type of output. One of `prometheus`, `remote_write`, `otlp`. |
+| `remoteWrite` | [RemoteWriteOutput](#remotewriteoutput) |  | `remoteWrite` pushes with Prometheus remote write 1.0 (type remoteWrite). |
+| `type` | string | yes | Type of output. One of `prometheus`, `remoteWrite`, `otlp`. |
 
-- When `type` is `remote_write`: `remoteWrite` is required.
+- When `type` is `remoteWrite`: `remoteWrite` is required.
 - When `type` is `otlp`: `otlp` is required.
 
 ## Name

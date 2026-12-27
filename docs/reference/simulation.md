@@ -4,11 +4,11 @@
 
 The simulator of a provider package (sim/sim.yaml).
 
-Schema: [`simulation.json`](../../schemas/v1alpha1/simulation.json). Explanations and examples: [configuration model](../spec/03-configuration.md#provider-packages).
+Schema: [`simulation.json`](../../schemas/v1beta1/simulation.json). Explanations and examples: [configuration model](../spec/03-configuration.md#provider-packages).
 
 | Field | Type | Required | Description |
 |---|---|---|---|
-| `apiVersion` | `tapyr/v1alpha1` | yes | Version of the configuration format. |
+| `apiVersion` | `tapyr/v1beta1` | yes | Version of the configuration format. |
 | `kind` | `Simulation` | yes | Kind of the document. |
 | `metadata` | [ObjectMeta](#objectmeta) | yes | Name and description of the document. |
 | `spec` | [SimulationSpec](#simulationspec) | yes | Specification of the document. |
@@ -76,7 +76,7 @@ SimulationRoute is an endpoint of the simulator.
 | Field | Type | Required | Description |
 |---|---|---|---|
 | `method` | string |  | Method of the route. Default `GET`. One of `GET`, `HEAD`, `POST`. |
-| `pagination` | string |  | Pagination serves the fixture items page by page. Its parameters come from the job templates requesting this path, or from the provider. Default `none`. One of `none`, `offset`, `page`, `link_header`, `cursor`, `expression`. |
+| `pagination` | string |  | Pagination serves the fixture items page by page. Its parameters come from the job templates requesting this path, or from the provider. Default `none`. One of `none`, `offset`, `page`, `linkHeader`, `cursor`, `expression`. |
 | `path` | string | yes | Path of the route, relative to basePath, with {var} segments. Pattern `^/`. |
 | `response` | [SimulationResponse](#simulationresponse) | yes | Response returned by the route. |
 
@@ -86,12 +86,12 @@ SimulationCredentials are accepted credentials per auth type.
 
 | Field | Type | Required | Description |
 |---|---|---|---|
-| `authorizationCode` | list of [SimulationAuthCodeClient](#simulationauthcodeclient) |  | `authorizationCode` lists the clients of the authorize, token and device endpoints with auth type oauth2\_authorization\_code. |
+| `authorizationCode` | list of [SimulationAuthCodeClient](#simulationauthcodeclient) |  | `authorizationCode` lists the clients of the authorize, token and device endpoints with auth type oauth2AuthorizationCode. |
 | `basic` | list of [SimulationBasicCredential](#simulationbasiccredential) |  | Basic credentials accepted with auth type basic. |
 | `bearer` | list of string |  | Bearer tokens accepted with auth type bearer. |
-| `clients` | list of [SimulationClient](#simulationclient) |  | Clients accepted by the token endpoint with auth type oauth2\_client\_credentials. |
+| `clients` | list of [SimulationClient](#simulationclient) |  | Clients accepted by the token endpoint with auth type oauth2ClientCredentials. |
 | `header` | list of string |  | Header values accepted with auth type header, before the format of the provider auth is applied. |
-| `logins` | list of [SimulationBasicCredential](#simulationbasiccredential) |  | Logins accepted by the login endpoint with auth type session\_login: the login body must carry both values. |
+| `logins` | list of [SimulationBasicCredential](#simulationbasiccredential) |  | Logins accepted by the login endpoint with auth type sessionLogin: the login body must carry both values. |
 | `plugin` | object |  | Plugin holds the credentials accepted by the simulator side of an auth plugin (type plugin), read by the plugin. |
 
 ## Duration

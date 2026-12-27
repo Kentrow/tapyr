@@ -243,7 +243,7 @@ func TestRunOffsetPagination(t *testing.T) {
 			job := newJob(t, srv.URL, &config.Extract{Items: "response.body.items"})
 			job.Pagination = runtime.Pagination{
 				Type: config.PaginationOffset, MaxPages: 100,
-				Offset: &config.OffsetPagination{OffsetParam: "offset", LimitParam: "limit", PageSize: 2},
+				Offset: &config.OffsetPagination{OffsetParam: "offset", PageSizeParam: "limit", PageSize: 2},
 			}
 			if tt.maxPages > 0 {
 				job.Pagination.MaxPages = tt.maxPages
@@ -549,7 +549,7 @@ func TestRunPagePagination(t *testing.T) {
 	start := 1
 	job.Pagination = runtime.Pagination{
 		Type: config.PaginationPage, MaxPages: 100,
-		Page: &config.PagePagination{PageParam: "p", SizeParam: "size", PageSize: 2, Start: &start},
+		Page: &config.PagePagination{PageParam: "p", PageSizeParam: "size", PageSize: 2, Start: &start},
 	}
 	if _, err := newExecutor(budgettest.Passthrough{}).Run(context.Background(), job, start0(), time.Time{}); err != nil {
 		t.Fatal(err)

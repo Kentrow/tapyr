@@ -11,6 +11,7 @@ import (
 	"reflect"
 	"slices"
 	"strings"
+	"sync"
 
 	"github.com/goccy/go-yaml"
 	"github.com/goccy/go-yaml/ast"
@@ -56,6 +57,14 @@ func (c *Config) add(doc envelope) {
 
 // Loader loads configuration documents. It is safe for concurrent use.
 type Loader struct {
+	current *schemaSet
+	// deprecated holds the schemas of deprecatedAPIVersion, compiled when a
+	// document needs them.
+	deprecated func() (*schemaSet, error)
+}
+
+// schemaSet holds the compiled schemas of a version of the format.
+type schemaSet struct {
 	schemas map[Kind]*jsonschema.Schema
 	// docs are the schema documents by URL, to name the fields a schema
 	// allows (propertyNames).
@@ -64,11 +73,21 @@ type Loader struct {
 
 // NewLoader compiles the embedded JSON Schemas.
 func NewLoader() (*Loader, error) {
+	current, err := newSchemaSet(schemas.Current, SchemaBaseURL)
+	if err != nil {
+		return nil, err
+	}
+	return &Loader{current: current, deprecated: sync.OnceValues(func() (*schemaSet, error) {
+		return newSchemaSet("v1alpha1/", strings.Replace(SchemaBaseURL, schemas.Current, "v1alpha1/", 1))
+	})}, nil
+}
+
+func newSchemaSet(dir, baseURL string) (*schemaSet, error) {
 	c := jsonschema.NewCompiler()
 	c.AssertFormat()
-	l := &Loader{schemas: make(map[Kind]*jsonschema.Schema, len(allKinds)), docs: map[string]any{}}
+	l := &schemaSet{schemas: make(map[Kind]*jsonschema.Schema, len(allKinds)), docs: map[string]any{}}
 	for _, k := range allKinds {
-		b, err := fs.ReadFile(schemas.V1alpha1, "v1alpha1/"+SchemaFile(k))
+		b, err := fs.ReadFile(schemas.FS, dir+SchemaFile(k))
 		if err != nil {
 			return nil, fmt.Errorf("reading embedded %s schema: %w", k, err)
 		}
@@ -76,7 +95,7 @@ func NewLoader() (*Loader, error) {
 		if err != nil {
 			return nil, fmt.Errorf("parsing embedded %s schema: %w", k, err)
 		}
-		url := SchemaBaseURL + SchemaFile(k)
+		url := baseURL + SchemaFile(k)
 		l.docs[url] = doc
 		if err := c.AddResource(url, doc); err != nil {
 			return nil, fmt.Errorf("adding %s schema: %w", k, err)
@@ -132,8 +151,11 @@ func (l *Loader) Parse(paths []string) (*Config, error) {
 			diags = append(diags, Diagnostic{Pos: Position{File: f}, Message: fileError(err)})
 			continue
 		}
-		docs, d := l.parseDocuments(f, data, userKinds)
+		docs, deprecated, d := l.parseDocuments(f, data, userKinds)
 		diags = append(diags, d...)
+		if deprecated {
+			cfg.Warnings = append(cfg.Warnings, deprecationWarning(f))
+		}
 		for _, doc := range docs {
 			if s, ok := doc.(*Settings); ok && cfg.Settings != nil {
 				diags = append(diags, s.Source.Diagnostic(fmt.Sprintf("at most one Settings document is allowed (another one is at %s)",
@@ -168,6 +190,7 @@ func Assemble(cfg *Config, packages []*Package) (*Config, error) {
 			continue
 		}
 		origin[name] = pkg.Origin
+		cfg.Warnings = append(cfg.Warnings, pkg.Warnings...)
 		cfg.Providers = append(cfg.Providers, pkg.Provider)
 		cfg.JobTemplates = append(cfg.JobTemplates, pkg.JobTemplates...)
 	}
@@ -246,15 +269,21 @@ func fileError(err error) string {
 	return err.Error()
 }
 
+// deprecationWarning tells that a file or a package directory uses the
+// previous version of the format.
+func deprecationWarning(path string) Diagnostic {
+	return Diagnostic{Pos: Position{File: path}, Message: fmt.Sprintf(
+		"uses %s, which Tapyr 1.0 will no longer read: convert it to %s with tapyr migrate --write %s", deprecatedAPIVersion, APIVersion, path)}
+}
+
 // parseDocuments splits a file into documents, validates and decodes them.
-// Only the kinds in allowed are accepted.
-func (l *Loader) parseDocuments(file string, data []byte, allowed map[Kind]bool) ([]envelope, Diagnostics) {
+// Only the kinds in allowed are accepted. deprecated tells that a document
+// uses the previous version of the format.
+func (l *Loader) parseDocuments(file string, data []byte, allowed map[Kind]bool) (docs []envelope, deprecated bool, diags Diagnostics) {
 	parsed, err := parseYAMLDocuments(data)
 	if err != nil {
-		return nil, Diagnostics{yamlDiagnostic(file, data, err)}
+		return nil, false, Diagnostics{yamlDiagnostic(file, data, err)}
 	}
-	var docs []envelope
-	var diags Diagnostics
 	for i, doc := range parsed {
 		if doc.Body == nil {
 			continue
@@ -276,13 +305,34 @@ func (l *Loader) parseDocuments(file string, data []byte, allowed map[Kind]bool)
 			diags = append(diags, *d)
 			continue
 		}
-		decoded, d2 := l.decode(&rawDocument{kind: k, tree: tree, src: src, index: b.index})
+		raw := &rawDocument{kind: k, tree: tree, src: src, index: b.index}
+		if tree["apiVersion"] == deprecatedAPIVersion {
+			deprecated = true
+			if _, d := l.convert(raw); len(d) > 0 {
+				diags = append(diags, d...)
+				continue
+			}
+		}
+		decoded, d2 := l.decode(raw)
 		diags = append(diags, d2...)
 		if decoded != nil {
 			docs = append(docs, decoded)
 		}
 	}
-	return docs, diags
+	return docs, deprecated, diags
+}
+
+// convert validates a document of the previous version of the format
+// against its schema, and converts it to the current one.
+func (l *Loader) convert(d *rawDocument) ([]edit, Diagnostics) {
+	set, err := l.deprecated()
+	if err != nil {
+		return nil, Diagnostics{{Pos: d.index.position(nil, false), Message: err.Error()}}
+	}
+	if diags := set.validate(d); len(diags) > 0 {
+		return nil, diags
+	}
+	return convertDocument(d.kind, d.tree, d.index)
 }
 
 // parseYAMLDocuments parses the documents of a YAML stream. The parser
@@ -292,7 +342,11 @@ func (l *Loader) parseDocuments(file string, data []byte, allowed map[Kind]bool)
 // finds at the start of a line, and every part is parsed on its own,
 // after as many empty lines as come before it, so that the positions stay
 // those of the file.
+//
+// The positions the parser gives are wrong after a carriage return: they
+// are those of the text without them.
 func parseYAMLDocuments(data []byte) ([]*ast.DocumentNode, error) {
+	data = bytes.ReplaceAll(data, []byte("\r\n"), []byte("\n"))
 	var lines []int // the lines that start with a document marker
 	for _, tk := range lexer.Tokenize(string(data)) {
 		if tk.Type == token.DocumentHeaderType && tk.Position.Column == 1 {
@@ -427,7 +481,7 @@ func envelopeKind(tree map[string]any, idx *positionIndex, allowed map[Kind]bool
 	if !ok {
 		return "", at("apiVersion", "missing required field \"apiVersion\" (want "+APIVersion+")")
 	}
-	if v != APIVersion {
+	if v != APIVersion && v != deprecatedAPIVersion {
 		return "", at("apiVersion", fmt.Sprintf("unsupported apiVersion %s (want %s)", quoteAny(v), APIVersion))
 	}
 	kv, ok := tree["kind"]
@@ -457,14 +511,22 @@ func joinKinds(allowed map[Kind]bool) string {
 	return strings.Join(names, ", ")
 }
 
+// validate checks a document against the schema of its kind.
+func (s *schemaSet) validate(d *rawDocument) Diagnostics {
+	err := s.schemas[d.kind].Validate(any(d.tree))
+	if err == nil {
+		return nil
+	}
+	if ve, ok := errors.AsType[*jsonschema.ValidationError](err); ok {
+		return schemaDiagnostics(ve, d.index, s.schemaAt)
+	}
+	return Diagnostics{{Pos: d.index.position(nil, false), Message: err.Error()}}
+}
+
 // decode validates a document against its schema and decodes it.
 func (l *Loader) decode(d *rawDocument) (envelope, Diagnostics) {
-	if err := l.schemas[d.kind].Validate(any(d.tree)); err != nil {
-		var ve *jsonschema.ValidationError
-		if errors.As(err, &ve) {
-			return nil, schemaDiagnostics(ve, d.index, l.schemaAt)
-		}
-		return nil, Diagnostics{{Pos: d.index.position(nil, false), Message: err.Error()}}
+	if diags := l.current.validate(d); len(diags) > 0 {
+		return nil, diags
 	}
 	b, err := json.Marshal(d.tree)
 	if err != nil {
@@ -492,9 +554,9 @@ func quoteAny(v any) string {
 
 // schemaAt returns the schema at a schema URL (a document and a JSON
 // pointer, as the validator reports them), or nil when there is none.
-func (l *Loader) schemaAt(schemaURL string) map[string]any {
+func (s *schemaSet) schemaAt(schemaURL string) map[string]any {
 	base, pointer, _ := strings.Cut(schemaURL, "#")
-	node := l.docs[base]
+	node := s.docs[base]
 	for token := range strings.SplitSeq(strings.TrimPrefix(pointer, "/"), "/") {
 		if token == "" {
 			continue

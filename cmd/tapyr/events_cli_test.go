@@ -25,7 +25,7 @@ func TestEventsAndDebug(t *testing.T) {
 	defer stopSim()
 	dir := t.TempDir()
 	write := func(debug bool) {
-		config := fmt.Sprintf(`apiVersion: tapyr/v1alpha1
+		config := fmt.Sprintf(`apiVersion: tapyr/v1beta1
 kind: Account
 metadata: { name: fleet }
 spec:
@@ -33,21 +33,21 @@ spec:
   params: { baseURL: "http://%s/api/v1" }
   secrets: { apiKey: { env: TAPYR_FLEET_API_KEY } }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Job
 metadata: { name: devices }
 spec: { account: fleet, template: example-sim-devices, interval: 2s, priority: critical }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Output
 metadata: { name: prom }
 spec: { type: prometheus }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Settings
 metadata: { name: events }
 spec:
-  server: { listen: "127.0.0.1:0", debug: { enabled: %t, maxBodyBytes: 200 } }
+  server: { listen: "127.0.0.1:0", debug: { enabled: %t, maxBodySize: 200B } }
   state: { path: %q }
   collection: { jitter: 0%% }
   log: { format: text }

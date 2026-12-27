@@ -63,7 +63,7 @@ existingSecret: tapyr-e2e
 settings:
   collection: { jitter: "0%" }
 config: |
-  apiVersion: tapyr/v1alpha1
+  apiVersion: tapyr/v1beta1
   kind: Account
   metadata: { name: demo }
   spec:
@@ -71,12 +71,12 @@ config: |
     params: { baseURL: "http://sim:8081/api/v1" }
     secrets: { apiKey: { env: TAPYR_EXAMPLE_API_KEY } }
   ---
-  apiVersion: tapyr/v1alpha1
+  apiVersion: tapyr/v1beta1
   kind: Job
   metadata: { name: devices }
   spec: { account: demo, template: example-sim-devices, interval: $1 }
   ---
-  apiVersion: tapyr/v1alpha1
+  apiVersion: tapyr/v1beta1
   kind: Output
   metadata: { name: prom }
   spec: { type: prometheus }

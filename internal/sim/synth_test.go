@@ -13,15 +13,15 @@ import (
 	"github.com/kentrow/tapyr/internal/clock"
 )
 
-const synthProvider = `apiVersion: tapyr/v1alpha1
+const synthProvider = `apiVersion: tapyr/v1beta1
 kind: Provider
 metadata: { name: acme, version: 0.1.0 }
 spec:
   baseURL: https://api.acme.invalid
-  pagination: { type: offset, offset: { offsetParam: offset, limitParam: limit, pageSize: 2 } }
+  pagination: { type: offset, offset: { offsetParam: offset, pageSizeParam: limit, pageSize: 2 } }
 `
 
-const synthSim = `apiVersion: tapyr/v1alpha1
+const synthSim = `apiVersion: tapyr/v1beta1
 kind: Simulation
 metadata: { name: acme }
 spec:

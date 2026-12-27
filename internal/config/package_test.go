@@ -10,14 +10,14 @@ import (
 	"github.com/google/go-cmp/cmp"
 )
 
-const pkgProvider = `apiVersion: tapyr/v1alpha1
+const pkgProvider = `apiVersion: tapyr/v1beta1
 kind: Provider
 metadata: { name: acme, version: 1.2.0 }
 spec:
   baseURL: https://api.acme.invalid
 `
 
-const pkgTemplate = `apiVersion: tapyr/v1alpha1
+const pkgTemplate = `apiVersion: tapyr/v1beta1
 kind: JobTemplate
 metadata: { name: acme-devices }
 spec:
@@ -26,7 +26,7 @@ spec:
   request: { path: /devices }
 `
 
-const pkgSimulation = `apiVersion: tapyr/v1alpha1
+const pkgSimulation = `apiVersion: tapyr/v1beta1
 kind: Simulation
 metadata: { name: acme }
 spec:
@@ -125,7 +125,7 @@ func TestLoadPackageInvalid(t *testing.T) {
 			dir:  "acme",
 			files: map[string]string{
 				"provider.yaml": pkgProvider,
-				"sim/sim.yaml":  "apiVersion: tapyr/v1alpha1\nkind: Simulation\nmetadata: { name: acme }\nspec: { routes: [] }\n",
+				"sim/sim.yaml":  "apiVersion: tapyr/v1beta1\nkind: Simulation\nmetadata: { name: acme }\nspec: { routes: [] }\n",
 			},
 			want: []string{"pkg/sim/sim.yaml:4:9: spec.routes: must have at least 1 item (got 0)"},
 		},
@@ -169,7 +169,7 @@ func TestAssemblePrecedence(t *testing.T) {
 		return pkg
 	}
 	account := filepath.Join(t.TempDir(), "account.yaml")
-	write(t, account, "apiVersion: tapyr/v1alpha1\nkind: Account\nmetadata: { name: a }\nspec: { provider: acme }\n")
+	write(t, account, "apiVersion: tapyr/v1beta1\nkind: Account\nmetadata: { name: a }\nspec: { provider: acme }\n")
 
 	t.Run("first package wins", func(t *testing.T) {
 		cfg, err := l.Parse([]string{account})

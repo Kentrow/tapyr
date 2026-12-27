@@ -17,7 +17,7 @@ func TestTeltonikaRutOS(t *testing.T) {
 	if ca := os.Getenv("TAPYR_E2E_RUTOS_CA_FILE"); ca != "" {
 		tls = fmt.Sprintf("tls: { caFile: %q }", ca)
 	}
-	config := fmt.Sprintf(`apiVersion: tapyr/v1alpha1
+	config := fmt.Sprintf(`apiVersion: tapyr/v1beta1
 kind: Account
 metadata: { name: routers }
 spec:
@@ -30,7 +30,7 @@ spec:
     - { name: e2e, params: { baseURL: %q } }
 `, tls, creds["TAPYR_E2E_RUTOS_URL"])
 	for _, tmpl := range []string{"rutos-system", "rutos-device", "rutos-modems", "rutos-interfaces", "rutos-failover"} {
-		config += fmt.Sprintf("---\napiVersion: tapyr/v1alpha1\nkind: Job\nmetadata: { name: %s }\nspec: { account: routers, template: %s, interval: 1m }\n", tmpl, tmpl)
+		config += fmt.Sprintf("---\napiVersion: tapyr/v1beta1\nkind: Job\nmetadata: { name: %s }\nspec: { account: routers, template: %s, interval: 1m }\n", tmpl, tmpl)
 	}
 	secrets := map[string]string{"TAPYR_E2E_RUTOS_PASSWORD": creds["TAPYR_E2E_RUTOS_PASSWORD"]}
 	addr := run(t, config, secrets)

@@ -5,7 +5,7 @@ The built-in provider packages. Each section was checked against the vendor docu
 | Package | Kind of API | Testing | What it validates |
 |---|---|---|---|
 | `teltonika-rms` | Cloud, central | Real platform (maintainer access) + simulator | The whole pipeline against a real platform |
-| `teltonika-rutos` | Local device API, multi-target, session auth | Real devices + simulator | Validates multi-target accounts and `session_login` |
+| `teltonika-rutos` | Local device API, multi-target, session auth | Real devices + simulator | Validates multi-target accounts and `sessionLogin` |
 | `meraki-dashboard` | Cloud, per-org rate limits, Link pagination | DevNet sandbox (e2e) + simulator (docs + public OpenAPI spec) | Validates scoped rate limits and discovery chains |
 | `aruba-central-classic` | Cloud, daily quota, rotating refresh tokens | Real account, read-only (November 2026) + simulator | Validates quota windows, header sync, auth plugin |
 | `juniper-mist` | Cloud, hourly quota per token, regional clouds | Simulator only (docs + public OpenAPI spec) | Validates header auth with a format, page pagination, hourly windows |
@@ -35,7 +35,7 @@ Teltonika Remote Management System, cloud API. Checked in November 2026 against 
 Local REST API of Teltonika routers running RutOS. Checked in November 2026 against the [RutOS API documentation](https://developers.teltonika-networks.com) (OpenAPI descriptions per firmware, from 7.6 to 7.26.1).
 
 - **Firmware**: the REST API exists from RutOS 07.06 ([Teltonika community](https://community.teltonika.lt/t/code-122-error-endpoint-not-implemented/7023)); the package targets 07.06 and later. Base path `/api` (the latest API version; `/api/v1` pins it). The legacy ubus JSON-RPC API is not supported.
-- **Auth**: `POST /api/login` with `{"username": ..., "password": ...}` answers `{"success": true, "data": {"username": ..., "token": ..., "expires": 299}}`; the token is a bearer token valid 5 minutes by default (`api_session_timeout`). `POST /api/logout` closes the session: RutOS keeps expired sessions open and its memory grows when a client logs in repeatedly ([Teltonika community](https://community.teltonika.lt/t/memory-leak-in-rutm52-with-rutm-r-00-07-24-1/20400)), so the package declares `logout`. Implemented with `session_login`, `perTarget: true`. A dedicated user in a group with read access only is recommended.
+- **Auth**: `POST /api/login` with `{"username": ..., "password": ...}` answers `{"success": true, "data": {"username": ..., "token": ..., "expires": 299}}`; the token is a bearer token valid 5 minutes by default (`api_session_timeout`). `POST /api/logout` closes the session: RutOS keeps expired sessions open and its memory grows when a client logs in repeatedly ([Teltonika community](https://community.teltonika.lt/t/memory-leak-in-rutm52-with-rutm-r-00-07-24-1/20400)), so the package declares `logout`. Implemented with `sessionLogin`, `perTarget: true`. A dedicated user in a group with read access only is recommended.
 - **TLS**: HTTPS with a self-signed certificate is the default from 07.12 (RUTX) and 07.15 (other models); accounts use `tls.caFile` or, explicitly, `tls.insecureSkipVerify`.
 - **Rate limits**: none documented; devices are resource-constrained. Declared: `concurrency: 2` and `rate: 2/s` per target (assumed).
 - **Envelope**: `{"success": true, "data": ...}`; errors `{"success": false, "errors": [{"code": 120, "error": "...", "source": "...", "section": "..."}]}` (120 unauthorized, 121 login failed). Payloads may change between firmware versions; templates read current field names with fallbacks to the 7.6 names (`signal`, `oper`, `state`).
@@ -81,7 +81,7 @@ HPE Aruba Networking Central (classic platform) REST API. Checked in November 20
   - per account, per day: the maximum of 5000 and the sum of 30 calls per Foundation device and 90 per Advanced device; resets at midnight GMT;
   - response headers `X-RateLimit-Limit-day`, `X-RateLimit-Remaining-day`, `X-RateLimit-Limit-second`, `X-RateLimit-Remaining-second`; no `Retry-After` documented;
   - token creation is limited to one per client ID every 30 minutes for the login and authorization-code APIs; the refresh API has no documented limit;
-  - declared as `kind: quota`, `period: day`, `resetAt: "00:00"`, `timezone: UTC`, `max: auto` (`initialMax: 5000`) with `sync` headers, plus `kind: rate` `7/s` per account.
+  - declared as `type: quota`, `period: day`, `resetAt: "00:00"`, `timezone: UTC`, `max: auto` (`initialMax: 5000`) with `sync` headers, plus `type: rate` `7/s` per account.
 - **Pagination**: `offset` / `limit`, maximum 1000 on the monitoring lists, `total` only with `calculate_total=true`.
 - **Budget strategy**: the daily quota is the binding constraint. List endpoints with 1000 items per page; no per-device endpoint; inventory jobs with long intervals. `tapyr plan` makes the cost visible.
 - **Templates** (metrics in the [package README](../../providers/aruba-central-classic/README.md)):
@@ -93,7 +93,7 @@ HPE Aruba Networking Central (classic platform) REST API. Checked in November 20
 
 ### Note on Aruba Central "new" (GreenLake-based)
 
-The newer HPE Aruba Networking Central platform uses a different API surface and OAuth client credentials through HPE GreenLake. It will be a separate provider package (`aruba-central`), after v0.1.0. Its client-credentials auth should work with the declarative `oauth2_client_credentials` type, which is a good sign for the abstraction.
+The newer HPE Aruba Networking Central platform uses a different API surface and OAuth client credentials through HPE GreenLake. It will be a separate provider package (`aruba-central`), after v0.1.0. Its client-credentials auth should work with the declarative `oauth2ClientCredentials` type, which is a good sign for the abstraction.
 
 ---
 
@@ -107,7 +107,7 @@ Juniper Mist cloud REST API. Checked in November 2026 against the Mist documenta
   - 5000 calls per hour, reset at the hourly boundary ([API rate limiting](https://www.mist.com/documentation/api-rate-limiting/), [RESTful API overview](https://networkingdocs.hpe.com/documentation/us/en/software/mist/automation-integration/topics/concept/restful-api-overview.html));
   - counted per organization token, or for the whole user account with a user token, portal logins included;
   - `429` when exceeded; no `Retry-After` and no rate-limit headers documented; no per-second or concurrency limit documented;
-  - declared as `kind: quota`, `period: hour`, `timezone: UTC`, `max: 5000`, `scope: { by: [credential] }`.
+  - declared as `type: quota`, `period: hour`, `timezone: UTC`, `max: 5000`, `scope: { by: [credential] }`.
 - **Pagination**: `limit` (maximum 1000) and `page`, with the total in `X-Page-Total` ([pagination](https://networkingdocs.hpe.com/documentation/us/en/software/mist/automation-integration/topics/concept/rest-api-pagination.html)); the package stops on a short page.
 - **Budget strategy**: organization-level statistics only, about 20 calls an hour for an organization of up to 1000 devices.
 - **Templates** (metrics in the [package README](../../providers/juniper-mist/README.md)):
@@ -125,7 +125,7 @@ Cisco ThousandEyes API v7. Checked in November 2026 against the [rate limit docu
 - **Rate limits**:
   - 240 requests a minute per organization, "one minute from the first request in a batch"; instant tests (24 a minute) and template deployments (10 a minute) have limits of their own, unused by the package;
   - `X-Organization-Rate-Limit-Limit`, `-Remaining` and `-Reset` (the epoch of the next rollover) on every response; `429` when exceeded, no `Retry-After`; the documented example shows a limit of 20;
-  - declared as `kind: quota`, `period: minute`, `max: auto` (`initialMax: 240`), `scope: { by: [account] }`, with the three `sync` headers: the reset header keeps the window on the one of the API (`04-budget-engine.md`, Header sync).
+  - declared as `type: quota`, `period: minute`, `max: auto` (`initialMax: 240`), `scope: { by: [account] }`, with the three `sync` headers: the reset header keeps the window on the one of the API (`04-budget-engine.md`, Header sync).
 - **Pagination**: `_links.next` in the body; without a time window, the latest round of every agent fits one page, which the package reads (and reports a next page in `thousandeyes_network_results_truncated`).
 - **Budget strategy**: one request per network test and run; about 10 requests a minute for 50 tests at the default 5 minutes.
 - **Templates** (metrics in the [package README](../../providers/cisco-thousandeyes/README.md)):
@@ -142,7 +142,7 @@ UniFi Site Manager API v1. Checked in November 2026 against the [Getting Started
 - **Base URL**: `https://api.ui.com` (account param `baseURL`).
 - **Rate limits**:
   - 10,000 requests a minute for the v1 stable release, 100 for Early Access endpoints (unused); `429` with `Retry-After` in seconds when exceeded; no quota header (checked on a real account);
-  - the scope is not documented: declared as `kind: rate`, `rate: 10000/m`, `scope: { by: [credential] }`;
+  - the scope is not documented: declared as `type: rate`, `rate: 10000/m`, `scope: { by: [credential] }`;
   - the connector (`/v1/connector/consoles/{id}/...`, 100 requests a minute per console, which also accepts writes) is not used.
 - **Pagination**: an opaque cursor, `pageSize` and `nextToken` in the query, `nextToken` in the body (absent on the last page); on `/v1/devices`, a page counts consoles, each with all its devices. No maximum page size is documented.
 - **Budget strategy**: account-wide lists, no fan-out: 4 requests every 5 minutes and one every 15 minutes for up to 100 consoles.
@@ -161,7 +161,7 @@ GitHub REST API, version `2026-03-10`. Written in December 2026 from the [REST d
 - **Auth**: a personal access token as a bearer token, fine-grained with Metadata and Actions in read.
 - **Base URL**: `https://api.github.com` (account param `baseURL`).
 - **Rate limits** ([documentation](https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api)):
-  - 5,000 requests an hour per user, all tokens together: `kind: quota`, `max: auto`, `scope: { by: [credential] }`, synced from `X-RateLimit-Limit`, `-Remaining` and `-Reset`; `GET /rate_limit` is free, so `appliesTo` lists the endpoints that count;
+  - 5,000 requests an hour per user, all tokens together: `type: quota`, `max: auto`, `scope: { by: [credential] }`, synced from `X-RateLimit-Limit`, `-Remaining` and `-Reset`; `GET /rate_limit` is free, so `appliesTo` lists the endpoints that count;
   - secondary limits: 900 points a minute per endpoint (1 per GET) and 100 concurrent requests;
   - over a limit, 403 or 429, `Retry-After` being optional. A 403 is also a missing permission: `errors.rateLimited.when` tells them apart ([ADR 0018](../adr/0018-engine-gaps.md)).
 - **Pagination**: `Link` header, `per_page` up to 100.

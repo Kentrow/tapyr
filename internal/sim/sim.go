@@ -148,7 +148,7 @@ func New(pkg *config.Package, opts Options) (*Server, error) {
 	if err := checkRateLimited(spec.RateLimited, pkg.Provider.Spec.Errors); err != nil {
 		return nil, fmt.Errorf("provider %s simulator: %w", name, err)
 	}
-	if s.issuer, err = s.newIssuer(pkg.Provider.Spec.Auth, spec.Auth); err != nil {
+	if s.issuer, err = s.newIssuer(pkg.Provider, spec.Auth); err != nil {
 		return nil, fmt.Errorf("provider %s simulator: %w", name, err)
 	}
 	if a := pkg.Provider.Spec.Auth; a != nil && a.Plugin != nil {
@@ -195,6 +195,9 @@ func (s *Server) checkScenarioFixtures() []error {
 	for i, st := range s.scenario.Spec.Steps {
 		if l := st.Latency; l != nil && l.P99 != 0 && l.P99 < l.P50 {
 			errs = append(errs, fmt.Errorf("scenario %s step %d: latency: p99 is below p50", s.scenario.Metadata.Name, i))
+		}
+		if e := st.Errors; e != nil && e.Ratio.Fraction() > 1 {
+			errs = append(errs, fmt.Errorf("scenario %s step %d: errors: ratio is above 100%%", s.scenario.Metadata.Name, i))
 		}
 		paths := make([]string, 0, len(st.Fixtures))
 		for p := range st.Fixtures {
@@ -456,7 +459,7 @@ func (s *Server) applyScenario() {
 			s.mu.Unlock()
 			continue
 		}
-		s.external[string(ec.Limit)] += ec.RatePerHour * to.Sub(from).Hours()
+		s.external[string(ec.Limit)] += ec.Rate.Over(to.Sub(from))
 		units := int64(s.external[string(ec.Limit)])
 		s.external[string(ec.Limit)] -= float64(units)
 		s.mu.Unlock()
@@ -540,7 +543,7 @@ func (s *Server) injectedError(r *route, now time.Time) int {
 			continue
 		}
 		s.mu.Lock()
-		hit := s.rand.Float64() < e.Ratio
+		hit := s.rand.Float64() < e.Ratio.Fraction()
 		s.mu.Unlock()
 		if hit {
 			return e.Status
@@ -578,7 +581,7 @@ func (s *Server) checkHeaders() error {
 			return fmt.Errorf("header %s: %w", name, err)
 		}
 		found := slices.ContainsFunc(s.pkg.Provider.Spec.Limits, func(l config.Limit) bool {
-			return string(l.Name) == limitName && l.Kind == config.LimitQuota
+			return string(l.Name) == limitName && l.Type == config.LimitQuota
 		})
 		if !found {
 			return fmt.Errorf("header %s: no quota limit %q (%s)", name, limitName, field)
@@ -844,7 +847,7 @@ func paginate(req *http.Request, p *config.Pagination, items []any, headers map[
 		if err != nil {
 			return nil, err
 		}
-		limit, err := intParam(o.LimitParam, o.PageSize)
+		limit, err := intParam(o.PageSizeParam, o.PageSize)
 		if err != nil {
 			return nil, err
 		}
@@ -859,7 +862,7 @@ func paginate(req *http.Request, p *config.Pagination, items []any, headers map[
 		if size <= 0 {
 			size = 100
 		}
-		size, err := intParam(pp.SizeParam, size)
+		size, err := intParam(pp.PageSizeParam, size)
 		if err != nil || size == 0 {
 			return nil, fmt.Errorf("invalid page size")
 		}

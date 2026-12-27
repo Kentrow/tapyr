@@ -14,7 +14,7 @@ import (
 )
 
 func main() {
-	out := flag.String("out", "schemas/v1alpha1", "output directory")
+	out := flag.String("out", "schemas/v1beta1", "output directory")
 	docs := flag.String("docs", "", "directory of the generated configuration reference, none if empty")
 	flag.Parse()
 	if err := generate(*out, *docs); err != nil {

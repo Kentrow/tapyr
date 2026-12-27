@@ -23,7 +23,7 @@ helm.sh/chart: {{ printf "%s-%s" .Chart.Name .Chart.Version | replace "+" "_" }}
 {{- define "tapyr.config" -}}
 {{- $fixed := dict "server" (dict "listen" "0.0.0.0:9790") "state" (dict "path" "/home/nonroot/data/tapyr.db") -}}
 {{- $settings := mustMergeOverwrite (deepCopy .Values.settings) $fixed -}}
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Settings
 metadata:
   name: helm

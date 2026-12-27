@@ -1,4 +1,4 @@
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: JobTemplate
 metadata:
   name: rms-devices
@@ -9,7 +9,6 @@ spec:
   defaultInterval: 5m
   defaultPriority: high
   # Devices are also the inventory of the per-device jobs.
-  role: both
   request:
     path: /devices
     query:
@@ -116,7 +115,7 @@ spec:
         # Without service RMS reports the operator N/A: no info series rather
         # than a short-lived one.
         skipIf: "!has(item.operator) || item.operator == null || item.operator == 'N/A'"
-    post:
+    runMetrics:
       - name: rms_devices
         help: Devices visible to the token
         value: "double(responses[0].body.meta.total)"

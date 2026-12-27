@@ -1,8 +1,8 @@
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Output
 metadata: { name: hosted }
 spec:
-  type: remote_write
+  type: remoteWrite
   remoteWrite: { url: https://metrics.example.invalid/api/v1/write }
   processing:
     - action: drop

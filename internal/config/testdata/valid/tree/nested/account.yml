@@ -1,4 +1,4 @@
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Account
 metadata:
   name: lab
@@ -14,7 +14,7 @@ spec:
   tls:
     caFile: ../certs/ca.pem
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Job
 metadata:
   name: lab-devices
@@ -23,7 +23,7 @@ spec:
   template: example-site-devices
   labels: { env: lab }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Job
 metadata:
   name: lab-status
@@ -41,12 +41,12 @@ spec:
       - name: example_api_up
         value: "response.status == 200"
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Output
 metadata:
   name: vm
 spec:
-  type: remote_write
+  type: remoteWrite
   remoteWrite:
     url: http://vm:8428/api/v1/write
     headers:

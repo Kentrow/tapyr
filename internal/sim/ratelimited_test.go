@@ -30,7 +30,7 @@ func TestRateLimitedAnswer(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			p := pkg(t, "{ type: none }", tt.sim+"  headers: { X-Remaining: \"limit:calls.remaining\" }\n  routes: [{ path: /a, response: { file: a.json } }]\n",
 				map[string]string{"sim/a.json": "[]"})
-			p.Provider.Spec.Limits = []config.Limit{{Name: "calls", Kind: config.LimitQuota, Max: &config.IntOrAuto{Value: 1}, Window: &config.Window{Period: "minute"}}}
+			p.Provider.Spec.Limits = []config.Limit{{Name: "calls", Type: config.LimitQuota, Max: &config.IntOrAuto{Value: 1}, Window: &config.Window{Period: "minute"}}}
 			p.Provider.Spec.Errors.RateLimited = &config.RateLimitedErrors{When: "response.status != 429"}
 			s, err := New(p, Options{Clock: clock.NewFake(midnight)})
 			if err != nil {

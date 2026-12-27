@@ -1,4 +1,4 @@
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Provider
 metadata:
   name: unifi-site-manager
@@ -22,10 +22,11 @@ metadata:
       is simulator-only (one console). Built from the official OpenAPI
       description and the Getting Started page
 spec:
-  baseURL: '{{ .params.baseURL | default "https://api.ui.com" | trimSuffix "/" }}'
+  baseURL: '{baseURL}'
   params:
     - name: baseURL
-      description: API host (default https://api.ui.com)
+      default: https://api.ui.com
+      description: API host
   secrets:
     - name: apiKey
       required: true
@@ -62,10 +63,10 @@ spec:
         (checked against a real account, 2026-11-13). The connector
         (/v1/connector, 100 requests a minute per console) is not used.
       source:
-        kind: vendor-docs
+        type: vendor-docs
         url: https://developer.ui.com/site-manager/v1.0.0/gettingstarted
         date: 2026-11
-      kind: rate
+      type: rate
       rate: 10000/m
       scope: { by: [credential] }
   errors:

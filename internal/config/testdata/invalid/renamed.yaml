@@ -1,0 +1,40 @@
+# The names of tapyr/v1alpha1 in a tapyr/v1beta1 document.
+apiVersion: tapyr/v1beta1
+kind: Provider
+metadata: { name: renamed, version: 0.1.0 }
+spec:
+  baseURL: https://api.example.invalid
+  auth: { type: session_login }
+  limits:
+    - { name: rate, kind: rate, rate: 10/s, source: { kind: assumed } }
+  pagination: { type: offset, offset: { offsetParam: offset, limitParam: limit, pageSize: 100 } }
+---
+apiVersion: tapyr/v1beta1
+kind: Job
+metadata: { name: job }
+spec:
+  account: a
+  interval: 5m
+  role: both
+  outputs: []
+  request: { path: /things }
+  extract:
+    items: response.body
+    metrics:
+      - { name: things_total, type: counter, value: "1", accumulate: true, windowField: item.window }
+    post:
+      - { name: things, value: size(response.body) }
+---
+apiVersion: tapyr/v1beta1
+kind: Account
+metadata: { name: a }
+spec: { provider: renamed, budget: { share: 0.5 } }
+---
+apiVersion: tapyr/v1beta1
+kind: Output
+metadata: { name: vm }
+spec: { type: remote_write, remoteWrite: { url: "http://127.0.0.1:8428/api/v1/write" } }
+---
+apiVersion: tapyr/v1beta1
+kind: Settings
+spec: { server: { debug: { maxBodyBytes: 1024 } } }

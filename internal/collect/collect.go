@@ -357,7 +357,7 @@ func (r *run) offset(base *url.URL, query url.Values, body []byte) error {
 		}
 		q := cloneValues(query)
 		q.Set(o.OffsetParam, strconv.Itoa(offset))
-		q.Set(o.LimitParam, strconv.Itoa(o.PageSize))
+		q.Set(o.PageSizeParam, strconv.Itoa(o.PageSize))
 		u := *base
 		u.RawQuery = q.Encode()
 		page, err := r.fetch(&u, body)
@@ -390,8 +390,8 @@ func (r *run) pageNumbers(base *url.URL, query url.Values, body []byte) error {
 		}
 		q := cloneValues(query)
 		q.Set(pp.PageParam, strconv.Itoa(number))
-		if pp.SizeParam != "" && pp.PageSize > 0 {
-			q.Set(pp.SizeParam, strconv.Itoa(pp.PageSize))
+		if pp.PageSizeParam != "" && pp.PageSize > 0 {
+			q.Set(pp.PageSizeParam, strconv.Itoa(pp.PageSize))
 		}
 		u := *base
 		u.RawQuery = q.Encode()

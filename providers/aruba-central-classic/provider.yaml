@@ -1,4 +1,4 @@
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Provider
 metadata:
   name: aruba-central-classic
@@ -19,7 +19,7 @@ metadata:
       pair, and the daily quota headers. Built from the Aruba developer hub
       and the pycentral SDK
 spec:
-  baseURL: '{{ .params.baseURL | trimSuffix "/" }}'
+  baseURL: '{baseURL}'
   params:
     - name: baseURL
       required: true
@@ -53,7 +53,7 @@ spec:
     type: offset
     offset:
       offsetParam: offset
-      limitParam: limit
+      pageSizeParam: limit
       pageSize: 1000
       total: "int(response.body.total)"
   limits:
@@ -64,10 +64,10 @@ spec:
         X-RateLimit-*-day headers (developer.arubanetworks.com, Usage and Rate
         Limits)
       source:
-        kind: vendor-docs
+        type: vendor-docs
         url: https://developer.arubanetworks.com/hpe-aruba-networking-central/docs/usage-and-rate-limits
         date: 2026-11
-      kind: quota
+      type: quota
       max: auto
       initialMax: 5000
       window: { period: day, resetAt: "00:00", timezone: UTC }
@@ -78,10 +78,10 @@ spec:
     - name: second
       description: 7 calls per account per second (developer.arubanetworks.com, Usage and Rate Limits)
       source:
-        kind: vendor-docs
+        type: vendor-docs
         url: https://developer.arubanetworks.com/hpe-aruba-networking-central/docs/usage-and-rate-limits
         date: 2026-11
-      kind: rate
+      type: rate
       rate: 7/s
       burst: 7
       scope: { by: [account] }

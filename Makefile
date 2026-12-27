@@ -57,7 +57,7 @@ docs-check: ## Check the documentation site manifest and the links of the Markdo
 	$(GO) run ./internal/tools/docsite check
 
 # Fuzz targets, as package:function.
-FUZZ_TARGETS := config:FuzzParseDocuments collect:FuzzPagination mapping:FuzzExtract sim:FuzzAnonymizer
+FUZZ_TARGETS := config:FuzzParseDocuments config:FuzzMigrate collect:FuzzPagination mapping:FuzzExtract sim:FuzzAnonymizer
 FUZZTIME ?= 30s
 
 .PHONY: fuzz
@@ -65,7 +65,7 @@ fuzz: ## Run every fuzz target for FUZZTIME (default 30s); a failing input lands
 	@for t in $(FUZZ_TARGETS); do \
 		pkg=$${t%%:*}; fn=$${t#*:}; \
 		echo "== $$fn ($$pkg, $(FUZZTIME))"; \
-		$(GO) test -run '^$$' -fuzz "^$$fn\$$" -fuzztime $(FUZZTIME) ./internal/$$pkg/ || exit 1; \
+		$(GO) test -run '^$$' -fuzz "^$$fn\$$" -fuzztime $(FUZZTIME) -fuzzminimizetime 1x ./internal/$$pkg/ || exit 1; \
 	done
 
 .PHONY: providers-update
@@ -82,7 +82,7 @@ fmt: ## Format Go code
 
 .PHONY: schema
 schema: ## Regenerate the JSON Schemas in ./schemas and the configuration reference in ./docs/reference from the Go types
-	$(GO) run ./internal/tools/schemagen -out schemas/v1alpha1 -docs docs/reference
+	$(GO) run ./internal/tools/schemagen -out schemas/v1beta1 -docs docs/reference
 
 .PHONY: schema-check
 schema-check: schema ## Fail if the committed JSON Schemas or the configuration reference are out of date

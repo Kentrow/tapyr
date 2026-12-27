@@ -39,7 +39,7 @@ export function Debug() {
         <div className="card">
           <h3>The live debug endpoint is disabled</h3>
           <p className="small">It keeps the last responses in memory, redacted. Enable it in the Settings document and reload:</p>
-          <CodeBlock code={"apiVersion: tapyr/v1alpha1\nkind: Settings\nmetadata: { name: default }\nspec:\n  server:\n    debug:\n      enabled: true\n      maxBodyBytes: 1048576"} lang="yaml" />
+          <CodeBlock code={"apiVersion: tapyr/v1beta1\nkind: Settings\nmetadata: { name: default }\nspec:\n  server:\n    debug:\n      enabled: true\n      maxBodySize: 1MiB"} lang="yaml" />
         </div>
       )}
       {job && capture.error && !disabled && !capture.data && (

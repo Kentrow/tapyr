@@ -1,6 +1,6 @@
 # The user the token belongs to, and the inventory of the usage job (the
 # usage endpoint takes the user id).
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: JobTemplate
 metadata:
   name: example-oauth-me
@@ -8,7 +8,6 @@ spec:
   provider: example-oauth
   defaultInterval: 6h
   defaultPriority: low
-  role: both
   request:
     path: /me
   estimate:

@@ -125,7 +125,7 @@ func TestCompileExamples(t *testing.T) {
 }
 
 func TestCompileErrors(t *testing.T) {
-	path := writeConfig(t, `apiVersion: tapyr/v1alpha1
+	path := writeConfig(t, `apiVersion: tapyr/v1beta1
 kind: Account
 metadata: { name: bad-url }
 spec:
@@ -133,12 +133,12 @@ spec:
   params: { baseURL: "ftp://files" }
   secrets: { apiKey: { env: K } }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Account
 metadata: { name: demo }
 spec: { provider: example-sim, secrets: { apiKey: { env: K } } }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Job
 metadata: { name: inline }
 spec:
@@ -149,7 +149,7 @@ spec:
     query: { since: { expr: "item.x" } }
   pagination:
     type: offset
-    offset: { offsetParam: o, limitParam: l, pageSize: 10, stop: "size(response.body)" }
+    offset: { offsetParam: o, pageSizeParam: l, pageSize: 10, stop: "size(response.body)" }
   extract:
     items: response.body
     metrics:
@@ -165,7 +165,7 @@ spec:
 	want := strings.Join([]string{
 		`config.yaml:5:13: spec.provider: provider example-sim, baseURL: "ftp://files" is not an absolute http or https URL (check the account params)`,
 		`config.yaml:22:14: spec.request.query.since: invalid expression: undeclared reference to 'item' (at column 1)`,
-		`config.yaml:25:66: spec.pagination.offset.stop: expression must return a bool, not int`,
+		`config.yaml:25:69: spec.pagination.offset.stop: expression must return a bool, not int`,
 		`config.yaml:30:16: spec.extract.metrics[0].value: invalid expression: undeclared reference to 'itme' (did you mean 'item'?) (at column 1)`,
 	}, "\n")
 	if diff := cmp.Diff(want, got); diff != "" {
@@ -174,7 +174,7 @@ spec:
 }
 
 func TestCompileRateLimitedWhen(t *testing.T) {
-	const doc = `apiVersion: tapyr/v1alpha1
+	const doc = `apiVersion: tapyr/v1beta1
 kind: Provider
 metadata: { name: acme, version: 0.1.0 }
 spec:
@@ -182,12 +182,12 @@ spec:
   auth: { type: none }
   errors: { rateLimited: { when: "WHEN" } }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Account
 metadata: { name: demo }
 spec: { provider: acme }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Job
 metadata: { name: things }
 spec:
@@ -219,16 +219,16 @@ spec:
 	}
 }
 
-// authCodeProvider is a provider with the oauth2_authorization_code auth
+// authCodeProvider is a provider with the oauth2AuthorizationCode auth
 // type, for the compile tests of its account rules.
-const authCodeProvider = `apiVersion: tapyr/v1alpha1
+const authCodeProvider = `apiVersion: tapyr/v1beta1
 kind: Provider
 metadata: { name: athletes, version: 0.1.0 }
 spec:
   baseURL: https://api.example.invalid
   secrets: [{ name: clientId, required: true }, { name: clientSecret }, { name: refreshToken, required: true }]
   auth:
-    type: oauth2_authorization_code
+    type: oauth2AuthorizationCode
     oauth2AuthorizationCode:
       authorizeURL: https://auth.example.invalid/authorize
       tokenURL: https://auth.example.invalid/token
@@ -236,7 +236,7 @@ spec:
       clientSecret: { secret: clientSecret }
       refreshToken: { secret: refreshToken }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: JobTemplate
 metadata: { name: activities }
 spec:
@@ -250,7 +250,7 @@ func TestCompileAuthCodeTargetSecrets(t *testing.T) {
 	// The token belongs to the account: a target cannot bring its own
 	// client or refresh token (ADR 0016).
 	path := writeConfig(t, authCodeProvider+`---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Account
 metadata: { name: home }
 spec:
@@ -260,7 +260,7 @@ spec:
     - { name: alice }
     - { name: bob, secrets: { refreshToken: { env: RT_BOB }, clientSecret: { env: SECRET_BOB } } }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Job
 metadata: { name: activities }
 spec: { account: home, template: activities }
@@ -272,8 +272,8 @@ spec: { account: home, template: activities }
 	}
 	got := strings.ReplaceAll(diags.Error(), path, "config.yaml")
 	for _, want := range []string{
-		"spec.targets[1].secrets.clientSecret: secret clientSecret of provider athletes belongs to the account (oauth2_authorization_code): a target cannot override it; use one account per person",
-		"spec.targets[1].secrets.refreshToken: secret refreshToken of provider athletes belongs to the account (oauth2_authorization_code): a target cannot override it; use one account per person",
+		"spec.targets[1].secrets.clientSecret: secret clientSecret of provider athletes belongs to the account (oauth2AuthorizationCode): a target cannot override it; use one account per person",
+		"spec.targets[1].secrets.refreshToken: secret refreshToken of provider athletes belongs to the account (oauth2AuthorizationCode): a target cannot override it; use one account per person",
 	} {
 		if !strings.Contains(got, want) {
 			t.Errorf("diagnostics lack %q:\n%s", want, got)
@@ -288,14 +288,14 @@ func TestCredentialKeyIgnoresBootstrap(t *testing.T) {
 	// A new tapyr auth login changes the bootstrap refresh token: the
 	// budgets scoped by credential must not start over.
 	path := writeConfig(t, authCodeProvider+`---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Account
 metadata: { name: home }
 spec:
   provider: athletes
   secrets: { clientId: { env: ID }, refreshToken: { env: RT } }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Job
 metadata: { name: activities }
 spec: { account: home, template: activities }
@@ -318,31 +318,29 @@ spec: { account: home, template: activities }
 }
 
 func TestTargetsAndDiscovery(t *testing.T) {
-	path := writeConfig(t, `apiVersion: tapyr/v1alpha1
+	path := writeConfig(t, `apiVersion: tapyr/v1beta1
 kind: Provider
 metadata: { name: routers, version: 0.1.0 }
 spec:
-  baseURL: "{{ .params.baseURL }}"
+  baseURL: "{baseURL}"
   params: [{ name: baseURL, required: true }, { name: region }]
   secrets: [{ name: token, required: true }]
   auth: { type: bearer, bearer: { token: { secret: token } } }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: JobTemplate
 metadata: { name: orgs }
 spec:
   provider: routers
-  role: inventory
   defaultInterval: 1h
   request: { path: /orgs }
   extract: { inventory: { key: item.id, fields: { orgId: item.id, kind: item.kind } } }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: JobTemplate
 metadata: { name: networks }
 spec:
   provider: routers
-  role: both
   defaultInterval: 30m
   forEach: { template: orgs, vars: { orgId: parent.orgId }, filter: "parent.kind != 'lab'" }
   request: { path: "/orgs/{orgId}/networks" }
@@ -350,7 +348,7 @@ spec:
     inventory: { key: item.id, fields: { networkId: item.id } }
     metrics: [{ name: network_up, value: "1.0" }]
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Account
 metadata: { name: fleet }
 spec:
@@ -362,7 +360,7 @@ spec:
     - { name: north, params: { baseURL: "https://10.0.0.1" }, labels: { site: north } }
     - { name: south, params: { baseURL: "https://10.0.0.2", region: fr }, secrets: { token: { env: SOUTH_TOKEN } } }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Job
 metadata: { name: devices }
 spec:
@@ -440,22 +438,22 @@ spec:
 }
 
 func TestOutputCredentials(t *testing.T) {
-	path := writeConfig(t, `apiVersion: tapyr/v1alpha1
+	path := writeConfig(t, `apiVersion: tapyr/v1beta1
 kind: Output
 metadata: { name: vm }
 spec:
-  type: remote_write
+  type: remoteWrite
   remoteWrite:
     url: http://vm:8428/api/v1/write
     headers: { X-Scope-OrgID: tenant, X-Token: { env: VM_TOKEN } }
     basicAuth: { username: { env: VM_USER }, password: { env: VM_PASSWORD } }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Output
 metadata: { name: collector }
 spec: { type: otlp, otlp: { endpoint: "http://otel:4318", headers: { api-key: { env: OTEL_KEY } } } }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Output
 metadata: { name: prom }
 spec: { type: prometheus }
@@ -489,7 +487,7 @@ func TestOTLPEndpoint(t *testing.T) {
 	for endpoint, wantErr := range map[string]bool{
 		"http://otel:4318": false, "https://otel:4317": false, "otel:4317": true, "ftp://otel": true,
 	} {
-		path := writeConfig(t, fmt.Sprintf(`apiVersion: tapyr/v1alpha1
+		path := writeConfig(t, fmt.Sprintf(`apiVersion: tapyr/v1beta1
 kind: Output
 metadata: { name: collector }
 spec: { type: otlp, otlp: { endpoint: %q } }
@@ -508,7 +506,7 @@ func TestAccountTLS(t *testing.T) {
 		t.Fatal(err)
 	}
 	account := func(tls string) string {
-		return writeConfig(t, fmt.Sprintf(`apiVersion: tapyr/v1alpha1
+		return writeConfig(t, fmt.Sprintf(`apiVersion: tapyr/v1beta1
 kind: Account
 metadata: { name: lab }
 spec:

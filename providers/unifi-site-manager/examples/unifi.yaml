@@ -2,7 +2,7 @@
 # 10,000 requests a minute is far from binding: with up to 100 consoles a
 # page, the defaults spend about 1 request a minute (4 every 5 minutes, and
 # one every 15 minutes for the consoles).
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Account
 metadata: { name: unifi }
 spec:
@@ -13,29 +13,29 @@ spec:
     # the Site Manager scope only.
     apiKey: { env: TAPYR_UNIFI_API_KEY }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Job
 metadata: { name: unifi-hosts }
 spec: { account: unifi, template: unifi-hosts }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Job
 metadata: { name: unifi-sites }
 spec: { account: unifi, template: unifi-sites }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Job
 metadata: { name: unifi-devices }
 spec: { account: unifi, template: unifi-devices }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Job
 metadata: { name: unifi-isp-metrics }
 spec: { account: unifi, template: unifi-isp-metrics }
 # The hourly windows (kept 30 days by UniFi) are a separate template, for a
 # long history at a low resolution:
 # ---
-# apiVersion: tapyr/v1alpha1
+# apiVersion: tapyr/v1beta1
 # kind: Job
 # metadata: { name: unifi-isp-metrics-hourly }
 # spec: { account: unifi, template: unifi-isp-metrics-hourly }

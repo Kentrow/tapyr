@@ -15,7 +15,7 @@ Two of the built-in providers cannot be fully tested against real platforms by t
 ## `sim/sim.yaml`
 
 ```yaml
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Simulation
 metadata:
   name: meraki-dashboard
@@ -39,7 +39,7 @@ spec:
         template: fixtures/organizations.json.tmpl
     - method: GET
       path: /organizations/{organizationId}/devices/availabilities
-      pagination: link_header         # simulator paginates the generated list
+      pagination: linkHeader         # simulator paginates the generated list
       response:
         # values evolving over simulated time come from template helpers,
         # e.g. {{ flap $d "status" "10m" "online:0.95" "offline:0.03" "alerting:0.02" }}
@@ -75,18 +75,18 @@ The inventory is generic: the core knows sets of items and parents, never vendor
 `sim/scenarios/*.yaml`, selected with `--scenario`. A scenario overlays faults on top of the default behavior, on a timeline:
 
 ```yaml
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Scenario
 metadata:
   name: bad-day
 spec:
   steps:
     - at: 0s
-      externalConsumption: { limit: daily, ratePerHour: 300 }   # another tool eats the quota
+      externalConsumption: { limit: daily, rate: 300/h }   # another tool eats the quota
     - at: 2h
       latency: { p50: 800ms, p99: 5s }
     - at: 3h
-      errors: { routes: ["/organizations/**"], status: 503, ratio: 0.3 }  # globs as in appliesTo.endpoints
+      errors: { routes: ["/organizations/**"], status: 503, ratio: 30% }  # globs as in appliesTo.endpoints
       for: 20m
     - at: 6h
       outage: true                                               # connections dropped
@@ -100,8 +100,8 @@ Built-in scenarios for every provider: `default`, `quota-tight` (undersized dail
 A step applies from `at` until `at + for`, or until the end when `for` is omitted. `at` is measured from the simulator start, in simulated time. Step actions:
 
 - `limits` overrides the `max` of named quota limits, for example `limits: { daily: { max: 1500 } }`.
-- `externalConsumption` makes another client consume a quota at a steady hourly rate, spread over time: each window receives what was consumed during it, however long ago the previous request came (a minute window gets at most a minute of it).
-- `errors` gives a status to a ratio of the requests to matching routes.
+- `externalConsumption` makes another client consume a quota at a steady rate (`rate: 300/h`), spread over time: each window receives what was consumed during it, however long ago the previous request came (a minute window gets at most a minute of it).
+- `errors` gives a status to a percentage of the requests to matching routes (`ratio: 30%`).
 - `fixtures` replaces the fixture of routes during the step (`fixtures: { "/orgs/{orgId}/networks": "fixtures/networks-after.json" }`), to simulate inventory changes.
 - `latency: { p50: 800ms, p99: 5s }` delays responses following a log-normal distribution with these quantiles (seeded), in simulated time. The delay is the processing time of the server: a request is counted by the limits when it arrives, then answered after the delay, holding its concurrency slot; a refusal (429) answers at once. Counted after the delay, requests sent at the pace of a rate limit would reach it bunched together and get 429 the client could not foresee.
 - `outage: true` closes connections without a response (the client sees a network error) while the step is active; a step without `for` lasts until the end.
@@ -109,9 +109,9 @@ A step applies from `at` until `at + for`, or until the end when `for` is omitte
 
 ## Auth and pagination
 
-With `oauth2_client_credentials`, the simulator serves the path of the provider's token URL (rendered without account params, so its defaults point to the simulator) and accepts the client credentials listed in `auth.accept.clients` (`clientId`, `clientSecret`, in the Authorization header or the form); with `session_login`, it serves the login path under `basePath` and accepts a JSON body carrying both values of one of the `auth.accept.logins` username and password pairs. Both issue opaque tokens valid for `auth.tokenLifetime` (default 10m, simulated time), then accepted as the provider applies them (bearer, header with format, or cookie); expired tokens get the `authFailed` status. The token endpoint answers `access_token`, `token_type` and `expires_in`; the login endpoint answers `{"token": ..., "expiresIn": <seconds>}`, or the `auth.loginResponse` fixture with `{token}` and `{expiresIn}` replaced, to match the shape the provider's `token` expression reads. Token and login requests are checked against the limits as auth requests.
+With `oauth2ClientCredentials`, the simulator serves the path of the provider's token URL (resolved without account params, so the defaults of its params point to the simulator) and accepts the client credentials listed in `auth.accept.clients` (`clientId`, `clientSecret`, in the Authorization header or the form); with `sessionLogin`, it serves the login path under `basePath` and accepts a JSON body carrying both values of one of the `auth.accept.logins` username and password pairs. Both issue opaque tokens valid for `auth.tokenLifetime` (default 10m, simulated time), then accepted as the provider applies them (bearer, header with format, or cookie); expired tokens get the `authFailed` status. The token endpoint answers `access_token`, `token_type` and `expires_in`; the login endpoint answers `{"token": ..., "expiresIn": <seconds>}`, or the `auth.loginResponse` fixture with `{token}` and `{expiresIn}` replaced, to match the shape the provider's `token` expression reads. Token and login requests are checked against the limits as auth requests.
 
-With `oauth2_authorization_code` ([ADR 0016](../adr/0016-oauth2-authorization-code.md)), the simulator serves the paths of the authorize, token and (when declared) device authorization URLs, for the clients of `auth.accept.authorizationCode` (`clientId`; `clientSecret`, empty for a public client that sends its id in the form; `refreshTokens`, bootstrap refresh tokens it accepts, for contract tests; `rotate`; `redirectURLs`, the registered redirect URLs, by default the `redirectURL` of the provider):
+With `oauth2AuthorizationCode` ([ADR 0016](../adr/0016-oauth2-authorization-code.md)), the simulator serves the paths of the authorize, token and (when declared) device authorization URLs, for the clients of `auth.accept.authorizationCode` (`clientId`; `clientSecret`, empty for a public client that sends its id in the form; `refreshTokens`, bootstrap refresh tokens it accepts, for contract tests; `rotate`; `redirectURLs`, the registered redirect URLs, by default the `redirectURL` of the provider):
 
 - the authorize endpoint consents at once: it redirects to the registered URL equal to `redirect_uri` with a single-use code (valid 10 minutes, simulated time) and the `state`; an unknown client or an unregistered redirect URL gets a 400 page, never a redirect;
 - the token endpoint authenticates the client (Authorization header or form, `invalid_client` with 401 otherwise) and serves the `authorization_code` grant (checking the client, the redirect URL and the PKCE S256 verifier when a challenge was sent), the `refresh_token` grant (with `rotate`, every refresh returns a new refresh token and spends the one it was given) and the device code grant (`authorization_pending` at the first poll, the tokens at the second); a refused grant answers 400 `invalid_grant`, an unknown one `unsupported_grant_type`;
@@ -121,7 +121,7 @@ Access tokens are opaque, valid for `auth.tokenLifetime`, and accepted as the pr
 
 A provider whose auth is a plugin is simulated by the plugin itself: the plugin registers a simulator side that serves its token endpoints and validates its tokens, with the credentials of `auth.accept.plugin` (free-form, read by the plugin).
 
-Pagination `page` and `cursor` are served like `offset` and `link_header` (`expression` is client-side only); with `cursor`, the next cursor is an opaque value in the `X-Next-Cursor` response header (absent on the last page), read by templates with `default(response.headers['x-next-cursor'][0], '')`.
+Pagination `page` and `cursor` are served like `offset` and `linkHeader` (`expression` is client-side only); with `cursor`, the next cursor is an opaque value in the `X-Next-Cursor` response header (absent on the last page), read by templates with `default(response.headers['x-next-cursor'][0], '')`.
 
 ## CLI
 

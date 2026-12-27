@@ -1,0 +1,21 @@
+apiVersion: tapyr/v1alpha1
+kind: Scenario
+metadata:
+  name: bad-day
+  description: >-
+    Slow responses, then a missing permission (403 with requests left) on
+    the workflow runs, then intermittent 502, then a short outage.
+spec:
+  steps:
+    - at: 1h
+      for: 1h
+      latency: { p50: 800ms, p99: 5s }
+    - at: 2h
+      for: 30m
+      errors: { routes: ["/repos/**"], status: 403, ratio: 0.3 }
+    - at: 3h
+      for: 30m
+      errors: { routes: ["/**"], status: 502, ratio: 0.3 }
+    - at: 4h
+      for: 10m
+      outage: true

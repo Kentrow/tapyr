@@ -3,6 +3,7 @@ package config
 import (
 	"encoding/json"
 	"regexp"
+	"slices"
 	"testing"
 	"time"
 )
@@ -314,25 +315,32 @@ func roundTrip[T any](t *testing.T, v T) {
 	}
 }
 
-func TestRenderTemplate(t *testing.T) {
+func TestTemplate(t *testing.T) {
+	provider := &Provider{Spec: ProviderSpec{Params: []ParamSpec{
+		{Name: "baseURL", Default: "https://api.example.invalid/v1/"}, {Name: "region"},
+	}}}
 	tests := []struct {
-		text   string
-		params map[string]string
-		want   string
+		name, text      string
+		account, target map[string]string
+		want            string
 	}{
-		{`{{ .params.baseURL | default "https://api.example.invalid/v1" }}`, nil, "https://api.example.invalid/v1"},
-		{`{{ .params.baseURL | default "https://x" | trimSuffix "/" }}`, map[string]string{"baseURL": "https://eu.example.invalid/"}, "https://eu.example.invalid"},
-		{`{{ .params.region | upper }}-{{ .params.region | lower }}`, map[string]string{"region": "Eu"}, "EU-eu"},
-		{`static`, nil, "static"},
+		{"default", "{baseURL}", nil, nil, "https://api.example.invalid/v1/"},
+		{"empty value", "{baseURL}", map[string]string{"baseURL": ""}, nil, "https://api.example.invalid/v1/"},
+		{"account", "{baseURL}", map[string]string{"baseURL": "https://a"}, nil, "https://a"},
+		{"target over account", "{baseURL}", map[string]string{"baseURL": "https://a"}, map[string]string{"baseURL": "https://t"}, "https://t"},
+		{"slash before a slash", "{baseURL}/token", nil, nil, "https://api.example.invalid/v1/token"},
+		{"slash before text", "{baseURL}token", nil, nil, "https://api.example.invalid/v1/token"},
+		{"twice", "{region}-{region}", map[string]string{"region": "eu"}, nil, "eu-eu"},
+		{"a value is not expanded", "{region}", map[string]string{"region": "{baseURL}"}, nil, "{baseURL}"},
+		{"plain text", "application/json", nil, nil, "application/json"},
 	}
 	for _, tt := range tests {
-		got, err := RenderTemplate("t", tt.text, tt.params)
-		if err != nil || got != tt.want {
-			t.Errorf("RenderTemplate(%q) = %q, %v; want %q", tt.text, got, err, tt.want)
+		if got := Template(tt.text).Expand(provider.ParamValues(tt.account, tt.target)); got != tt.want {
+			t.Errorf("%s: Expand(%q) = %q, want %q", tt.name, tt.text, got, tt.want)
 		}
 	}
-	if _, err := RenderTemplate("t", "{{ .params.x | nope }}", nil); err == nil {
-		t.Error("unknown function accepted")
+	if got := Template("{a}/{b}").Params(); !slices.Equal(got, []string{"a", "b"}) {
+		t.Errorf("Params() = %v", got)
 	}
 	if got := PathVars("/orgs/{orgId}/devices/{serial}"); len(got) != 2 || got[0] != "orgId" || got[1] != "serial" {
 		t.Errorf("PathVars() = %v", got)
@@ -362,7 +370,7 @@ func TestParseDate(t *testing.T) {
 
 func TestLimitWithDefaults(t *testing.T) {
 	l := Limit{
-		Kind:   LimitQuota,
+		Type:   LimitQuota,
 		Max:    &IntOrAuto{Value: 10},
 		Window: &Window{Period: "month"},
 		Scope:  &Scope{},

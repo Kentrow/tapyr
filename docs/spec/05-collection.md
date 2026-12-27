@@ -24,17 +24,17 @@ Token requests issued by authenticators go through the budget engine with `authR
 | `header` | `name`, `value` (literal or secret), `format` (optional, `{value}` replaced by the value) | Static API key header, e.g. `X-Cisco-Meraki-API-Key`, or `Authorization: Token <key>` with `format: "Token {value}"` |
 | `bearer` | `token` (secret) | `Authorization: Bearer <token>` |
 | `basic` | `username`, `password` | |
-| `oauth2_client_credentials` | `tokenURL`, `clientId`, `clientSecret`, `scopes`, `audience`, `extraParams`, `authStyle` (header or body) | Token cached until `expires_in - skew`; persisted |
-| `oauth2_authorization_code` | see below | Refresh tokens obtained once with a consent ([ADR 0016](../adr/0016-oauth2-authorization-code.md)) |
-| `session_login` | see below | Generic login flow returning a token or cookie |
+| `oauth2ClientCredentials` | `tokenURL`, `clientId`, `clientSecret`, `scopes`, `audience`, `extraParams`, `authStyle` (header or body) | Token cached until `expires_in - skew`; persisted |
+| `oauth2AuthorizationCode` | see below | Refresh tokens obtained once with a consent ([ADR 0016](../adr/0016-oauth2-authorization-code.md)) |
+| `sessionLogin` | see below | Generic login flow returning a token or cookie |
 
-### `oauth2_authorization_code`
+### `oauth2AuthorizationCode`
 
 For APIs where a person consents once in a browser and the client lives on refresh tokens afterwards (the OAuth 2.0 authorization code flow, [ADR 0016](../adr/0016-oauth2-authorization-code.md)).
 
 ```yaml
 auth:
-  type: oauth2_authorization_code
+  type: oauth2AuthorizationCode
   oauth2AuthorizationCode:
     authorizeURL: https://www.example.com/oauth/authorize
     tokenURL: https://www.example.com/oauth/token
@@ -50,7 +50,7 @@ auth:
     refreshBefore: 5m
 ```
 
-- The access token is sent as `Authorization: Bearer <token>`, or as `apply` says (the block of `session_login`).
+- The access token is sent as `Authorization: Bearer <token>`, or as `apply` says (the block of `sessionLogin`).
 - Tapyr starts from the token pair stored for the account when the SHA-256 of the `refreshToken` secret matches the one the pair descends from, and from the secret otherwise: a new bootstrap refresh token (a reload re-reads file secrets) replaces the stored pair. The pair is stored under the provider and the account only, so that a package upgrade that changes the auth block keeps it, sealed like every token (`TAPYR_STATE_KEY`).
 - It refreshes `refreshBefore` the expiry (at most halfway through a short lifetime), one refresh at a time per account, with the `refresh_token` grant and the client authentication of `authStyle` (a client without a secret sends its id in the body). An access token without `expires_in` is used until it is rejected.
 - When a refresh answers a refresh token, the new pair is stored **before** the access token is used; when the store refuses it, the pair is kept in memory and stored before its first use. A refresh that answers no refresh token keeps the previous one: rotation is detected, not declared.
@@ -58,13 +58,13 @@ auth:
 - Read-only (`tapyr record`), it never refreshes, since the refresh token may rotate: it uses the stored access token until its expiry, then fails.
 - The token belongs to the account: a target cannot override the client or refresh token secrets, and the bootstrap refresh token does not enter the `credential` scope key, so a new bootstrap does not restart the budgets scoped by credential.
 
-### `session_login`
+### `sessionLogin`
 
 For APIs that require posting credentials to obtain a session token (e.g. Teltonika RutOS).
 
 ```yaml
 auth:
-  type: session_login
+  type: sessionLogin
   sessionLogin:
     request:
       method: POST
@@ -115,9 +115,9 @@ Every pagination type supports `maxPages` (default 100, hard safety cap) and con
 | Type | Config | Stop condition |
 |---|---|---|
 | `none` | - | single request |
-| `offset` | `offsetParam`, `limitParam`, `pageSize`, `start` (default 0), `stop` (CEL, optional), `total` (CEL, optional) | `stop` true, or `offset >= total`, or fewer items than `pageSize` |
-| `page` | `pageParam`, `sizeParam`, `pageSize`, `start` (default 1), `stop`, `total` | same logic with page numbers |
-| `link_header` | `pageSizeParam`, `pageSize`, `rel` (default `next`) | no `rel=next` link (RFC 8288). Links are followed only when they keep the scheme, host and port of the base URL, so credentials are never sent elsewhere |
+| `offset` | `offsetParam`, `pageSizeParam`, `pageSize`, `start` (default 0), `stop` (CEL, optional), `total` (CEL, optional) | `stop` true, or `offset >= total`, or fewer items than `pageSize` |
+| `page` | `pageParam`, `pageSizeParam`, `pageSize`, `start` (default 1), `stop`, `total` | same logic with page numbers |
+| `linkHeader` | `pageSizeParam`, `pageSize`, `rel` (default `next`) | no `rel=next` link (RFC 8288). Links are followed only when they keep the scheme, host and port of the base URL, so credentials are never sent elsewhere |
 | `cursor` | `cursor` (CEL extracting next cursor from response), `param` (query param name) or `header`, `pageSizeParam`, `pageSize` | cursor empty or null |
 | `expression` | `next` (CEL returning a map `{query: {...}}` or `null`; in a conditional, write `dyn(null)` so both branches type-check: `more ? {'query': {'from': n}} : dyn(null)`) | `next` returns null |
 
@@ -125,9 +125,9 @@ The mapping receives all pages: `responses` (list) and `response` (the current p
 
 ## Discovery (fan-out)
 
-- A template with `role: inventory` produces **inventory items**: a key and a map of fields, cached in the state store with a TTL (default: 3x the job's effective interval).
+- A template with `extract.inventory` produces **inventory items**: a key and a map of fields, cached in the state store with a TTL (default: 3x the job's effective interval).
 - A template or inline job with `forEach` runs once per inventory item of its parent (`forEach.template` or, for inline jobs, `forEach.job`), with `parent.<field>` available in `forEach.vars` CEL expressions.
-- Inventory jobs can also produce metrics (`role: both`).
+- Inventory jobs can also produce metrics: `metrics`, `info` or `runMetrics` next to `inventory`.
 - Fan-out instances are scheduled with spread: the N child instances of a job are distributed over the interval rather than fired simultaneously. A newly discovered instance runs first within the jitter of its interval, so that the data of a discovery chain does not wait one interval per level.
 - Inventory changes (items added or removed) trigger a replan and the creation or removal of child instances. Series of removed instances become stale.
 - `forEach.filter` (CEL on `parent`) selects a subset of items (e.g. only networks with wireless product type).
@@ -144,7 +144,7 @@ The mapping receives all pages: `responses` (list) and `response` (the current p
 - **First run of a new instance.** An instance discovered while Tapyr runs (added by a run of its parent, not loaded from the cached inventory nor kept across a reload) runs first at a random point within the jitter of its interval (`settings.collection.jitter`, 10% by default), like a configured job at start. It then joins its phase, at the first slot at least half an interval after that first run: at most one more run per new instance, and the instances discovered together stay spread. The planner projects the steady state; every run goes through the budget engine, the first ones included.
 - **Multi-target accounts.** Target params override account params (base URL included), target secrets override account secrets, target labels are added between account and job labels, and CEL sees `target.name`, `target.labels`, `target.params`. Circuit breakers and `perTarget` sessions are per target.
 - **Token auth.** Token and login requests go through the budget engine with `authRequest: true`. Tokens are kept until `expires_in` (or `expiresIn`) minus `refreshBefore` (default 30s), persisted in the state store, encrypted with AES-GCM when `TAPYR_STATE_KEY` is set (a warning is logged once otherwise).
-- **Token sessions.** The jobs of an account share one token: per credential and token URL for `oauth2_client_credentials`, per account (or per target with `perTarget`) for `session_login`, whose login request uses the base URL of the target that opens the session. A changed auth configuration opens a new session. Renewals are serialized: concurrent requests wait for one token request. A token is renewed `refreshBefore` (30s for OAuth2) before it expires, or halfway through its lifetime when it is shorter; without `expires_in` or `expiresIn`, it lives 1 hour unless rejected. On `authFailed`, the token is dropped (from the store too) and the request retried once with a new one.
+- **Token sessions.** The jobs of an account share one token: per credential and token URL for `oauth2ClientCredentials`, per account (or per target with `perTarget`) for `sessionLogin`, whose login request uses the base URL of the target that opens the session. A changed auth configuration opens a new session. Renewals are serialized: concurrent requests wait for one token request. A token is renewed `refreshBefore` (30s for OAuth2) before it expires, or halfway through its lifetime when it is shorter; without `expires_in` or `expiresIn`, it lives 1 hour unless rejected. On `authFailed`, the token is dropped (from the store too) and the request retried once with a new one.
 - **Order.** A request obtains its credentials before its own budget reservation, so that a token request never waits behind a reservation held by the request it serves. Token requests are reserved as `critical` auth requests and count in `maxConcurrentRequests`. Their errors name the endpoint and the status, never the response body (it may carry tokens).
 - **Stored tokens.** A version byte, then the token (no `TAPYR_STATE_KEY`) or the nonce and AES-GCM ciphertext under SHA-256(`TAPYR_STATE_KEY`), authenticated with the session key. A token that cannot be opened (another key, or stored before a key was set) is ignored and replaced.
 

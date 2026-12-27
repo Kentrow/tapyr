@@ -24,32 +24,32 @@ import (
 	"github.com/kentrow/tapyr/internal/sim"
 )
 
-// loginProvider is a package with the oauth2_authorization_code auth type
+// loginProvider is a package with the oauth2AuthorizationCode auth type
 // and its simulator: a client app/s3cr3t that rotates, the device flow.
-const loginProvider = `apiVersion: tapyr/v1alpha1
+const loginProvider = `apiVersion: tapyr/v1beta1
 kind: Provider
 metadata: { name: athletes, version: 0.1.0 }
 spec:
-  baseURL: '{{ .params.baseURL | default "http://127.0.0.1:1/api" }}'
-  params: [{ name: baseURL }, { name: redirectURL }]
+  baseURL: '{baseURL}'
+  params: [{ name: baseURL, default: "http://127.0.0.1:1/api" }, { name: redirectURL, default: "http://127.0.0.1:8085/callback" }]
   secrets: [{ name: clientId, required: true }, { name: clientSecret }, { name: refreshToken, required: true }]
   auth:
-    type: oauth2_authorization_code
+    type: oauth2AuthorizationCode
     oauth2AuthorizationCode:
-      authorizeURL: '{{ .params.baseURL | default "http://127.0.0.1:1/api" }}/oauth/authorize'
-      tokenURL: '{{ .params.baseURL | default "http://127.0.0.1:1/api" }}/oauth/token'
-      deviceAuthorizationURL: '{{ .params.baseURL | default "http://127.0.0.1:1/api" }}/oauth/device'
-      redirectURL: '{{ .params.redirectURL | default "http://127.0.0.1:8085/callback" }}'
+      authorizeURL: '{baseURL}/oauth/authorize'
+      tokenURL: '{baseURL}/oauth/token'
+      deviceAuthorizationURL: '{baseURL}/oauth/device'
+      redirectURL: '{redirectURL}'
       clientId: { secret: clientId }
       clientSecret: { secret: clientSecret }
       refreshToken: { secret: refreshToken }
       scopes: [read, activity:read_all]
       scopeSeparator: ","
   limits:
-    - { name: rate, kind: rate, rate: 10/s, scope: { by: [account] }, source: { kind: assumed } }
+    - { name: rate, type: rate, rate: 10/s, scope: { by: [account] }, source: { type: assumed } }
 `
 
-const loginSimulation = `apiVersion: tapyr/v1alpha1
+const loginSimulation = `apiVersion: tapyr/v1beta1
 kind: Simulation
 metadata: { name: athletes }
 spec:
@@ -108,7 +108,7 @@ func newLoginSetup(t *testing.T, redirect string, extraAccounts string) *loginSe
 		vars: map[string]string{"ATHLETES_CLIENT_ID": "app", "ATHLETES_CLIENT_SECRET": "s3cr3t"},
 	}
 	ls.config = filepath.Join(dir, "config.yaml")
-	cfg := fmt.Sprintf(`apiVersion: tapyr/v1alpha1
+	cfg := fmt.Sprintf(`apiVersion: tapyr/v1beta1
 kind: Account
 metadata: { name: home }
 spec:
@@ -400,7 +400,7 @@ func TestAuthLoginSecretFile(t *testing.T) {
 
 func TestAuthLoginErrors(t *testing.T) {
 	other := `---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Account
 metadata: { name: lab }
 spec:
@@ -413,7 +413,7 @@ spec:
 		want string
 	}{
 		{name: "unknown account", args: []string{"auth", "login", "nobody"}, want: `unknown account "nobody"`},
-		{name: "other auth type", args: []string{"auth", "login", "lab"}, want: "uses auth type bearer, not oauth2_authorization_code"},
+		{name: "other auth type", args: []string{"auth", "login", "lab"}, want: "uses auth type bearer, not oauth2AuthorizationCode"},
 		{name: "no secret file", args: []string{"auth", "login", "home"}, want: "--secret-file is required"},
 		{name: "listen and device", args: []string{"auth", "login", "home", "--listen", "--device"}, want: "either --listen or --device"},
 	}
@@ -436,7 +436,7 @@ func TestAuthLoginDeviceNotDeclared(t *testing.T) {
 	ls := newLoginSetup(t, "http://127.0.0.1:8085/callback", "")
 	pkgFile := filepath.Join(ls.providers, "athletes", "provider.yaml")
 	data, _ := os.ReadFile(pkgFile)
-	trimmed := strings.Replace(string(data), "      deviceAuthorizationURL: '{{ .params.baseURL | default \"http://127.0.0.1:1/api\" }}/oauth/device'\n", "", 1)
+	trimmed := strings.Replace(string(data), "      deviceAuthorizationURL: '{baseURL}/oauth/device'\n", "", 1)
 	if err := os.WriteFile(pkgFile, []byte(trimmed), 0o600); err != nil {
 		t.Fatal(err)
 	}

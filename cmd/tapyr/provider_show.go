@@ -106,7 +106,7 @@ func printExample(w io.Writer, pkg *config.Package) error {
 # Add one, for example /metrics for Prometheus to scrape; see
 # %s
 # ---
-# apiVersion: tapyr/v1alpha1
+# apiVersion: `+config.APIVersion+`
 # kind: Output
 # metadata: { name: prometheus }
 # spec: { type: prometheus }
@@ -195,6 +195,9 @@ func printParams(w io.Writer, title string, params []catalogParam) {
 		}
 		prefix := fmt.Sprintf("  %-*s  %s  ", width, p.Name, need)
 		desc := strings.Fields(p.Description)
+		if p.Default != "" {
+			desc = append(desc, "(default "+p.Default+")")
+		}
 		if len(desc) == 0 {
 			fmt.Fprintln(w, strings.TrimRight(prefix, " "))
 			continue
@@ -290,7 +293,7 @@ func limitScopeWords(by []string) string {
 }
 
 // limitSourceWords says where the value of a limit comes from.
-func limitSourceWords(s *config.LimitSource) string {
+func limitSourceWords(s *catalogSource) string {
 	if s == nil {
 		return ""
 	}

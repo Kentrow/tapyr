@@ -1,4 +1,4 @@
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: JobTemplate
 metadata:
   name: github-repositories
@@ -7,7 +7,6 @@ spec:
   defaultInterval: 1h
   defaultPriority: low
   # The repositories are also the inventory of the workflow runs.
-  role: both
   request:
     path: /user/repos
   estimate:

@@ -29,7 +29,7 @@ func TestShortWindowExhaustion(t *testing.T) {
 	simAddr, stopSim := backgroundWith(t, nil, clk, "sim", "--provider", "cisco-thousandeyes", "--scenario", "org-burst")
 	defer stopSim()
 	dir := t.TempDir()
-	config := fmt.Sprintf(`apiVersion: tapyr/v1alpha1
+	config := fmt.Sprintf(`apiVersion: tapyr/v1beta1
 kind: Account
 metadata: { name: te }
 spec:
@@ -37,27 +37,27 @@ spec:
   params: { baseURL: "http://%s/v7" }
   secrets: { apiToken: { env: TAPYR_TE_TOKEN } }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Job
 metadata: { name: tests }
 spec: { account: te, template: thousandeyes-tests }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Job
 metadata: { name: agents }
 spec: { account: te, template: thousandeyes-agents }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Job
 metadata: { name: network-results }
 spec: { account: te, template: thousandeyes-network-results }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Output
 metadata: { name: prom }
 spec: { type: prometheus }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Settings
 metadata: { name: te }
 spec:

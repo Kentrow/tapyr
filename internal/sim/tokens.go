@@ -24,8 +24,8 @@ import (
 // auth.tokenLifetime.
 const defaultTokenLifetime = 10 * time.Minute
 
-// issuer serves the token endpoint (oauth2_client_credentials) or the login
-// endpoint (session_login) and checks the tokens it issued.
+// issuer serves the token endpoint (oauth2ClientCredentials) or the login
+// endpoint (sessionLogin) and checks the tokens it issued.
 type issuer struct {
 	s        *Server
 	method   string
@@ -36,7 +36,7 @@ type issuer struct {
 	logins   []config.SimulationBasicCredential
 	login    *config.SessionLogin // nil for OAuth2
 	apply    *config.TokenApply   // how the token is sent; nil for a bearer token
-	code     *authCodeFlow        // oauth2_authorization_code, or nil
+	code     *authCodeFlow        // oauth2AuthorizationCode, or nil
 	response string               // login response template
 	logout   string               // absolute logout path, or empty
 	logoutM  string
@@ -53,7 +53,11 @@ type issuedToken struct {
 }
 
 // newIssuer returns the issuer of a token-based auth type, or nil.
-func (s *Server) newIssuer(a *config.Auth, sa *config.SimulationAuth) (*issuer, error) {
+func (s *Server) newIssuer(p *config.Provider, sa *config.SimulationAuth) (*issuer, error) {
+	a := p.Spec.Auth
+	// URLs are resolved without an account: the defaults of the params
+	// point to the simulator.
+	params := p.ParamValues(nil, nil)
 	if a == nil || (a.Type != config.AuthOAuth2ClientCredentials && a.Type != config.AuthSessionLogin &&
 		a.Type != config.AuthOAuth2AuthorizationCode) {
 		return nil, nil
@@ -77,28 +81,22 @@ func (s *Server) newIssuer(a *config.Auth, sa *config.SimulationAuth) (*issuer, 
 		if sa != nil {
 			clients = sa.Accept.AuthorizationCode
 		}
-		path, err := templatePath("tokenURL", o.TokenURL)
+		path, err := templatePath("tokenURL", o.TokenURL, params)
 		if err != nil {
 			return nil, err
 		}
 		is.path, is.endpoint, is.apply = path, path, o.Apply
-		if is.code, err = newAuthCodeFlow(o, clients); err != nil {
+		if is.code, err = newAuthCodeFlow(o, clients, params); err != nil {
 			return nil, err
 		}
 		return is, nil
 	}
 	if a.Type == config.AuthOAuth2ClientCredentials {
-		// The token URL renders without account params: its defaults point
-		// to the simulator.
-		raw, err := config.RenderTemplate("tokenURL", string(a.OAuth2ClientCredentials.TokenURL), map[string]string{})
+		path, err := templatePath("tokenURL", a.OAuth2ClientCredentials.TokenURL, params)
 		if err != nil {
-			return nil, fmt.Errorf("auth tokenURL: %w", err)
+			return nil, err
 		}
-		u, err := url.Parse(raw)
-		if err != nil || u.Path == "" {
-			return nil, fmt.Errorf("auth tokenURL: %q has no path", raw)
-		}
-		is.path, is.endpoint = u.Path, u.Path
+		is.path, is.endpoint = path, path
 		return is, nil
 	}
 	l := a.SessionLogin

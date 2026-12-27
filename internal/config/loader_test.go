@@ -135,14 +135,14 @@ func TestLoadTree(t *testing.T) {
 
 func TestAuthCodeDefaults(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "provider.yaml")
-	doc := `apiVersion: tapyr/v1alpha1
+	doc := `apiVersion: tapyr/v1beta1
 kind: Provider
 metadata: { name: authcode, version: 0.1.0 }
 spec:
   baseURL: https://api.example.invalid
   secrets: [{ name: clientId }, { name: refreshToken }]
   auth:
-    type: oauth2_authorization_code
+    type: oauth2AuthorizationCode
     oauth2AuthorizationCode:
       authorizeURL: https://auth.example.invalid/authorize
       tokenURL: https://auth.example.invalid/token
@@ -197,7 +197,7 @@ func TestDefaults(t *testing.T) {
 		}{
 			{"listen", spec.Server.Listen, "127.0.0.1:9790"},
 			{"ui", *spec.Server.UI.Enabled, true},
-			{"debug body", spec.Server.Debug.MaxBodyBytes, 1 << 20},
+			{"debug body", spec.Server.Debug.MaxBodySize, Size(1 << 20)},
 			{"state", spec.State.Path, "./data/tapyr.db"},
 			{"concurrency", spec.Collection.MaxConcurrentRequests, 32},
 			{"timeout", spec.Collection.DefaultTimeout.Std(), 30 * time.Second},
@@ -268,14 +268,14 @@ func TestDefaults(t *testing.T) {
 
 	t.Run("jobs", func(t *testing.T) {
 		tmpl := cfg.JobTemplates[0].Spec
-		if tmpl.Role != RoleMetrics || tmpl.Request.Method != http.MethodGet || tmpl.Extract.Metrics[0].Type != MetricGauge {
+		if tmpl.Role() != RoleMetrics || tmpl.Request.Method != http.MethodGet || tmpl.Extract.Metrics[0].Type != MetricGauge {
 			t.Errorf("template defaults = %+v", tmpl)
 		}
 		fromTemplate, inline := cfg.Jobs[0].Spec, cfg.Jobs[1].Spec
 		if fromTemplate.Interval.Std() != 10*time.Minute || fromTemplate.Priority != PriorityNormal {
 			t.Errorf("job from template: interval %v priority %q", fromTemplate.Interval.Std(), fromTemplate.Priority)
 		}
-		if inline.Priority != PriorityNormal || inline.Request.Method != http.MethodGet || inline.Role != RoleMetrics {
+		if inline.Priority != PriorityNormal || inline.Request.Method != http.MethodGet || inline.Role() != RoleMetrics {
 			t.Errorf("inline job = %+v", inline)
 		}
 		if share := *cfg.Accounts[0].Spec.Budget.Share; share != 1 {
@@ -300,27 +300,27 @@ func TestDefaults(t *testing.T) {
 func TestTemplateDefaultsInheritance(t *testing.T) {
 	dir := t.TempDir()
 	write(t, filepath.Join(dir, "c.yaml"), `
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Provider
 metadata: { name: p, version: 0.1.0 }
 spec: { baseURL: https://api.example.invalid }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: JobTemplate
 metadata: { name: t }
 spec: { provider: p, defaultInterval: 6h, defaultPriority: low, request: { path: /x } }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Account
 metadata: { name: a }
 spec: { provider: p }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Job
 metadata: { name: inherits }
 spec: { account: a, template: t }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Job
 metadata: { name: overrides }
 spec: { account: a, template: t, interval: 1h, priority: critical }
@@ -344,7 +344,7 @@ func TestAliasExpansionLimit(t *testing.T) {
 	// the test fast; the end-to-end path is checked with the real limit on a
 	// smaller bomb.
 	var b strings.Builder
-	b.WriteString("apiVersion: tapyr/v1alpha1\nkind: Output\nmetadata: { name: bomb }\nspec:\n  type: prometheus\n")
+	b.WriteString("apiVersion: tapyr/v1beta1\nkind: Output\nmetadata: { name: bomb }\nspec:\n  type: prometheus\n")
 	b.WriteString("  externalLabels: {}\nx0: &x0 [a, a, a, a, a, a, a, a, a, a]\n")
 	for i := 1; i <= 7; i++ {
 		b.WriteString("x" + string(rune('0'+i)) + ": &x" + string(rune('0'+i)) + " [")
@@ -387,14 +387,14 @@ func TestAliasCyclesAndDepth(t *testing.T) {
 	l := newTestLoader(t)
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			_, diags := l.parseDocuments("cycle.yaml", []byte(tt.doc), userKinds)
+			_, _, diags := l.parseDocuments("cycle.yaml", []byte(tt.doc), userKinds)
 			if len(diags) != 1 || !strings.Contains(diags[0].Message, tt.want) {
 				t.Fatalf("diagnostics %v, want %q", diags, tt.want)
 			}
 		})
 	}
 	// Aliases used side by side are no cycle.
-	if _, diags := l.parseDocuments("ok.yaml", []byte("a: &a [1]\nb: [*a, *a]\nc: {<<: {x: *a}}\n"), userKinds); len(diags) != 1 ||
+	if _, _, diags := l.parseDocuments("ok.yaml", []byte("a: &a [1]\nb: [*a, *a]\nc: {<<: {x: *a}}\n"), userKinds); len(diags) != 1 ||
 		strings.Contains(diags[0].Message, "inside the node") {
 		t.Fatalf("diagnostics %v, want only the missing kind", diags)
 	}
@@ -458,12 +458,12 @@ func write(t *testing.T, path, content string) {
 // TestProcessingWarnings checks the warning of a keep or drop on __name__
 // that matches no metric of the jobs sent to the output.
 func TestProcessingWarnings(t *testing.T) {
-	doc := `apiVersion: tapyr/v1alpha1
+	doc := `apiVersion: tapyr/v1beta1
 kind: Provider
 metadata: { name: p, version: 0.1.0 }
 spec: { baseURL: https://api.example.invalid }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: JobTemplate
 metadata: { name: devices }
 spec:
@@ -474,21 +474,21 @@ spec:
     items: response.body
     metrics: [{ name: p_device_up, value: "1", labels: { id: item.id } }]
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Account
 metadata: { name: a }
 spec: { provider: p }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Job
 metadata: { name: devices }
 spec: { account: a, template: devices }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Output
 metadata: { name: hosted }
 spec:
-  type: remote_write
+  type: remoteWrite
   remoteWrite: { url: https://metrics.example.invalid/api/v1/write }
   processing:
     - { action: drop, sourceLabels: [__name__], regex: "p_device_.*" }

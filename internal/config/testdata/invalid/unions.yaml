@@ -1,4 +1,4 @@
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Provider
 metadata: { name: unions, version: 0.1.0 }
 spec:
@@ -8,17 +8,17 @@ spec:
   pagination:
     type: offset
   limits:
-    - { name: no-rate, kind: rate }
-    - { name: no-window, kind: quota, max: 100 }
-    - { name: no-max, kind: concurrency }
+    - { name: no-rate, type: rate }
+    - { name: no-window, type: quota, max: 100 }
+    - { name: no-max, type: concurrency }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Output
 metadata: { name: no-block }
 spec:
-  type: remote_write
+  type: remoteWrite
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Output
 metadata: { name: bad-url }
 spec:

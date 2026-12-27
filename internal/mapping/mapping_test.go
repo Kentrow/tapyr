@@ -233,7 +233,7 @@ func devicesExtract() *config.Extract {
 		Info: []config.InfoMetric{
 			{Name: "device_info", Labels: map[string]config.Expr{"serial": "item.serial", "model": "item.model", "port": "item.port"}},
 		},
-		Post: []config.Metric{
+		RunMetrics: []config.Metric{
 			{Name: "devices_total", Type: config.MetricGauge, Value: "double(size(responses.map(r, r.body.devices).flatten()))"},
 		},
 	}
@@ -403,9 +403,9 @@ func TestCompileExtractErrors(t *testing.T) {
 			Name: "m", Value: "'x'", Labels: map[string]config.Expr{"a": "[1]"},
 			Timestamp: "1", SkipIf: "2",
 		}},
-		Info:      []config.InfoMetric{{Name: "m_info", Labels: map[string]config.Expr{"b": "{}"}}},
-		Post:      []config.Metric{{Name: "p", Value: "item.x"}},
-		Inventory: &config.Inventory{Key: "[]", Fields: map[string]config.Expr{"f": "item."}},
+		Info:       []config.InfoMetric{{Name: "m_info", Labels: map[string]config.Expr{"b": "{}"}}},
+		RunMetrics: []config.Metric{{Name: "p", Value: "item.x"}},
+		Inventory:  &config.Inventory{Key: "[]", Fields: map[string]config.Expr{"f": "item."}},
 	})
 	var got []string
 	for _, fe := range errs {
@@ -413,7 +413,7 @@ func TestCompileExtractErrors(t *testing.T) {
 	}
 	want := []string{
 		"items", "filter", "metrics.0.value", "metrics.0.timestamp", "metrics.0.skipIf", "metrics.0.labels.a",
-		"post.0.value", "info.0.labels.b", "inventory.key", "inventory.fields.f",
+		"runMetrics.0.value", "info.0.labels.b", "inventory.key", "inventory.fields.f",
 	}
 	if diff := cmp.Diff(want, got); diff != "" {
 		t.Errorf("error paths (-want +got):\n%s", diff)
@@ -433,7 +433,7 @@ func TestAccumulateWindows(t *testing.T) {
 	e := newEnv(t)
 	metric := func(window config.Expr) config.Metric {
 		return config.Metric{
-			Name: "bytes_total", Type: config.MetricCounter, Value: "double(item.v)", Accumulate: true, WindowField: window,
+			Name: "bytes_total", Type: config.MetricCounter, Value: "double(item.v)", Accumulate: true, Window: window,
 			Labels: map[string]config.Expr{"id": "item.id"},
 		}
 	}
@@ -464,7 +464,7 @@ func TestAccumulateWindows(t *testing.T) {
 	}
 	want := map[string]string{
 		"string/false": "2026-11-02T11:55", "int/false": "42", "time/false": "x",
-		// Without windowField, the window is the sample timestamp.
+		// Without window, the window is the sample timestamp.
 		"string/true": now.Format(time.RFC3339Nano), "int/true": now.Format(time.RFC3339Nano), "time/true": now.Format(time.RFC3339Nano),
 		"null/true": now.Format(time.RFC3339Nano), "list/true": now.Format(time.RFC3339Nano),
 	}

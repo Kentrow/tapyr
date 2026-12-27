@@ -12,7 +12,7 @@ import (
 )
 
 // SchemaBaseURL is the base of the $id of every generated schema.
-const SchemaBaseURL = "https://raw.githubusercontent.com/kentrow/tapyr/main/schemas/v1alpha1/"
+const SchemaBaseURL = "https://raw.githubusercontent.com/kentrow/tapyr/main/schemas/v1beta1/"
 
 // CombinedSchemaFile is the schema accepting any document kind, meant for
 // editors validating multi-document files.
