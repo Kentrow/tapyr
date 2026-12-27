@@ -87,6 +87,7 @@ spec:
 ```
 
 - **Basic auth** protects `/api` and `/ui`, and the metrics with `protectMetrics`. Prometheus then needs the same credentials (`basic_auth` in the scrape configuration).
+- **On a workstation too.** Without basic auth, a web page open in a browser that reaches Tapyr can read the status API by pointing its own domain name at the address of Tapyr (DNS rebinding), even when it listens on `127.0.0.1`. Set `basicAuth` when the machine also browses the web: such a page does not have the credentials.
 - **TLS.** A reverse proxy is the recommended way to terminate TLS. `settings.server.tls` (`certFile`, `keyFile`) serves HTTPS directly.
 - **Debug endpoint.** `settings.server.debug.enabled` keeps the last raw responses of every job, redacted and truncated to 1 MiB, for the Live debug page and `/api/v1/debug/...`. It helps writing and fixing mappings; turn it off when you do not need it, since the payloads describe your devices.
 
