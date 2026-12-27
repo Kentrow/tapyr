@@ -36,7 +36,7 @@ func testRunRedactsSecrets(t *testing.T, auth, scheme string) {
 	}))
 	defer api.Close()
 	dir := t.TempDir()
-	config := fmt.Sprintf(`apiVersion: tapyr/v1alpha1
+	config := fmt.Sprintf(`apiVersion: tapyr/v1beta1
 kind: Provider
 metadata: { name: echo, version: 0.1.0 }
 spec:
@@ -44,12 +44,12 @@ spec:
   secrets: [{ name: apiKey, required: true }]
   auth: %s
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Account
 metadata: { name: echo }
 spec: { provider: echo, secrets: { apiKey: { env: TAPYR_ECHO_API_KEY } } }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Job
 metadata: { name: items }
 spec:
@@ -60,12 +60,12 @@ spec:
     items: response.body
     metrics: [{ name: item_up, value: "1.0" }]
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Output
 metadata: { name: prom }
 spec: { type: prometheus }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Settings
 metadata: { name: echo }
 spec:

@@ -12,7 +12,7 @@ What a quota leaves to Tapyr until its reset: its maximum, times the [budget sha
 
 ## Budget share
 
-The part of every quota an account may spend, `budget.share` on the account (`0.5` leaves half for other tools using the same credentials). Default: the whole quota.
+The part of every quota an account may spend, `budget.share` on the account (`50%` leaves half for other tools using the same credentials). Default: the whole quota.
 
 ## Burst
 
@@ -24,7 +24,7 @@ Protects an account (or a target) that keeps failing: after 5 consecutive transi
 
 ## Concurrency limit
 
-A limit on the requests in flight at the same time (`kind: concurrency`): a request waits for a free slot. In the web UI: "requests at once".
+A limit on the requests in flight at the same time (`type: concurrency`): a request waits for a free slot. In the web UI: "requests at once".
 
 ## Credential
 
@@ -71,7 +71,7 @@ Two meanings, told apart by their context:
 
 ## Inventory
 
-A job whose template lists items for others (`role: inventory`, or `both` when it also produces metrics). Its last answer is kept in the [state store](#state-store), so that a restart does not wait for discovery.
+A job whose template lists items for others (`extract.inventory`), and may produce metrics too. Its last answer is kept in the [state store](#state-store), so that a restart does not wait for discovery.
 
 ## Job
 
@@ -91,7 +91,7 @@ A job whose metrics no output keeps (every output drops them by name): it makes 
 
 ## Output
 
-Where the samples go: `prometheus` (served on `/metrics` for a scrape), `remote_write` or `otlp`. Each push output has its own queue, so a slow backend never holds back the others. See [Outputs](outputs.md).
+Where the samples go: `prometheus` (served on `/metrics` for a scrape), `remoteWrite` or `otlp`. Each push output has its own queue, so a slow backend never holds back the others. See [Outputs](outputs.md).
 
 ## Pages per run
 
@@ -131,7 +131,7 @@ A directory that describes one provider: the `Provider` document, its [job templ
 
 ## Quota
 
-A number of calls per window (`kind: quota`): per minute, hour, day, week or month, or per rolling period. Once it is spent, Tapyr makes no more calls in its scope until the [reset](#window). In the web UI: "calls per day", "calls per 1h, rolling".
+A number of calls per window (`type: quota`): per minute, hour, day, week or month, or per rolling period. Once it is spent, Tapyr makes no more calls in its scope until the [reset](#window). In the web UI: "calls per day", "calls per 1h, rolling".
 
 ## Quota headers
 
@@ -139,7 +139,7 @@ Response headers in which an API announces its quota: its maximum, what is left,
 
 ## Rate limit
 
-A limit on requests per second or per minute (`kind: rate`), as a token bucket: a request waits for a token, and a [burst](#burst) can go at once.
+A limit on requests per second or per minute (`type: rate`), as a token bucket: a request waits for a token, and a [burst](#burst) can go at once.
 
 ## Replan
 

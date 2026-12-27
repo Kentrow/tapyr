@@ -4,11 +4,11 @@
 
 Global settings (at most one document).
 
-Schema: [`settings.json`](../../schemas/v1alpha1/settings.json). Explanations and examples: [configuration model](../spec/03-configuration.md#settings).
+Schema: [`settings.json`](../../schemas/v1beta1/settings.json). Explanations and examples: [configuration model](../spec/03-configuration.md#settings).
 
 | Field | Type | Required | Description |
 |---|---|---|---|
-| `apiVersion` | `tapyr/v1alpha1` | yes | Version of the configuration format. |
+| `apiVersion` | `tapyr/v1beta1` | yes | Version of the configuration format. |
 | `kind` | `Settings` | yes | Kind of the document. |
 | `metadata` | [ObjectMeta](#objectmeta) | yes | Name and description of the document. |
 | `spec` | [SettingsSpec](#settingsspec) | yes | Specification of the document. |
@@ -160,7 +160,7 @@ DebugSettings configures the live debug endpoint.
 | Field | Type | Required | Description |
 |---|---|---|---|
 | `enabled` | boolean |  | Enabled exposes the last raw responses (redacted) in the status API. |
-| `maxBodyBytes` | integer |  | `maxBodyBytes` truncates the raw responses kept for debugging. Default `1048576`. Minimum 1. |
+| `maxBodySize` | [Size](#size) |  | `maxBodySize` truncates the raw responses kept for debugging. Default `1MiB`. |
 
 ## ServerTLS
 
@@ -189,3 +189,7 @@ A secret read from an environment variable ({env: NAME}) or a file ({file: /path
 | `file` | string |  | Path of a file holding the secret, relative to the declaring file. Minimum length 1. |
 
 - Exactly one field is set.
+
+## Size
+
+Type: string. Pattern <code>^&#91;0-9&#93;+(B&#124;KiB&#124;MiB&#124;GiB&#124;TiB)$</code>. Examples `512MiB`, `2GiB`.

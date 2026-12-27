@@ -28,8 +28,8 @@ func FuzzParseDocuments(f *testing.F) {
 		}
 	}
 	for _, s := range []string{
-		"", "---\n---\n", "a: [", "- 1\n- 2\n", "apiVersion: tapyr/v1alpha1\nkind: Job\n",
-		"apiVersion: tapyr/v1alpha1\nkind: Account\nmetadata: {name: a}\nspec: {provider: x, targets: [{name: t}, {name: t}]}\n",
+		"", "---\n---\n", "a: [", "- 1\n- 2\n", "apiVersion: tapyr/v1beta1\nkind: Job\n",
+		"apiVersion: tapyr/v1beta1\nkind: Account\nmetadata: {name: a}\nspec: {provider: x, targets: [{name: t}, {name: t}]}\n",
 		"&a [*a, *a]\n", "x: !!binary AAAA\n", "kind: Settings\nspec: {collection: {jitter: 200%}}\n",
 	} {
 		f.Add([]byte(s))
@@ -39,7 +39,7 @@ func FuzzParseDocuments(f *testing.F) {
 		all[k] = true
 	}
 	f.Fuzz(func(t *testing.T, data []byte) {
-		_, diags := l.parseDocuments("fuzz.yaml", data, all)
+		_, _, diags := l.parseDocuments("fuzz.yaml", data, all)
 		for _, d := range diags {
 			if d.Pos.File != "fuzz.yaml" {
 				t.Errorf("diagnostic of another file %q: %s", d.Pos.File, d)

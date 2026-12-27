@@ -1,0 +1,404 @@
+{
+  "$defs": {
+    "BasicAuthSecrets": {
+      "additionalProperties": false,
+      "description": "BasicAuthSecrets are HTTP basic credentials read from secrets.",
+      "properties": {
+        "password": {
+          "$ref": "#/$defs/SecretRef",
+          "description": "Password secret."
+        },
+        "username": {
+          "$ref": "#/$defs/SecretRef",
+          "description": "Username secret."
+        }
+      },
+      "required": [
+        "username",
+        "password"
+      ],
+      "type": "object"
+    },
+    "DiskBuffer": {
+      "additionalProperties": false,
+      "description": "DiskBuffer is the persistent buffer of a push output (ADR 0015): the samples are written to disk before they are queued, and leave it once the backend accepted them.",
+      "properties": {
+        "maxAge": {
+          "$ref": "#/$defs/Duration",
+          "default": "2h",
+          "description": "MaxAge of a buffered sample: an older one is dropped and counted\n(reason too_old) instead of being sent, since most backends refuse\nold samples (Prometheus about 1 to 2 hours, unless it has an\nout-of-order window). Raise it for VictoriaMetrics or Mimir. At least\n1m."
+        },
+        "maxSize": {
+          "$ref": "#/$defs/Size",
+          "default": "512MiB",
+          "description": "MaxSize of the buffer on disk: beyond it, the oldest samples are\ndropped and counted (reason buffer_full). At least 8MiB."
+        },
+        "path": {
+          "description": "Path of the directory of the buffer, relative to the declaring file.\nDefault: buffer/<output name> next to the state store\n(settings.state.path). Two outputs never share a directory.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "Duration": {
+      "examples": [
+        "30s",
+        "5m",
+        "1h30m"
+      ],
+      "pattern": "^([0-9]+(\\.[0-9]+)?(ns|us|µs|ms|s|m|h))+$",
+      "type": "string"
+    },
+    "Name": {
+      "pattern": "^[a-z0-9]([-a-z0-9]{0,61}[a-z0-9])?$",
+      "type": "string"
+    },
+    "OTLPOutput": {
+      "additionalProperties": false,
+      "description": "OTLPOutput configures OTLP metrics export.",
+      "properties": {
+        "endpoint": {
+          "description": "Endpoint of the OTLP receiver.",
+          "format": "uri",
+          "type": "string"
+        },
+        "headers": {
+          "additionalProperties": {
+            "$ref": "#/$defs/StringOrSecret"
+          },
+          "description": "Headers added to every request; values are literals or secrets.",
+          "type": "object"
+        },
+        "protocol": {
+          "default": "http/protobuf",
+          "description": "Protocol: http/protobuf or grpc.",
+          "enum": [
+            "http/protobuf",
+            "grpc"
+          ],
+          "type": "string"
+        },
+        "resourceAttributes": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "ResourceAttributes added to the OTLP resource.",
+          "type": "object"
+        },
+        "timeout": {
+          "$ref": "#/$defs/Duration",
+          "default": "10s",
+          "description": "Timeout of a send request."
+        }
+      },
+      "required": [
+        "endpoint"
+      ],
+      "type": "object"
+    },
+    "ObjectMeta": {
+      "additionalProperties": false,
+      "description": "ObjectMeta identifies a document.",
+      "properties": {
+        "description": {
+          "description": "Description is free text for humans.",
+          "type": "string"
+        },
+        "name": {
+          "$ref": "#/$defs/Name",
+          "description": "Name of the document, unique per kind."
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "type": "object"
+    },
+    "OutputLimits": {
+      "additionalProperties": false,
+      "description": "OutputLimits caps what an output receives.",
+      "properties": {
+        "maxSeries": {
+          "description": "MaxSeries is the most series the output receives, after its\nprocessing rules: the series already sent keep flowing, the samples\nof a new series beyond it are dropped and counted\n(tapyr_output_samples_dropped_total{reason=\"series_limit\"}).",
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "OutputSpec": {
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "remoteWrite"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "required": [
+              "remoteWrite"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "otlp"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "required": [
+              "otlp"
+            ]
+          }
+        }
+      ],
+      "description": "OutputSpec is the specification of an Output.",
+      "properties": {
+        "externalLabels": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "ExternalLabels added to every sample sent through this output.",
+          "propertyNames": {
+            "pattern": "^[a-zA-Z_][a-zA-Z0-9_]*$"
+          },
+          "type": "object"
+        },
+        "limits": {
+          "$ref": "#/$defs/OutputLimits",
+          "description": "Limits caps what the output receives (ADR 0014)."
+        },
+        "otlp": {
+          "$ref": "#/$defs/OTLPOutput",
+          "description": "OTLP pushes OTLP metrics (type otlp)."
+        },
+        "processing": {
+          "description": "Processing is an ordered list of rules applied to the samples of the\njobs sent to this output only, with the semantics of Prometheus\nmetric_relabel_configs (ADR 0012). Self-metrics are never processed.",
+          "items": {
+            "$ref": "#/$defs/ProcessingRule"
+          },
+          "type": "array"
+        },
+        "prometheus": {
+          "$ref": "#/$defs/PrometheusOutput",
+          "description": "Prometheus pull exposition on /metrics (type prometheus, at most one)."
+        },
+        "queue": {
+          "$ref": "#/$defs/Queue",
+          "description": "Queue of a push output (not allowed for prometheus)."
+        },
+        "remoteWrite": {
+          "$ref": "#/$defs/RemoteWriteOutput",
+          "description": "RemoteWrite pushes with Prometheus remote write 1.0 (type remoteWrite)."
+        },
+        "type": {
+          "description": "Type of output.",
+          "enum": [
+            "prometheus",
+            "remoteWrite",
+            "otlp"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "type": "object"
+    },
+    "ProcessingRule": {
+      "additionalProperties": false,
+      "description": "ProcessingRule keeps or drops samples, or labels, of an output.",
+      "properties": {
+        "action": {
+          "description": "Action: keep or drop the samples whose joined sourceLabels match\nregex; labelkeep or labeldrop the labels whose name matches regex.",
+          "enum": [
+            "keep",
+            "drop",
+            "labelkeep",
+            "labeldrop"
+          ],
+          "type": "string"
+        },
+        "regex": {
+          "description": "Regex is an RE2 regular expression, fully anchored. keep and drop\ndefault to (.*); labelkeep and labeldrop require it.",
+          "type": "string"
+        },
+        "separator": {
+          "default": ";",
+          "description": "Separator joins the values of sourceLabels (keep and drop).",
+          "type": "string"
+        },
+        "sourceLabels": {
+          "description": "SourceLabels are the labels whose values are joined and matched\n(keep and drop, required); __name__ is the metric name, a missing\nlabel the empty string.",
+          "items": {
+            "pattern": "^[a-zA-Z_][a-zA-Z0-9_]*$",
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "action"
+      ],
+      "type": "object"
+    },
+    "PrometheusOutput": {
+      "additionalProperties": false,
+      "description": "PrometheusOutput configures the pull exposition.",
+      "properties": {
+        "exposeTimestamps": {
+          "description": "ExposeTimestamps adds sample timestamps to the exposition. Off by\ndefault, as recommended by Prometheus.",
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "Queue": {
+      "additionalProperties": false,
+      "description": "Queue is the bounded in-memory queue of a push output.",
+      "properties": {
+        "capacity": {
+          "default": 50000,
+          "description": "Capacity in samples; the oldest samples are dropped (with accounting)\nwhen full.",
+          "minimum": 1,
+          "type": "integer"
+        },
+        "disk": {
+          "$ref": "#/$defs/DiskBuffer",
+          "description": "Disk keeps the queue on disk as well (ADR 0015): the samples survive\na backend outage longer than the memory queue and a restart of Tapyr.\nOff when absent."
+        },
+        "flushInterval": {
+          "$ref": "#/$defs/Duration",
+          "default": "5s",
+          "description": "FlushInterval sends a partial batch after this delay."
+        },
+        "maxBatch": {
+          "default": 5000,
+          "description": "MaxBatch is the maximum number of samples per request.",
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "RemoteWriteOutput": {
+      "additionalProperties": false,
+      "description": "RemoteWriteOutput configures Prometheus remote write 1.0.",
+      "properties": {
+        "basicAuth": {
+          "$ref": "#/$defs/BasicAuthSecrets",
+          "description": "BasicAuth credentials."
+        },
+        "headers": {
+          "additionalProperties": {
+            "$ref": "#/$defs/StringOrSecret"
+          },
+          "description": "Headers added to every request; values are literals or secrets.",
+          "type": "object"
+        },
+        "timeout": {
+          "$ref": "#/$defs/Duration",
+          "default": "10s",
+          "description": "Timeout of a send request."
+        },
+        "url": {
+          "description": "URL of the remote write endpoint.",
+          "format": "uri",
+          "type": "string"
+        }
+      },
+      "required": [
+        "url"
+      ],
+      "type": "object"
+    },
+    "SecretRef": {
+      "additionalProperties": false,
+      "description": "A secret read from an environment variable ({env: NAME}) or a file ({file: /path}).",
+      "maxProperties": 1,
+      "minProperties": 1,
+      "properties": {
+        "env": {
+          "description": "Name of an environment variable holding the secret.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "file": {
+          "description": "Path of a file holding the secret, relative to the declaring file.",
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "Size": {
+      "examples": [
+        "512MiB",
+        "2GiB"
+      ],
+      "pattern": "^[0-9]+(B|KiB|MiB|GiB|TiB)$",
+      "type": "string"
+    },
+    "StringOrSecret": {
+      "additionalProperties": false,
+      "description": "A literal string, {env: NAME} or {file: /path}.",
+      "maxProperties": 1,
+      "minProperties": 1,
+      "properties": {
+        "env": {
+          "description": "Name of an environment variable holding the secret.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "file": {
+          "description": "Path of a file holding the secret, relative to the declaring file.",
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "type": [
+        "string",
+        "object"
+      ]
+    }
+  },
+  "$id": "https://raw.githubusercontent.com/kentrow/tapyr/main/schemas/v1beta1/output.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Where collected samples are sent.",
+  "properties": {
+    "apiVersion": {
+      "const": "tapyr/v1beta1"
+    },
+    "kind": {
+      "const": "Output"
+    },
+    "metadata": {
+      "$ref": "#/$defs/ObjectMeta"
+    },
+    "spec": {
+      "$ref": "#/$defs/OutputSpec"
+    }
+  },
+  "required": [
+    "apiVersion",
+    "kind",
+    "metadata",
+    "spec"
+  ],
+  "title": "Output",
+  "type": "object"
+}

@@ -22,7 +22,7 @@ const codeLifetime = 10 * time.Minute
 // asks clients to poll at, in seconds.
 const devicePollInterval = 5
 
-// authCodeFlow is the simulator side of oauth2_authorization_code: the
+// authCodeFlow is the simulator side of oauth2AuthorizationCode: the
 // authorize endpoint (an immediate consent), the device authorization
 // endpoint and the grants of the token endpoint (ADR 0016).
 type authCodeFlow struct {
@@ -50,20 +50,17 @@ type deviceGrant struct {
 	polls  int
 }
 
-func newAuthCodeFlow(o *config.OAuth2AuthorizationCode, clients []config.SimulationAuthCodeClient) (*authCodeFlow, error) {
+func newAuthCodeFlow(o *config.OAuth2AuthorizationCode, clients []config.SimulationAuthCodeClient, params map[string]string) (*authCodeFlow, error) {
 	f := &authCodeFlow{clients: clients, codes: map[string]codeGrant{}, refresh: map[string]string{}, devices: map[string]*deviceGrant{}}
 	var err error
-	if f.authorize, err = templatePath("authorizeURL", o.AuthorizeURL); err != nil {
+	if f.authorize, err = templatePath("authorizeURL", o.AuthorizeURL, params); err != nil {
 		return nil, err
 	}
-	if f.redirect, err = config.RenderTemplate("redirectURL", string(o.RedirectURL), map[string]string{}); err != nil {
-		return nil, fmt.Errorf("auth redirectURL: %w", err)
-	}
-	if f.redirect == "" {
+	if f.redirect = o.RedirectURL.Expand(params); f.redirect == "" {
 		f.redirect = config.DefaultRedirectURL
 	}
 	if o.DeviceAuthorizationURL != "" {
-		if f.device, err = templatePath("deviceAuthorizationURL", o.DeviceAuthorizationURL); err != nil {
+		if f.device, err = templatePath("deviceAuthorizationURL", o.DeviceAuthorizationURL, params); err != nil {
 			return nil, err
 		}
 	}
@@ -75,13 +72,9 @@ func newAuthCodeFlow(o *config.OAuth2AuthorizationCode, clients []config.Simulat
 	return f, nil
 }
 
-// templatePath is the path of a URL template rendered without account
-// params: its defaults point to the simulator.
-func templatePath(field string, t config.Template) (string, error) {
-	raw, err := config.RenderTemplate(field, string(t), map[string]string{})
-	if err != nil {
-		return "", fmt.Errorf("auth %s: %w", field, err)
-	}
+// templatePath is the path of a URL template.
+func templatePath(field string, t config.Template, params map[string]string) (string, error) {
+	raw := t.Expand(params)
 	u, err := url.Parse(raw)
 	if err != nil || u.Path == "" {
 		return "", fmt.Errorf("auth %s: %q has no path", field, raw)

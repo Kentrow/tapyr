@@ -94,15 +94,15 @@ func fuzzPaginations(t *testing.T) map[string]runtime.Pagination {
 	return map[string]runtime.Pagination{
 		"offset": {
 			Type: config.PaginationOffset, MaxPages: fuzzMaxPages,
-			Offset: &config.OffsetPagination{OffsetParam: "offset", LimitParam: "limit", PageSize: 2},
+			Offset: &config.OffsetPagination{OffsetParam: "offset", PageSizeParam: "limit", PageSize: 2},
 			Total:  compile(t, mapping.ContextPage, "response.body.total", mapping.OutputNumber),
 		},
 		"page": {
 			Type: config.PaginationPage, MaxPages: fuzzMaxPages,
-			Page: &config.PagePagination{PageParam: "p", SizeParam: "size", PageSize: 2, Start: &start},
+			Page: &config.PagePagination{PageParam: "p", PageSizeParam: "size", PageSize: 2, Start: &start},
 			Stop: compile(t, mapping.ContextPage, "!response.body.more", mapping.OutputBool),
 		},
-		"link_header": {
+		"linkHeader": {
 			Type: config.PaginationLinkHeader, MaxPages: fuzzMaxPages,
 			LinkHeader: &config.LinkHeaderPagination{PageSizeParam: "perPage", PageSize: 2, Rel: "next"},
 		},

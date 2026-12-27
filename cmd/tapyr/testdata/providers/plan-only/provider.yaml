@@ -1,5 +1,5 @@
 # A provider package that is not built in, for the --provider-path tests.
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Provider
 metadata:
   name: plan-only
@@ -15,7 +15,7 @@ spec:
   limits:
     - name: daily
       description: Test quota
-      kind: quota
+      type: quota
       max: 1000
       window: { period: day }
       scope: { by: [account] }

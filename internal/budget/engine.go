@@ -135,7 +135,7 @@ func NewEngine(cfg Config, clk clock.Clock, logger *slog.Logger) (*Engine, error
 	for _, a := range cfg.Accounts {
 		share := 1.0
 		if a.Spec.Budget != nil && a.Spec.Budget.Share != nil {
-			share = *a.Spec.Budget.Share
+			share = a.Spec.Budget.Share.Fraction()
 		}
 		e.shares[string(a.Metadata.Name)] = share
 		e.scaleRates[string(a.Metadata.Name)] = a.Spec.Budget != nil && a.Spec.Budget.ScaleRates

@@ -26,13 +26,13 @@ func (p *Provider) source() *Source { return p.Source }
 
 // ProviderSpec is the specification of a Provider.
 type ProviderSpec struct {
-	// BaseURL of the API. Template evaluated per account and target, for
-	// example {{ .params.baseURL | default "https://api.example.com/v1" }}.
+	// BaseURL of the API, with {param} placeholders resolved per account and
+	// target, for example {baseURL} or https://{region}.api.example.com/v1.
 	BaseURL Template `json:"baseURL" jsonschema:"required"`
-	// Params an Account may or must provide.
+	// Params an Account or a target may or must provide, or their defaults.
 	Params []ParamSpec `json:"params,omitempty"`
 	// Secrets an Account may or must provide.
-	Secrets []ParamSpec `json:"secrets,omitempty"`
+	Secrets []SecretSpec `json:"secrets,omitempty"`
 	// Auth applied to every request. Defaults to type none.
 	Auth *Auth `json:"auth,omitempty"`
 	// Defaults applied to every request.
@@ -60,12 +60,26 @@ type Redirects struct {
 	Hosts []string `json:"hosts" jsonschema:"required,minItems=1"`
 }
 
-// ParamSpec declares a param or a secret that accounts provide.
+// ParamSpec declares a param that accounts provide.
 type ParamSpec struct {
-	// Name of the param or secret.
+	// Name of the param.
 	Name Identifier `json:"name" jsonschema:"required"`
-	// Required makes the param or secret mandatory for every account (or
-	// every target of a multi-target account).
+	// Required makes the param mandatory for every account (or every target
+	// of a multi-target account).
+	Required bool `json:"required,omitempty"`
+	// Default is the value of a param that neither the target nor the
+	// account sets. Not allowed with required.
+	Default string `json:"default,omitempty" jsonschema:"minLength=1"`
+	// Description is free text for humans.
+	Description string `json:"description,omitempty"`
+}
+
+// SecretSpec declares a secret that accounts provide.
+type SecretSpec struct {
+	// Name of the secret.
+	Name Identifier `json:"name" jsonschema:"required"`
+	// Required makes the secret mandatory for every account (or every target
+	// of a multi-target account).
 	Required bool `json:"required,omitempty"`
 	// Description is free text for humans.
 	Description string `json:"description,omitempty"`
@@ -73,7 +87,7 @@ type ParamSpec struct {
 
 // RequestDefaults are applied to every request of the provider.
 type RequestDefaults struct {
-	// Headers added to every request. Values are templates.
+	// Headers added to every request. Values take {param} placeholders.
 	Headers map[string]Template `json:"headers,omitempty"`
 	// Timeout of a single request. Defaults to settings.collection.defaultTimeout.
 	Timeout Duration `json:"timeout,omitempty"`
@@ -90,17 +104,17 @@ const (
 	AuthHeader                  AuthType = "header"
 	AuthBearer                  AuthType = "bearer"
 	AuthBasic                   AuthType = "basic"
-	AuthOAuth2ClientCredentials AuthType = "oauth2_client_credentials"
-	AuthOAuth2AuthorizationCode AuthType = "oauth2_authorization_code"
-	AuthSessionLogin            AuthType = "session_login"
+	AuthOAuth2ClientCredentials AuthType = "oauth2ClientCredentials"
+	AuthOAuth2AuthorizationCode AuthType = "oauth2AuthorizationCode"
+	AuthSessionLogin            AuthType = "sessionLogin"
 	AuthPlugin                  AuthType = "plugin"
 )
 
 // Auth configures authentication. The block matching the type must be set,
-// named after the type in camelCase.
+// named after the type.
 type Auth struct {
 	// Type of authentication.
-	Type AuthType `json:"type" jsonschema:"required,enum=none,enum=header,enum=bearer,enum=basic,enum=oauth2_client_credentials,enum=oauth2_authorization_code,enum=session_login,enum=plugin"`
+	Type AuthType `json:"type" jsonschema:"required,enum=none,enum=header,enum=bearer,enum=basic,enum=oauth2ClientCredentials,enum=oauth2AuthorizationCode,enum=sessionLogin,enum=plugin"`
 	// Header sends a static value in a header (type header).
 	Header *HeaderAuth `json:"header,omitempty"`
 	// Bearer sends Authorization: Bearer <token> (type bearer).
@@ -108,34 +122,26 @@ type Auth struct {
 	// Basic sends HTTP basic credentials (type basic).
 	Basic *BasicAuth `json:"basic,omitempty"`
 	// OAuth2ClientCredentials obtains tokens with the OAuth 2.0 client
-	// credentials grant (type oauth2_client_credentials).
+	// credentials grant (type oauth2ClientCredentials).
 	OAuth2ClientCredentials *OAuth2ClientCredentials `json:"oauth2ClientCredentials,omitempty"`
 	// OAuth2AuthorizationCode renews tokens from a refresh token obtained
-	// once with tapyr auth login (type oauth2_authorization_code).
+	// once with tapyr auth login (type oauth2AuthorizationCode).
 	OAuth2AuthorizationCode *OAuth2AuthorizationCode `json:"oauth2AuthorizationCode,omitempty"`
-	// SessionLogin posts credentials to obtain a session token (type session_login).
+	// SessionLogin posts credentials to obtain a session token (type sessionLogin).
 	SessionLogin *SessionLogin `json:"sessionLogin,omitempty"`
 	// Plugin delegates to a Go auth plugin (type plugin).
 	Plugin *PluginAuth `json:"plugin,omitempty"`
 }
 
-// authBlocks maps each auth type to the name of its configuration block.
-//
-//nolint:gosec // G101: block names, not credentials.
-var authBlocks = map[AuthType]string{
-	AuthHeader:                  "header",
-	AuthBearer:                  "bearer",
-	AuthBasic:                   "basic",
-	AuthOAuth2ClientCredentials: "oauth2ClientCredentials",
-	AuthOAuth2AuthorizationCode: "oauth2AuthorizationCode",
-	AuthSessionLogin:            "sessionLogin",
-	AuthPlugin:                  "plugin",
+// authBlockTypes are the auth types with a configuration block, sorted.
+var authBlockTypes = []AuthType{
+	AuthBasic, AuthBearer, AuthHeader, AuthOAuth2AuthorizationCode, AuthOAuth2ClientCredentials, AuthPlugin, AuthSessionLogin,
 }
 
 // JSONSchemaExtend implements the schema reflector hook.
 func (Auth) JSONSchemaExtend(s *jsonschema.Schema) {
-	for _, t := range sortedKeys(authBlocks) {
-		requireWhen(s, "type", string(t), authBlocks[t])
+	for _, t := range authBlockTypes {
+		requireWhen(s, "type", string(t), string(t))
 	}
 }
 
@@ -175,7 +181,7 @@ type BasicAuth struct {
 // OAuth2ClientCredentials configures the OAuth 2.0 client credentials grant.
 // Tokens are cached until expires_in minus a safety margin and persisted.
 type OAuth2ClientCredentials struct {
-	// TokenURL of the authorization server. Template.
+	// TokenURL of the authorization server, with {param} placeholders.
 	TokenURL Template `json:"tokenURL" jsonschema:"required"`
 	// ClientID, a literal or {secret: name}.
 	ClientID Value `json:"clientId" jsonschema:"required"`
@@ -197,13 +203,14 @@ type OAuth2ClientCredentials struct {
 // writes the refresh token to the secret named by RefreshToken; tapyr run
 // renews access tokens from it and stores the refreshed pair.
 type OAuth2AuthorizationCode struct {
-	// AuthorizeURL is the authorization endpoint the person consents at.
-	// Template.
+	// AuthorizeURL is the authorization endpoint the person consents at,
+	// with {param} placeholders.
 	AuthorizeURL Template `json:"authorizeURL" jsonschema:"required"`
-	// TokenURL is the token endpoint. Template.
+	// TokenURL is the token endpoint, with {param} placeholders.
 	TokenURL Template `json:"tokenURL" jsonschema:"required"`
 	// DeviceAuthorizationURL enables tapyr auth login --device, the device
-	// authorization grant (RFC 8628), when the API offers it. Template.
+	// authorization grant (RFC 8628), when the API offers it. It takes
+	// {param} placeholders.
 	DeviceAuthorizationURL Template `json:"deviceAuthorizationURL,omitempty"`
 	// ClientID of the application registered at the vendor, a literal or
 	// {secret: name}.
@@ -220,7 +227,7 @@ type OAuth2AuthorizationCode struct {
 	// what the API wants instead (a comma for some).
 	ScopeSeparator string `json:"scopeSeparator,omitempty"`
 	// RedirectURL registered for the application; the person's browser is
-	// sent there after the consent. Template.
+	// sent there after the consent. It takes {param} placeholders.
 	RedirectURL Template `json:"redirectURL,omitempty" jsonschema:"default=http://127.0.0.1:8085/callback"`
 	// PKCE is the code challenge method: S256, or none for an API that
 	// rejects PKCE.

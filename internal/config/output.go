@@ -29,24 +29,17 @@ type OutputType string
 // Output types.
 const (
 	OutputPrometheus  OutputType = "prometheus"
-	OutputRemoteWrite OutputType = "remote_write"
+	OutputRemoteWrite OutputType = "remoteWrite"
 	OutputOTLP        OutputType = "otlp"
 )
-
-// outputBlocks maps each output type to its configuration block.
-var outputBlocks = map[OutputType]string{
-	OutputPrometheus:  "prometheus",
-	OutputRemoteWrite: "remoteWrite",
-	OutputOTLP:        "otlp",
-}
 
 // OutputSpec is the specification of an Output.
 type OutputSpec struct {
 	// Type of output.
-	Type OutputType `json:"type" jsonschema:"required,enum=prometheus,enum=remote_write,enum=otlp"`
+	Type OutputType `json:"type" jsonschema:"required,enum=prometheus,enum=remoteWrite,enum=otlp"`
 	// Prometheus pull exposition on /metrics (type prometheus, at most one).
 	Prometheus *PrometheusOutput `json:"prometheus,omitempty"`
-	// RemoteWrite pushes with Prometheus remote write 1.0 (type remote_write).
+	// RemoteWrite pushes with Prometheus remote write 1.0 (type remoteWrite).
 	RemoteWrite *RemoteWriteOutput `json:"remoteWrite,omitempty"`
 	// OTLP pushes OTLP metrics (type otlp).
 	OTLP *OTLPOutput `json:"otlp,omitempty"`

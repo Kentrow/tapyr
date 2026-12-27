@@ -1,4 +1,4 @@
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Provider
 metadata:
   name: github
@@ -15,10 +15,11 @@ metadata:
       Built from the documentation of the REST API, version 2026-03-10; not
       run against GitHub yet
 spec:
-  baseURL: '{{ .params.baseURL | default "https://api.github.com" | trimSuffix "/" }}'
+  baseURL: '{baseURL}'
   params:
     - name: baseURL
-      description: Base URL of the REST API (default https://api.github.com)
+      default: https://api.github.com
+      description: Base URL of the REST API
     - name: owner
       description: >-
         User or organization whose repositories are collected; without it,
@@ -37,7 +38,7 @@ spec:
       X-GitHub-Api-Version: "2026-03-10"
     timeout: 30s
   pagination:
-    type: link_header
+    type: linkHeader
     linkHeader:
       pageSizeParam: per_page
       pageSize: 100
@@ -50,10 +51,10 @@ spec:
         seconds) on every response. GET /rate_limit does not count; the
         search and GraphQL endpoints have quotas of their own.
       source:
-        kind: vendor-docs
+        type: vendor-docs
         url: https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api
         date: 2026-12
-      kind: quota
+      type: quota
       max: auto
       initialMax: 5000
       window: { period: hour, timezone: UTC }
@@ -70,19 +71,19 @@ spec:
         costing 1 point (some endpoints cost more, which GitHub does not
         publish)
       source:
-        kind: vendor-docs
+        type: vendor-docs
         url: https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api#about-secondary-rate-limits
         date: 2026-12
-      kind: rate
+      type: rate
       rate: 900/m
       scope: { by: [credential, endpoint] }
     - name: concurrency
       description: "Secondary limit: 100 concurrent requests, REST and GraphQL together"
       source:
-        kind: vendor-docs
+        type: vendor-docs
         url: https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api#about-secondary-rate-limits
         date: 2026-12
-      kind: concurrency
+      type: concurrency
       max: 100
       scope: { by: [credential] }
   errors:

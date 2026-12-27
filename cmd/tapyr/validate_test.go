@@ -32,19 +32,19 @@ func decodeValidateJSON(t *testing.T, stdout string) validateJSON {
 func TestValidateJSON(t *testing.T) {
 	empty := t.TempDir()
 	dropAll := t.TempDir()
-	if err := os.WriteFile(filepath.Join(dropAll, "config.yaml"), []byte(`apiVersion: tapyr/v1alpha1
+	if err := os.WriteFile(filepath.Join(dropAll, "config.yaml"), []byte(`apiVersion: tapyr/v1beta1
 kind: Account
 metadata: { name: demo }
 spec:
   provider: example-sim
   secrets: { apiKey: { env: TAPYR_EXAMPLE_API_KEY } }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Job
 metadata: { name: devices }
 spec: { account: demo, template: example-sim-devices }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Output
 metadata: { name: prom }
 spec:
@@ -66,7 +66,7 @@ spec:
 			args: []string{"validate", "--config", examples, "--output", "json"},
 			want: exitOK,
 			check: func(t *testing.T, got validateJSON) {
-				if !got.Valid || len(got.Errors) != 0 || len(got.Warnings) != 0 {
+				if !got.Valid || len(got.Errors) != 0 || len(got.Warnings) > 1 || len(got.Warnings) == 1 && !strings.Contains(got.Warnings[0].Message, "tapyr migrate") {
 					t.Errorf("got valid=%v errors=%v warnings=%v", got.Valid, got.Errors, got.Warnings)
 				}
 				if !strings.Contains(got.Summary, "1 account, 3 jobs, 1 output") {

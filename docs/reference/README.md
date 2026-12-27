@@ -2,10 +2,10 @@
 
 # Configuration reference
 
-Every field of every document kind of `tapyr/v1alpha1`, generated from the [JSON Schemas](../../schemas/v1alpha1/) that Tapyr validates configuration files with. The [configuration model](../spec/03-configuration.md) explains the kinds and shows examples. Editors validate and complete configuration files with the combined schema `tapyr.json`, for example with the YAML language server:
+Every field of every document kind of `tapyr/v1beta1`, generated from the [JSON Schemas](../../schemas/v1beta1/) that Tapyr validates configuration files with. The [configuration model](../spec/03-configuration.md) explains the kinds and shows examples. Editors validate and complete configuration files with the combined schema `tapyr.json`, for example with the YAML language server:
 
 ```yaml
-# yaml-language-server: $schema=https://raw.githubusercontent.com/kentrow/tapyr/main/schemas/v1alpha1/tapyr.json
+# yaml-language-server: $schema=https://raw.githubusercontent.com/kentrow/tapyr/main/schemas/v1beta1/tapyr.json
 ```
 
 ## Configuration

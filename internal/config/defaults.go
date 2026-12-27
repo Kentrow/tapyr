@@ -30,7 +30,7 @@ func applyDefaults(cfg *Config) {
 		if a.Spec.Budget == nil {
 			a.Spec.Budget = &AccountBudget{}
 		}
-		setDefault(&a.Spec.Budget.Share, ptr(1.0))
+		setDefault(&a.Spec.Budget.Share, ptr(Percent(1)))
 	}
 	for _, j := range cfg.Jobs {
 		spec := &j.Spec
@@ -134,7 +134,7 @@ func LimitWithDefaults(l Limit) Limit {
 }
 
 func defaultLimit(l *Limit) {
-	if l.Kind == LimitRate && l.Rate != nil && l.Burst == 0 {
+	if l.Type == LimitRate && l.Rate != nil && l.Burst == 0 {
 		l.Burst = max(1, int(math.Ceil(l.Rate.PerSecond())))
 	}
 	if l.Scope == nil {
@@ -173,7 +173,6 @@ func defaultPagination(p *Pagination) {
 }
 
 func defaultDefinition(d *JobDefinition) {
-	setDefault(&d.Role, RoleMetrics)
 	if d.Request != nil {
 		setDefault(&d.Request.Method, http.MethodGet)
 	}
@@ -187,8 +186,8 @@ func defaultDefinition(d *JobDefinition) {
 		for i := range e.Metrics {
 			setDefault(&e.Metrics[i].Type, MetricGauge)
 		}
-		for i := range e.Post {
-			setDefault(&e.Post[i].Type, MetricGauge)
+		for i := range e.RunMetrics {
+			setDefault(&e.RunMetrics[i].Type, MetricGauge)
 		}
 	}
 }
@@ -221,7 +220,7 @@ func defaultOutput(spec *OutputSpec) {
 func defaultSettings(s *SettingsSpec) {
 	setDefault(&s.Server.Listen, "127.0.0.1:9790")
 	setDefault(&s.Server.UI.Enabled, ptr(true))
-	setDefault(&s.Server.Debug.MaxBodyBytes, 1<<20)
+	setDefault(&s.Server.Debug.MaxBodySize, Size(1<<20))
 	setDefault(&s.State.Path, "./data/tapyr.db")
 	setDefault(&s.Collection.MaxConcurrentRequests, 32)
 	setDefault(&s.Collection.DefaultTimeout, Duration(30*time.Second))
@@ -255,6 +254,6 @@ func setDefault[T comparable](field *T, value T) {
 	}
 }
 
-// DefaultRedirectURL is the redirect URL of oauth2_authorization_code
+// DefaultRedirectURL is the redirect URL of oauth2AuthorizationCode
 // without one: the loopback listener of tapyr auth login --listen.
 const DefaultRedirectURL = "http://127.0.0.1:8085/callback"

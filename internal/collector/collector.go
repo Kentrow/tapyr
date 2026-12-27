@@ -197,7 +197,7 @@ func (c *Collector) Run(ctx context.Context, cfg *config.Config, graph *runtime.
 		c.mux.Handle("GET "+internalui.Prefix, internalui.Handler(c.opts.UI))
 		c.mux.Handle("GET /{$}", http.RedirectHandler(internalui.Prefix, http.StatusFound))
 	}
-	c.debug.configure(graph.Settings.Server.Debug.Enabled, graph.Settings.Server.Debug.MaxBodyBytes)
+	c.debug.configure(graph.Settings.Server.Debug.Enabled, graph.Settings.Server.Debug.MaxBodySize.Bytes())
 	ln, err := c.opts.Listen(ctx, "tcp", graph.Settings.Server.Listen)
 	if err != nil {
 		return err
@@ -408,7 +408,7 @@ func (c *Collector) reload(ctx context.Context) error {
 		}
 	}
 	c.recordLoad(cfg, nil)
-	c.debug.configure(graph.Settings.Server.Debug.Enabled, graph.Settings.Server.Debug.MaxBodyBytes)
+	c.debug.configure(graph.Settings.Server.Debug.Enabled, graph.Settings.Server.Debug.MaxBodySize.Bytes())
 	c.gmu.Lock()
 	c.settings = graph.Settings
 	close(c.selfChanged)

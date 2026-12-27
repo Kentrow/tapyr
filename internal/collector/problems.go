@@ -37,7 +37,7 @@ func reauthProblem(cfg *config.Config, account string) *api.Problem {
 }
 
 // loginSecret returns the bootstrap refresh token secret of an
-// oauth2_authorization_code account, which tapyr auth login renews, or "".
+// oauth2AuthorizationCode account, which tapyr auth login renews, or "".
 func loginSecret(cfg *config.Config, account string) string {
 	if cfg == nil {
 		return ""

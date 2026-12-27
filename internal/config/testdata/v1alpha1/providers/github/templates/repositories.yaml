@@ -1,0 +1,59 @@
+apiVersion: tapyr/v1alpha1
+kind: JobTemplate
+metadata:
+  name: github-repositories
+spec:
+  provider: github
+  defaultInterval: 1h
+  defaultPriority: low
+  # The repositories are also the inventory of the workflow runs.
+  role: both
+  request:
+    path: /user/repos
+  estimate:
+    pagesPerRun: 1
+  extract:
+    items: response.body
+    filter: >-
+      !item.archived && !item.disabled &&
+      default(account.params.owner, item.owner.login).lower() == item.owner.login.lower()
+    inventory:
+      key: item.full_name
+      fields:
+        owner: item.owner.login
+        repo: item.name
+        defaultBranch: item.default_branch
+        fork: item.fork
+    metrics:
+      - name: github_repository_stars
+        help: Stars of the repository
+        value: item.stargazers_count
+        labels: { repository: item.full_name }
+      - name: github_repository_forks
+        help: Forks of the repository
+        value: item.forks_count
+        labels: { repository: item.full_name }
+      - name: github_repository_open_issues
+        help: Open issues and pull requests of the repository
+        value: item.open_issues_count
+        labels: { repository: item.full_name }
+      - name: github_repository_size_bytes
+        help: Size of the repository
+        unit: bytes
+        value: toFloat(item.size) * 1024.0
+        labels: { repository: item.full_name }
+      - name: github_repository_pushed_timestamp_seconds
+        help: Time of the last push to the repository
+        unit: seconds
+        value: double(int(parseTimestamp(item.pushed_at)))
+        labels: { repository: item.full_name }
+        skipIf: "default(item.pushed_at, '') == ''"
+    info:
+      - name: github_repository_info
+        help: Descriptive attributes of a repository
+        labels:
+          repository: item.full_name
+          visibility: "default(item.visibility, item.private ? 'private' : 'public')"
+          default_branch: item.default_branch
+          language: "default(item.language, '')"
+          fork: item.fork

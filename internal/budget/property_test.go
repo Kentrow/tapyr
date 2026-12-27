@@ -31,10 +31,10 @@ func runProperty(t *testing.T, seed uint64) {
 		hourly   = 600
 		duration = 2 * time.Hour
 	)
-	e := newEngine(t, clk, `    - { name: account-rate, kind: rate, rate: 5/s, burst: 3, scope: { by: [account] } }
-    - { name: endpoint-rate, kind: rate, rate: 8/s, burst: 4, scope: { by: [endpoint] } }
-    - { name: conc, kind: concurrency, max: 2 }
-    - { name: hourly, kind: quota, max: 600, window: { period: hour }, scope: { by: [account] } }`, "")
+	e := newEngine(t, clk, `    - { name: account-rate, type: rate, rate: 5/s, burst: 3, scope: { by: [account] } }
+    - { name: endpoint-rate, type: rate, rate: 8/s, burst: 4, scope: { by: [endpoint] } }
+    - { name: conc, type: concurrency, max: 2 }
+    - { name: hourly, type: quota, max: 600, window: { period: hour }, scope: { by: [account] } }`, "")
 	end := epoch.Add(duration)
 
 	type grant struct {

@@ -38,20 +38,20 @@ func TestAccountTLS(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			sub := t.TempDir()
-			config := fmt.Sprintf(`apiVersion: tapyr/v1alpha1
+			config := fmt.Sprintf(`apiVersion: tapyr/v1beta1
 kind: Provider
 metadata: { name: secure, version: 0.1.0 }
 spec:
   baseURL: %q
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Account
 metadata: { name: secure }
 spec:
   provider: secure
   %s
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Job
 metadata: { name: items }
 spec:
@@ -62,12 +62,12 @@ spec:
     items: response.body
     metrics: [{ name: secure_item_up, value: "1.0", labels: { id: item.id } }]
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Output
 metadata: { name: prom }
 spec: { type: prometheus }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Settings
 metadata: { name: secure }
 spec:

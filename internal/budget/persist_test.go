@@ -9,10 +9,10 @@ import (
 )
 
 func TestExportRestore(t *testing.T) {
-	limits := `    - { name: daily, kind: quota, max: 10, window: { period: day }, scope: { by: [account] } }
-    - { name: hourly, kind: quota, max: 10, window: { rolling: 1h }, scope: { by: [account] } }
+	limits := `    - { name: daily, type: quota, max: 10, window: { period: day }, scope: { by: [account] } }
+    - { name: hourly, type: quota, max: 10, window: { rolling: 1h }, scope: { by: [account] } }
     - name: synced
-      kind: quota
+      type: quota
       max: auto
       initialMax: 100
       window: { period: day }
@@ -62,7 +62,7 @@ func TestExportRestore(t *testing.T) {
 // counted as external usage.
 func TestRestoreWindowStartedAtReset(t *testing.T) {
 	limits := `    - name: daily
-      kind: quota
+      type: quota
       max: 10
       window: { period: day }
       scope: { by: [account] }
@@ -101,7 +101,7 @@ func TestRestoreWindowStartedAtReset(t *testing.T) {
 // drops such a block, and keeps the one of a quota really exhausted.
 func TestRestoreExhaustion(t *testing.T) {
 	limits := `    - name: monthly
-      kind: quota
+      type: quota
       max: 100
       window: { period: month }
       sync: { remainingHeader: X-Remaining }`

@@ -24,7 +24,7 @@ func TestPipelineAgainstSimulator(t *testing.T) {
 	simAddr, stopSim := background(t, nil, "sim", "--provider", "example-sim")
 
 	dir := t.TempDir()
-	config := fmt.Sprintf(`apiVersion: tapyr/v1alpha1
+	config := fmt.Sprintf(`apiVersion: tapyr/v1beta1
 kind: Account
 metadata: { name: e2e }
 spec:
@@ -33,22 +33,22 @@ spec:
   secrets: { apiKey: { env: TAPYR_E2E_API_KEY } }
   labels: { tenant: e2e }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Job
 metadata: { name: e2e-devices }
 spec: { account: e2e, template: example-sim-devices, labels: { env: test } }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Job
 metadata: { name: e2e-sites }
 spec: { account: e2e, template: example-sim-sites }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Output
 metadata: { name: prom }
 spec: { type: prometheus }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Settings
 metadata: { name: e2e }
 spec:

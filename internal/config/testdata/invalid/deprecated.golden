@@ -1,0 +1,10 @@
+testdata/invalid/deprecated.yaml:10:7: spec.limits[0]: missing required field "kind"
+testdata/invalid/deprecated.yaml:10:21: spec.limits[0].type: unknown field "type"
+testdata/invalid/deprecated.yaml:21:15: spec.defaults.headers.X-Base: param baseURL has two defaults, "https://a.example.invalid" and "https://b.example.invalid": tapyr/v1beta1 has one per param
+testdata/invalid/deprecated.yaml:22:20: spec.defaults.headers.X-Condition: this Go template has no equivalent: tapyr/v1beta1 has {param} placeholders and a default on the param instead of Go templates
+testdata/invalid/deprecated.yaml:23:16: spec.defaults.headers.X-Maybe: param region may have no value: make it required, or give it a default here
+testdata/invalid/deprecated.yaml:24:16: spec.defaults.headers.X-Slash: trimSuffix "/" has no equivalent here: tapyr/v1beta1 has {param} placeholders and a default on the param instead of Go templates
+testdata/invalid/deprecated.yaml:25:15: spec.defaults.headers.X-Text: {literal} was plain text and would now be a param: tapyr/v1beta1 has {param} placeholders and a default on the param instead of Go templates
+testdata/invalid/deprecated.yaml:26:18: spec.defaults.headers.X-Unknown: param unknown is not declared in params: declare it, tapyr/v1beta1 requires it
+testdata/invalid/deprecated.yaml:34:9: spec.role: role: inventory ignores the metrics this job declares, and tapyr/v1beta1 has no role: write role: both to send them, or remove them
+testdata/invalid/deprecated.yaml:47:9: spec.role: role both requires extract.inventory

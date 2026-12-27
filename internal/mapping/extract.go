@@ -111,7 +111,7 @@ func (e *Env) CompileExtract(x *config.Extract) (*Extract, []FieldError) {
 			cm.typ = model.Counter
 		}
 		cm.accumulate = m.Accumulate
-		cm.window = compile(ctx, m.WindowField, OutputAny, block, idx, "windowField")
+		cm.window = compile(ctx, m.Window, OutputAny, block, idx, "window")
 		cm.labels = compileLabels(m.Labels, func(name string, src config.Expr) *Program {
 			return compile(ctx, src, OutputString, block, idx, "labels", name)
 		})
@@ -120,8 +120,8 @@ func (e *Env) CompileExtract(x *config.Extract) (*Extract, []FieldError) {
 	for i := range x.Metrics {
 		out.metrics = append(out.metrics, compileMetric(ContextItem, "metrics", i, &x.Metrics[i]))
 	}
-	for i := range x.Post {
-		out.post = append(out.post, compileMetric(ContextPost, "post", i, &x.Post[i]))
+	for i := range x.RunMetrics {
+		out.post = append(out.post, compileMetric(ContextPost, "runMetrics", i, &x.RunMetrics[i]))
 	}
 	for i, m := range x.Info {
 		idx := strconv.Itoa(i)
@@ -357,7 +357,7 @@ func (x *Extract) emit(res *Result, m *metric, act *Activation, in *Input, lim L
 				s.Window, err = windowString(v)
 			}
 			if err != nil {
-				fail(fmt.Errorf("windowField: %w", err))
+				fail(fmt.Errorf("window: %w", err))
 				return
 			}
 		}

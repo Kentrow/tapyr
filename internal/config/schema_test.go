@@ -25,25 +25,25 @@ func TestSchemasUpToDate(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	embedded, err := fs.Glob(schemas.V1alpha1, "v1alpha1/*.json")
+	embedded, err := fs.Glob(schemas.FS, schemas.Current+"*.json")
 	if err != nil {
 		t.Fatal(err)
 	}
 	var names []string
 	for name := range generated {
-		names = append(names, "v1alpha1/"+name)
+		names = append(names, schemas.Current+name)
 	}
 	slices.Sort(names)
 	if diff := cmp.Diff(names, embedded); diff != "" {
 		t.Fatalf("schema files differ (-generated +committed), run make schema:\n%s", diff)
 	}
 	for name, want := range generated {
-		got, err := fs.ReadFile(schemas.V1alpha1, "v1alpha1/"+name)
+		got, err := fs.ReadFile(schemas.FS, schemas.Current+name)
 		if err != nil {
 			t.Fatal(err)
 		}
 		if !bytes.Equal(got, want) {
-			t.Errorf("schemas/v1alpha1/%s is out of date, run make schema", name)
+			t.Errorf("schemas/v1beta1/%s is out of date, run make schema", name)
 		}
 	}
 }
@@ -99,7 +99,7 @@ func TestSchemaDefaults(t *testing.T) {
 }
 
 func TestCombinedSchema(t *testing.T) {
-	b, err := fs.ReadFile(schemas.V1alpha1, "v1alpha1/"+CombinedSchemaFile)
+	b, err := fs.ReadFile(schemas.FS, schemas.Current+CombinedSchemaFile)
 	if err != nil {
 		t.Fatal(err)
 	}

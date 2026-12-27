@@ -101,7 +101,7 @@ func start(t *testing.T, logs *bytes.Buffer, env []string, args ...string) *exec
 }
 
 func config(simAddr, state string, withSites bool) string {
-	cfg := fmt.Sprintf(`apiVersion: tapyr/v1alpha1
+	cfg := fmt.Sprintf(`apiVersion: tapyr/v1beta1
 kind: Account
 metadata: { name: it }
 spec:
@@ -109,21 +109,21 @@ spec:
   params: { baseURL: "http://%s/api/v1" }
   secrets: { apiKey: { env: TAPYR_IT_API_KEY } }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Job
 metadata: { name: devices }
 spec: { account: it, template: example-sim-devices, interval: 10s }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Output
 metadata: { name: vm }
 spec:
-  type: remote_write
+  type: remoteWrite
   remoteWrite: { url: %q }
   queue: { flushInterval: 1s }
   externalLabels: { tapyr_run: %s }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Output
 metadata: { name: otel-http }
 spec:
@@ -131,7 +131,7 @@ spec:
   otlp: { endpoint: %q, resourceAttributes: { tapyr.run: %s, tapyr.protocol: http } }
   queue: { flushInterval: 1s }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Output
 metadata: { name: otel-grpc }
 spec:
@@ -139,21 +139,21 @@ spec:
   otlp: { endpoint: %q, protocol: grpc, resourceAttributes: { tapyr.run: %s, tapyr.protocol: grpc } }
   queue: { flushInterval: 1s }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Output
 metadata: { name: prometheus }
 spec: { type: prometheus }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Output
 metadata: { name: prom-rw }
 spec:
-  type: remote_write
+  type: remoteWrite
   remoteWrite: { url: %q }
   queue: { flushInterval: 1s }
   externalLabels: { tapyr_run: %s }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Output
 metadata: { name: prom-otlp }
 spec:
@@ -161,16 +161,16 @@ spec:
   otlp: { endpoint: %q, resourceAttributes: { tapyr.run: %s, tapyr.protocol: prom-otlp } }
   queue: { flushInterval: 1s }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Output
 metadata: { name: strict-rw }
 spec:
-  type: remote_write
+  type: remoteWrite
   remoteWrite: { url: %q }
   queue: { flushInterval: 1s }
   externalLabels: { tapyr_run: %s }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Output
 metadata: { name: strict-otlp }
 spec:
@@ -178,7 +178,7 @@ spec:
   otlp: { endpoint: %q, resourceAttributes: { tapyr.run: %s, tapyr.protocol: strict-otlp } }
   queue: { flushInterval: 1s }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Settings
 metadata: { name: it }
 spec:
@@ -191,7 +191,7 @@ spec:
 		strictURL+"/api/v1/write", runMarker, strictURL+"/api/v1/otlp/v1/metrics", runMarker, listen, state)
 	if withSites {
 		cfg += `---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Job
 metadata: { name: sites }
 spec: { account: it, template: example-sim-sites, interval: 10s }

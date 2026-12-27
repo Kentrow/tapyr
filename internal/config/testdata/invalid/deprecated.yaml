@@ -1,0 +1,51 @@
+# tapyr/v1alpha1 documents: their own schema applies, positions and names are
+# those of the file, and what tapyr/v1beta1 cannot say is an error.
+apiVersion: tapyr/v1alpha1
+kind: Provider
+metadata: { name: schema, version: 0.1.0 }
+spec:
+  baseURL: https://api.example.invalid
+  auth: { type: none }
+  limits:
+    - { name: rate, type: rate, rate: 10/s }
+---
+apiVersion: tapyr/v1alpha1
+kind: Provider
+metadata: { name: no-equivalent, version: 0.1.0 }
+spec:
+  baseURL: '{{ .params.baseURL | default "https://a.example.invalid" }}'
+  params: [{ name: baseURL }, { name: region }]
+  auth: { type: none }
+  defaults:
+    headers:
+      X-Base: '{{ .params.baseURL | default "https://b.example.invalid" }}'
+      X-Condition: "{{ if .params.region }}eu{{ end }}"
+      X-Maybe: "{{ .params.region }}"
+      X-Slash: '{{ .params.region | default "a/" | trimSuffix "/" }}-b'
+      X-Text: "a {literal} text"
+      X-Unknown: '{{ .params.unknown | default "x" }}'
+---
+apiVersion: tapyr/v1alpha1
+kind: Job
+metadata: { name: inventory-with-metrics }
+spec:
+  account: a
+  interval: 5m
+  role: inventory
+  request: { path: /things }
+  extract:
+    items: response.body
+    inventory: { key: item.id, fields: { id: item.id } }
+    metrics: [{ name: thing_up, value: "1" }]
+---
+apiVersion: tapyr/v1alpha1
+kind: Job
+metadata: { name: both-without-inventory }
+spec:
+  account: a
+  interval: 5m
+  role: both
+  request: { path: /things }
+  extract:
+    items: response.body
+    metrics: [{ name: thing_up, value: "1" }]

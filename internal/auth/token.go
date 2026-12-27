@@ -277,10 +277,7 @@ func (m *Manager) shared(key string, mk func() *session) *session {
 }
 
 func (m *Manager) oauth2(o *config.OAuth2ClientCredentials, s Session) (Authenticator, error) {
-	tokenURL, err := config.RenderTemplate("tokenURL", string(o.TokenURL), s.Vars)
-	if err != nil {
-		return nil, err
-	}
+	tokenURL := o.TokenURL.Expand(s.Vars)
 	u, err := url.Parse(tokenURL)
 	if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" {
 		return nil, fmt.Errorf("auth tokenURL: %q is not an absolute http or https URL", tokenURL)

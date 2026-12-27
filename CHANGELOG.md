@@ -7,8 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **Breaking:** the configuration format is now `tapyr/v1beta1`, with eight changes listed in the [specification](docs/spec/03-configuration.md#format-tapyrv1beta1). `tapyr/v1alpha1` files still work, with a warning, until v1.0.
+- **Breaking:** the status API and `tapyr provider list` name the output type `remoteWrite` and the auth types `oauth2ClientCredentials`, `oauth2AuthorizationCode` and `sessionLogin`, as the configuration does.
+- Helm chart: `settings.server.debug.maxBodyBytes` becomes `maxBodySize` (`1MiB`).
+
 ### Added
 
+- `tapyr provider show` and `tapyr provider list --output json` give the default of each param.
 - `github` provider package: the last run of every GitHub Actions workflow, the repositories and the rate limits of a user (validated against its simulator only).
 - `errors.rateLimited.when`: an expression recognizes a rate-limited response by its content, for APIs that signal it with a 200 or a 403. The simulator can answer the same way (`rateLimited` in `sim/sim.yaml`).
 

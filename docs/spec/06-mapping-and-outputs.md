@@ -11,7 +11,7 @@ Variables available in `extract` expressions:
 | Variable | Type | Content |
 |---|---|---|
 | `response` | map | Current page: `status` (int), `headers` (map of lowercase name to list of strings), `body` (dyn, decoded JSON: integral numbers that fit in int64 decode as `int`, other numbers as `double`, so IDs keep their precision and `string(item.id)` yields `"123"`) |
-| `responses` | list | All pages (same shape), available in `extract.post` |
+| `responses` | list | All pages (same shape), available in `extract.runMetrics` |
 | `item` | dyn | Current element of `extract.items` |
 | `vars` | map(string, string) | Request variables (discovery and params) |
 | `parent` | map | Parent inventory item fields (in `forEach`) |
@@ -25,7 +25,7 @@ Variables are declared only where they are meaningful, so `validate` rejects, fo
 |---|---|
 | `extract.items`, pagination `stop`, `total`, `cursor`, `next` | `response`, `vars`, `account`, `target`, `now` |
 | `extract.filter`, `metrics.*`, `info.*`, `inventory.*` | the above plus `item` |
-| `extract.post.*` | `responses`, `vars`, `account`, `target`, `now` |
+| `extract.runMetrics.*` | `responses`, `vars`, `account`, `target`, `now` |
 | `forEach.vars`, `forEach.filter` | `parent`, `account`, `target`, `now` |
 | `request.query` and `request.body` values `{ expr }` | `vars`, `account`, `target`, `now` |
 | `sessionLogin.token`, `sessionLogin.expiresIn`, `errors.rateLimited.when` | `response`, `now` |
@@ -73,16 +73,16 @@ extract:
         serial: "item.serial"
         model: "item.model"
         firmware: "item.firmware_version"
-  inventory:                            # for role: inventory | both
+  inventory:                            # the items a forEach runs for
     key: "item.serial"
     fields:
       serial: "item.serial"
       site: "item.site"
-  post: []                              # optional metrics computed over all items
+  runMetrics: []                        # optional metrics computed over all items
 ```
 
 - `info` metrics are gauges with value 1 and descriptive labels (standard `_info` pattern). Descriptive attributes belong there, not on every metric.
-- `post` entries can aggregate across items, e.g. `value: "double(size(responses[0].body))"` for a count.
+- `runMetrics` entries can aggregate across items, e.g. `value: "double(size(responses[0].body))"` for a count.
 - Account labels, target labels and job labels are added to every sample. Conflicts: job > target > account > mapping (`settings.mapping.labelConflict: error` turns conflicts into run errors).
 - Empty-string label values are dropped (Prometheus semantics).
 - Label expressions return strings; ints, doubles and bools are converted to their string form, `null` gives an empty (dropped) label. Other types are mapping errors.
@@ -93,7 +93,7 @@ extract:
 Many APIs return values aggregated over a window ("bytes over the last 5 minutes") rather than cumulative counters.
 
 - Default: expose them as **gauges** named explicitly (`meraki_uplink_sent_bytes_5m`). This is honest and simple.
-- Optional reconstruction: `type: counter` with `accumulate: true` sums successive window values into a monotonic counter persisted in the state store. Requires non-overlapping windows (`windowField` or job interval aligned). Counter resets on restart are avoided by persistence; gaps are documented.
+- Optional reconstruction: `type: counter` with `accumulate: true` sums successive window values into a monotonic counter persisted in the state store. Requires non-overlapping windows (`window` or job interval aligned). Counter resets on restart are avoided by persistence; gaps are documented.
 - Native cumulative counters from APIs map directly to `type: counter`.
 
 ## Internal metric model
@@ -168,7 +168,7 @@ type Output interface {
 - Holds the samples of the last successful run of every job instance: a successful run replaces the series of its instance, a failed run keeps them (until `staleAfter`, see above). Content negotiation: Prometheus text format and OpenMetrics, gzip-compressed when the scraper accepts it (`Accept-Encoding`).
 - `HELP` and `TYPE` from the mapping. Metric name conflicts (same name, different type) are rejected at validation.
 
-### `remote_write`
+### `remoteWrite`
 
 - Prometheus remote write 1.0 (protobuf + snappy), HTTP POST.
 - Batching (`maxBatch`, `flushInterval`), bounded queue (`capacity`, drop-oldest with accounting), retries with backoff on 5xx and 429 (respecting `Retry-After`), no retry on 4xx other than 429.
@@ -185,14 +185,14 @@ type Output interface {
 
 ### Implementation notes
 
-- **Push engine** (`internal/output/push`), shared by `remote_write` and `otlp`: the queue counts samples, stale markers included; when full, the oldest samples are dropped (`queue_full`). One request is in flight per output, so samples of a series leave in order. A batch is sent when it reaches `maxBatch` or when its oldest sample waited `flushInterval`. Network errors, 5xx and 429 are retried with exponential backoff (1s doubling up to 1m, full jitter), honoring `Retry-After` (capped at 5 minutes); a batch is retried until it succeeds or is pushed out by newer samples, so a slow backend costs memory up to `capacity`, never collection. Other 4xx drop the batch (`rejected`), except when the response mentions out of order, too old or out of bounds samples (`out_of_order`): such a backend refuses the whole request for one of its samples, so the batch is split in halves sent one after the other, a refused half is split further, and the samples refused alone are dropped (`out_of_order`). The spans of a split batch keep their order and stay the batch in flight; after 64 requests for one batch, the spans left are sent once each and dropped if refused. A retryable error during the split retries the current span with the backoff; a split batch can still be pushed out by newer samples during it. On shutdown, `Flush` sends what is queued within the shutdown deadline, without retry delays beyond it.
+- **Push engine** (`internal/output/push`), shared by `remoteWrite` and `otlp`: the queue counts samples, stale markers included; when full, the oldest samples are dropped (`queue_full`). One request is in flight per output, so samples of a series leave in order. A batch is sent when it reaches `maxBatch` or when its oldest sample waited `flushInterval`. Network errors, 5xx and 429 are retried with exponential backoff (1s doubling up to 1m, full jitter), honoring `Retry-After` (capped at 5 minutes); a batch is retried until it succeeds or is pushed out by newer samples, so a slow backend costs memory up to `capacity`, never collection. Other 4xx drop the batch (`rejected`), except when the response mentions out of order, too old or out of bounds samples (`out_of_order`): such a backend refuses the whole request for one of its samples, so the batch is split in halves sent one after the other, a refused half is split further, and the samples refused alone are dropped (`out_of_order`). The spans of a split batch keep their order and stay the batch in flight; after 64 requests for one batch, the spans left are sent once each and dropped if refused. A retryable error during the split retries the current span with the backoff; a split batch can still be pushed out by newer samples during it. On shutdown, `Flush` sends what is queued within the shutdown deadline, without retry delays beyond it.
 - **Disk buffer** ([ADR 0015](../adr/0015-persistent-output-buffer.md)): `spec.queue.disk` keeps the queue of a push output on disk as well. `path` (default `buffer/<output name>` next to the state store, relative to the declaring file otherwise; two outputs never share one), `maxSize` (a size with a binary unit, default `512MiB`, at least `8MiB`) and `maxAge` (default `2h`, at least `1m`). Every `Add` is written to the buffer as one record (the points encoded with `encoding/gob`) before its points join the memory queue; a record is acknowledged once all its points left the queue, delivered or dropped for good. The memory queue is a window of `capacity` points over the buffer: when it is full, or older records wait on disk, the new records stay on disk only, and are loaded oldest first as the memory frees, instead of being dropped (`queue_full`). The buffer is synced and its bounds applied every second: beyond `maxSize` the oldest records are dropped (`buffer_full`), and records older than `maxAge` (since they were queued) are dropped when loaded or when their segment expires (`too_old`), the points of the batch in flight excepted. At start, the records left on disk are queued first. A buffer that cannot be opened, or a write that fails, leaves the output with its memory queue, logged once; the queue goes back to the buffer when a write succeeds again. A reload that removes an output, removes its `disk` block or changes its `path` deletes the buffer no output uses any more, once the outputs started: its segments, checkpoint and lock only (a directory chosen by the user may hold other files), then the directory when it is empty; the log says how many samples were never delivered. The flush of the outputs a reload stops is bounded to 10 seconds, as at shutdown: what it could not send stays in the buffer.
 - **Disk buffer storage** (`internal/output/buffer`, [ADR 0015](../adr/0015-persistent-output-buffer.md)): a directory of append-only segment files of 4 MiB (at most half of the maximum size), named by the sequence of their first record. A record holds an opaque payload compressed with snappy, its time (for the maximum age) and its number of points (for the accounting of drops), behind a CRC-32C. A checkpoint of the last sequence the backend acknowledged is replaced atomically at every sync; a crash replays at most the records acknowledged since the last sync. At open, a record cut short at the end of the last segment is truncated; a corrupt record ends the reading of its segment, which takes no more records. A lock file keeps a second process out. Segments without a record to send are deleted; beyond the maximum size or age, the oldest segments are dropped and their points counted.
 - **External labels** are added to every sample; a label set by the sample wins.
 - **Stale markers** carry the time the series went stale (the run that no longer produced it, or the withdrawal). The output remembers the type and start time of the series it sent, so a marker is a gauge point when the series is unknown (after a restart).
 - **Remote write** sends `Content-Encoding: snappy`, `Content-Type: application/x-protobuf`, `X-Prometheus-Remote-Write-Version: 0.1.0` and `User-Agent: tapyr/<version>`; the time series of a request are sorted by labels with their samples in time order. Metadata (`TYPE`, `HELP`, unit) of every metric family seen is sent in a request of its own on the first send and every 1 minute.
 - **OTLP** groups samples by resource (provider and account of the job instance) and metric name; the instrumentation scope is `github.com/kentrow/tapyr` with the Tapyr version. `service.instance.id` is a random identifier created on first start and kept in the state store (`resourceAttributes` may override it). HTTP: `POST` to the endpoint, with `/v1/metrics` appended when the endpoint has no path; gRPC: `http://` endpoints are plaintext, `https://` use TLS with the system roots. Retryable: HTTP 429, 502, 503, 504 and gRPC `UNAVAILABLE`, `RESOURCE_EXHAUSTED` (with `RetryInfo`); rejected data points of a partial success are counted as `rejected`. The start time of a cumulative sum is the first time the output saw the series in this process, or its earliest timestamp when a source timestamp is older; a restart starts the sums again, which receivers treat as a reset.
-- **Counter reconstruction** (`accumulate: true`): per job instance and series, the store keeps the running total and the last window counted (the `windowField` value, else the sample timestamp). A sample whose window was already counted adds nothing; negative window values are mapping errors. The totals are persisted with the ledger (table `accumulators`) and dropped when the series goes stale or its instance is removed, a counter reset receivers handle.
+- **Counter reconstruction** (`accumulate: true`): per job instance and series, the store keeps the running total and the last window counted (the `window` value, else the sample timestamp). A sample whose window was already counted adds nothing; negative window values are mapping errors. The totals are persisted with the ledger (table `accumulators`) and dropped when the series goes stale or its instance is removed, a counter reset receivers handle.
 
 ### Series per output and limit
 

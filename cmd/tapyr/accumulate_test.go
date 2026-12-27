@@ -29,19 +29,19 @@ func TestAccumulate(t *testing.T) {
 	}))
 	defer api.Close()
 	dir := t.TempDir()
-	config := fmt.Sprintf(`apiVersion: tapyr/v1alpha1
+	config := fmt.Sprintf(`apiVersion: tapyr/v1beta1
 kind: Provider
 metadata: { name: windows, version: 0.1.0 }
 spec:
   baseURL: %q
   auth: { type: none }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Account
 metadata: { name: windows }
 spec: { provider: windows }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Job
 metadata: { name: uplinks }
 spec:
@@ -52,14 +52,14 @@ spec:
     items: response.body
     metrics:
       - { name: uplink_sent_bytes_total, type: counter, value: "double(item.bytes)", accumulate: true,
-          windowField: item.window, labels: { id: item.id } }
+          window: item.window, labels: { id: item.id } }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Output
 metadata: { name: prom }
 spec: { type: prometheus }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Settings
 metadata: { name: windows }
 spec:

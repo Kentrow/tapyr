@@ -15,7 +15,7 @@ type limit struct {
 	provider string
 	name     string
 	id       string // provider/name
-	kind     config.LimitKind
+	kind     config.LimitType
 
 	// rate
 	rate  float64 // tokens per second
@@ -40,7 +40,7 @@ type limit struct {
 
 func compileLimit(provider string, l *config.Limit) (*limit, error) {
 	out := &limit{
-		provider: provider, name: string(l.Name), id: provider + "/" + string(l.Name), kind: l.Kind,
+		provider: provider, name: string(l.Name), id: provider + "/" + string(l.Name), kind: l.Type,
 		initialMax: l.InitialMax, sync: l.Sync, scope: []string{"instance"}, authRequests: "include",
 	}
 	if l.Scope != nil && len(l.Scope.By) > 0 {
@@ -52,7 +52,7 @@ func compileLimit(provider string, l *config.Limit) (*limit, error) {
 			out.authRequests = a.AuthRequests
 		}
 	}
-	switch l.Kind {
+	switch l.Type {
 	case config.LimitRate:
 		out.rate = l.Rate.PerSecond()
 		out.burst = float64(l.Burst)

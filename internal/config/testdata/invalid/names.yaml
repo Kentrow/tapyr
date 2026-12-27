@@ -1,4 +1,4 @@
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Provider
 metadata:
   name: Example_Provider
@@ -9,5 +9,5 @@ spec:
     - name: base-url
   limits:
     - name: this-limit-name-is-definitely-much-longer-than-sixty-three-characters
-      kind: concurrency
+      type: concurrency
       max: 2

@@ -19,23 +19,23 @@ import (
 // tokenPackage is a provider package with OAuth2 client credentials, served
 // by its simulator.
 var tokenPackage = map[string]string{
-	"provider.yaml": `apiVersion: tapyr/v1alpha1
+	"provider.yaml": `apiVersion: tapyr/v1beta1
 kind: Provider
 metadata: { name: token-sim, version: 0.1.0 }
 spec:
-  baseURL: '{{ .params.baseURL | default "http://127.0.0.1:1/api" }}'
-  params: [{ name: baseURL }]
+  baseURL: '{baseURL}'
+  params: [{ name: baseURL, default: "http://127.0.0.1:1/api" }]
   secrets: [{ name: clientSecret, required: true }]
   auth:
-    type: oauth2_client_credentials
+    type: oauth2ClientCredentials
     oauth2ClientCredentials:
-      tokenURL: '{{ .params.baseURL | default "http://127.0.0.1:1/api" }}/oauth/token'
+      tokenURL: '{baseURL}/oauth/token'
       clientId: tapyr
       clientSecret: { secret: clientSecret }
   limits:
-    - { name: daily, kind: quota, max: 5000, window: { period: day }, scope: { by: [account] } }
+    - { name: daily, type: quota, max: 5000, window: { period: day }, scope: { by: [account] } }
 `,
-	"templates/items.yaml": `apiVersion: tapyr/v1alpha1
+	"templates/items.yaml": `apiVersion: tapyr/v1beta1
 kind: JobTemplate
 metadata: { name: token-sim-items }
 spec:
@@ -46,7 +46,7 @@ spec:
     items: response.body
     metrics: [{ name: token_sim_item_up, value: "1.0", labels: { id: item.id } }]
 `,
-	"sim/sim.yaml": `apiVersion: tapyr/v1alpha1
+	"sim/sim.yaml": `apiVersion: tapyr/v1beta1
 kind: Simulation
 metadata: { name: token-sim }
 spec:
@@ -80,7 +80,7 @@ func TestOAuth2AgainstSimulator(t *testing.T) {
 	simAddr, stopSim := backgroundWith(t, nil, clk, "sim", "--provider", "token-sim", "--provider-path", filepath.Join(dir, "providers"))
 
 	dbPath := filepath.Join(dir, "tapyr.db")
-	config := fmt.Sprintf(`apiVersion: tapyr/v1alpha1
+	config := fmt.Sprintf(`apiVersion: tapyr/v1beta1
 kind: Account
 metadata: { name: acme }
 spec:
@@ -88,17 +88,17 @@ spec:
   params: { baseURL: "http://%s/api" }
   secrets: { clientSecret: { env: TAPYR_ACME_CLIENT_SECRET } }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Job
 metadata: { name: items }
 spec: { account: acme, template: token-sim-items }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Output
 metadata: { name: prom }
 spec: { type: prometheus }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Settings
 metadata: { name: tokens }
 spec:

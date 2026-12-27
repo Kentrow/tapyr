@@ -27,7 +27,7 @@ type debugCaptures struct {
 
 	mu       sync.Mutex
 	enabled  bool
-	maxBody  int
+	maxBody  int64
 	captures map[string]*api.Debug // by instance
 	order    []string              // instances, oldest capture first
 }
@@ -38,7 +38,7 @@ func newDebugCaptures(redact func(string) string) *debugCaptures {
 
 // configure applies the debug settings of a configuration; disabling the
 // endpoint drops the captures.
-func (d *debugCaptures) configure(enabled bool, maxBody int) {
+func (d *debugCaptures) configure(enabled bool, maxBody int64) {
 	d.mu.Lock()
 	defer d.mu.Unlock()
 	d.enabled, d.maxBody = enabled, maxBody
@@ -85,7 +85,7 @@ func (d *debugCaptures) keep(job *runtime.Job, runID string, at time.Time, resul
 			}
 		}
 		text := d.redact(body)
-		if maxBody > 0 && len(text) > maxBody {
+		if maxBody > 0 && int64(len(text)) > maxBody {
 			text, p.Truncated = text[:maxBody], true
 		}
 		p.Body = text

@@ -1,4 +1,4 @@
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Provider
 metadata: { name: templated, version: 0.1.0 }
 spec:
@@ -8,7 +8,7 @@ spec:
     headers:
       X-Region: "{{ .params.region"
   auth:
-    type: session_login
+    type: sessionLogin
     sessionLogin:
       request:
         path: /login

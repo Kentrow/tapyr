@@ -430,7 +430,7 @@ func (c *compiler) compileProvider(p *config.Provider) {
 			c.errorf(p.Source, []string{"spec", "auth", "plugin"}, "%v", err)
 		}
 		for _, name := range refs {
-			if !slices.ContainsFunc(spec.Secrets, func(ps config.ParamSpec) bool { return string(ps.Name) == name }) {
+			if !slices.ContainsFunc(spec.Secrets, func(s config.SecretSpec) bool { return string(s.Name) == name }) {
 				c.errorf(p.Source, []string{"spec", "auth", "plugin", "config"}, "secret %q is not declared in spec.secrets", name)
 			}
 		}
@@ -489,7 +489,7 @@ func (c *compiler) compileDefinition(src *config.Source, d *config.JobDefinition
 
 // accountOnlySecrets returns the secrets of a provider that its targets
 // cannot override: the client and the refresh token of an
-// oauth2_authorization_code account, whose token pair is stored per account
+// oauth2AuthorizationCode account, whose token pair is stored per account
 // (ADR 0016).
 func accountOnlySecrets(p *config.Provider) []string {
 	o := p.Spec.Auth.OAuth2AuthorizationCode
@@ -507,7 +507,7 @@ func accountOnlySecrets(p *config.Provider) []string {
 }
 
 // credentialSecrets returns the secrets that identify a credential: all of
-// them, except the bootstrap refresh token of oauth2_authorization_code,
+// them, except the bootstrap refresh token of oauth2AuthorizationCode,
 // which a new tapyr auth login replaces for the same client and person.
 func credentialSecrets(p *config.Provider, secrets auth.Secrets) auth.Secrets {
 	o := p.Spec.Auth.OAuth2AuthorizationCode
@@ -542,38 +542,21 @@ func (c *compiler) compileAccount(a *config.Account) *accountData {
 		if t.Name != "" {
 			tokens = []string{"spec", "targets", strconv.Itoa(i)}
 		}
-		td := &targetData{name: string(t.Name), params: map[string]string{}, headers: map[string]string{}, labels: t.Labels}
-		for k, v := range a.Spec.Params {
-			td.params[k] = v
-		}
-		for k, v := range t.Params {
-			td.params[k] = v
-		}
+		td := &targetData{name: string(t.Name), params: p.ParamValues(a.Spec.Params, t.Params), headers: map[string]string{}, labels: t.Labels}
 		td.info = map[string]any{"name": string(t.Name), "labels": orEmpty(t.Labels), "params": td.params}
 		failed := false
-		render := func(field, text string) string {
-			out, err := config.RenderTemplate(field, text, td.params)
-			if err != nil {
-				c.errorf(a.Source, tokens, "provider %s, %s: %v", p.Metadata.Name, field, err)
-				failed = true
-			}
-			return out
-		}
-		raw := render("baseURL", string(p.Spec.BaseURL))
-		if !failed {
-			u, err := url.Parse(raw)
-			if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" {
-				c.errorf(a.Source, tokens,
-					"provider %s, baseURL: %q is not an absolute http or https URL (check the account params)", p.Metadata.Name, raw)
-				failed = true
-			} else {
-				u.Path = strings.TrimSuffix(u.Path, "/")
-				td.baseURL = u
-			}
+		raw := p.Spec.BaseURL.Expand(td.params)
+		if u, err := url.Parse(raw); err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" {
+			c.errorf(a.Source, tokens,
+				"provider %s, baseURL: %q is not an absolute http or https URL (check the account params)", p.Metadata.Name, raw)
+			failed = true
+		} else {
+			u.Path = strings.TrimSuffix(u.Path, "/")
+			td.baseURL = u
 		}
 		if d := p.Spec.Defaults; d != nil {
 			for _, k := range sortedKeys(d.Headers) {
-				td.headers[k] = render("defaults.headers."+k, string(d.Headers[k]))
+				td.headers[k] = d.Headers[k].Expand(td.params)
 			}
 		}
 		for _, k := range accountOnlySecrets(p) {
@@ -710,7 +693,7 @@ func (c *compiler) compileJob(j *config.Job) {
 		Account:       string(acc.Metadata.Name),
 		Provider:      string(p.Metadata.Name),
 		Implicit:      c.implicit[string(j.Metadata.Name)],
-		Role:          def.Role,
+		Role:          def.Role(),
 		Interval:      spec.Interval.Std(),
 		StaleAfter:    spec.StaleAfter.Std(),
 		Priority:      spec.Priority,
@@ -719,16 +702,13 @@ func (c *compiler) compileJob(j *config.Job) {
 		RateLimited:   c.limited[p.Metadata.Name],
 		RedirectHosts: redirectHosts(p.Spec.Redirects),
 		AccountInfo: map[string]any{
-			"name": string(acc.Metadata.Name), "labels": orEmpty(acc.Spec.Labels), "params": orEmpty(acc.Spec.Params),
+			"name": string(acc.Metadata.Name), "labels": orEmpty(acc.Spec.Labels), "params": p.ParamValues(acc.Spec.Params, nil),
 		},
 		Limits: mapping.Limits{
 			MaxItems:      c.graph.Settings.Mapping.MaxItemsPerRun,
 			MaxSamples:    c.graph.Settings.Mapping.MaxSamplesPerRun,
 			LabelConflict: c.graph.Settings.Mapping.LabelConflict,
 		},
-	}
-	if model.Role == "" {
-		model.Role = config.RoleMetrics
 	}
 	for _, o := range spec.Outputs {
 		model.Outputs = append(model.Outputs, string(o))

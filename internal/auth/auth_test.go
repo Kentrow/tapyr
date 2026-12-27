@@ -64,7 +64,7 @@ func TestNew(t *testing.T) {
 		{
 			name:    "token types come later",
 			auth:    &config.Auth{Type: config.AuthSessionLogin, SessionLogin: &config.SessionLogin{}},
-			wantErr: "auth type not supported yet: session_login",
+			wantErr: "auth type not supported yet: sessionLogin",
 		},
 	}
 	for _, tt := range tests {

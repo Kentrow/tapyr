@@ -12,21 +12,21 @@ import (
 // declaring file.
 func TestDiskBuffer(t *testing.T) {
 	dir := t.TempDir()
-	conf := `apiVersion: tapyr/v1alpha1
+	conf := `apiVersion: tapyr/v1beta1
 kind: Settings
 metadata: { name: default }
 spec:
   state: { path: ./state/tapyr.db }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Output
 metadata: { name: vm }
 spec:
-  type: remote_write
+  type: remoteWrite
   remoteWrite: { url: "http://vm:8428/api/v1/write" }
   queue: { disk: {} }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Output
 metadata: { name: collector }
 spec:
@@ -34,7 +34,7 @@ spec:
   otlp: { endpoint: "http://collector:4318" }
   queue: { disk: { path: ./spool, maxSize: 2GiB, maxAge: 24h } }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Output
 metadata: { name: memory-only }
 spec:

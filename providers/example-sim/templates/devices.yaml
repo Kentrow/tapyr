@@ -1,4 +1,4 @@
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: JobTemplate
 metadata:
   name: example-sim-devices
@@ -9,7 +9,7 @@ spec:
   request:
     path: /devices
   pagination:
-    type: link_header
+    type: linkHeader
     linkHeader:
       pageSizeParam: perPage
       pageSize: 2
@@ -47,7 +47,7 @@ spec:
           name: item.name.lower()
           model: item.model
           firmware: "default(item.firmware, '')"
-    post:
+    runMetrics:
       - name: example_devices
         help: Devices returned by the API in the last run
         value: "double(size(responses.map(r, r.body).flatten()))"

@@ -480,7 +480,7 @@ func lintTightConsumption(limits []config.Limit, sc *config.Scenario) []string {
 	var problems []string
 	maxes := map[string]int64{}
 	for _, l := range limits {
-		if l.Kind != config.LimitQuota || l.Max == nil {
+		if l.Type != config.LimitQuota || l.Max == nil {
 			continue
 		}
 		maxes[string(l.Name)] = l.Max.Value
@@ -503,7 +503,7 @@ func lintTightConsumption(limits []config.Limit, sc *config.Scenario) []string {
 		if d := st.For.Std(); d > 0 && d < window {
 			window = d
 		}
-		spent := ec.RatePerHour * window.Hours()
+		spent := ec.Rate.Over(window)
 		if quota := maxes[string(ec.Limit)]; quota > 0 && spent >= float64(quota) {
 			problems = append(problems, fmt.Sprintf("scenario quota-tight: step %d: the other client spends %.0f of the %d calls of the %s quota in a window by itself, which leaves Tapyr nothing; keep it below the quota", i+1, spent, quota, ec.Limit))
 		}
@@ -515,7 +515,7 @@ func lintTightConsumption(limits []config.Limit, sc *config.Scenario) []string {
 // limit (31 days for a month), or 0 when the limit is not a quota.
 func quotaWindowBound(limits []config.Limit, name string) time.Duration {
 	for _, l := range limits {
-		if string(l.Name) != name || l.Kind != config.LimitQuota || l.Window == nil {
+		if string(l.Name) != name || l.Type != config.LimitQuota || l.Window == nil {
 			continue
 		}
 		if l.Window.Rolling > 0 {

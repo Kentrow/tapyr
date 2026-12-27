@@ -96,7 +96,7 @@ func ToLabel(v ref.Val) (string, error) {
 	return "", fmt.Errorf("label value must be a string, got %s", typeName(v))
 }
 
-// windowString converts a windowField value: a scalar in its label form, a
+// windowString converts a window value: a scalar in its label form, a
 // timestamp in RFC 3339; null is an error (the window is unknown).
 func windowString(v ref.Val) (string, error) {
 	switch v := v.(type) {

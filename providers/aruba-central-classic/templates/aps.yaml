@@ -1,4 +1,4 @@
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: JobTemplate
 metadata:
   name: aruba-aps
@@ -38,7 +38,7 @@ spec:
           firmware: "default(item.firmware_version, '')"
           group: "default(item.group_name, '')"
           site: "default(item.site, '')"
-    post:
+    runMetrics:
       - name: aruba_aps
         help: Access points of the account
         value: "double(responses[0].body.total)"

@@ -1,4 +1,4 @@
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Simulation
 metadata:
   name: github
@@ -28,7 +28,7 @@ spec:
       documentation_url: https://docs.github.com/rest/overview/rate-limits-for-the-rest-api
   routes:
     - path: /user/repos
-      pagination: link_header
+      pagination: linkHeader
       response: { template: fixtures/repositories.json.tmpl }
     - path: /repos/{owner}/{repo}/actions/runs
       response: { template: fixtures/workflow-runs.json.tmpl }

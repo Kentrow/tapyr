@@ -1,0 +1,29 @@
+# The rules of tapyr/v1beta1 on converted documents: the paths of the
+# errors keep the names of the file.
+apiVersion: tapyr/v1alpha1
+kind: Provider
+metadata: { name: old, version: 0.1.0 }
+spec:
+  baseURL: https://api.example.invalid
+  auth: { type: none }
+  limits:
+    - { name: rate, kind: rate, rate: 10/s, max: 5 }
+---
+apiVersion: tapyr/v1alpha1
+kind: Account
+metadata: { name: a }
+spec: { provider: old }
+---
+apiVersion: tapyr/v1alpha1
+kind: Job
+metadata: { name: job }
+spec:
+  account: a
+  interval: 5m
+  request: { path: /things }
+  extract:
+    items: response.body
+    metrics:
+      - { name: thing_up, value: "1", windowField: item.window }
+    post:
+      - { name: thing_up, type: counter, value: "1" }

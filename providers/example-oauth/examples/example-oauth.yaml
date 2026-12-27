@@ -3,7 +3,7 @@
 #
 #   export TAPYR_LAB_CLIENT_ID=sim-client TAPYR_LAB_CLIENT_SECRET=sim-client-secret
 #   tapyr auth login lab --config example-oauth.yaml --secret-file ./lab-refresh-token
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Account
 metadata: { name: lab }
 spec:
@@ -13,7 +13,7 @@ spec:
     clientSecret: { env: TAPYR_LAB_CLIENT_SECRET }
     refreshToken: { file: ./lab-refresh-token }   # written by tapyr auth login
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Job
 metadata: { name: usage }
 spec: { account: lab, template: example-oauth-usage }

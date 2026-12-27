@@ -26,7 +26,7 @@ func TestArubaCentralRotation(t *testing.T) {
 	simAddr, stopSim := backgroundWith(t, nil, clk, "sim", "--provider", "aruba-central-classic")
 	defer stopSim()
 	dbPath := filepath.Join(dir, "tapyr.db")
-	config := fmt.Sprintf(`apiVersion: tapyr/v1alpha1
+	config := fmt.Sprintf(`apiVersion: tapyr/v1beta1
 kind: Account
 metadata: { name: campus }
 spec:
@@ -37,17 +37,17 @@ spec:
     clientSecret: { env: TAPYR_ARUBA_CLIENT_SECRET }
     refreshToken: { env: TAPYR_ARUBA_REFRESH_TOKEN }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Job
 metadata: { name: aps }
 spec: { account: campus, template: aruba-aps, interval: 15m }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Output
 metadata: { name: prom }
 spec: { type: prometheus }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Settings
 metadata: { name: aruba }
 spec:

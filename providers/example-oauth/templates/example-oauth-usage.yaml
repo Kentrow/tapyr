@@ -1,6 +1,6 @@
 # The usage of the user (GET /users/{id}/usage): storage, and the items of
 # each project.
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: JobTemplate
 metadata:
   name: example-oauth-usage
@@ -27,7 +27,7 @@ spec:
       - name: example_oauth_project_info
         help: Descriptive attributes of a project
         labels: { user_id: vars.userId, project_id: item.id, name: item.name }
-    post:
+    runMetrics:
       - name: example_oauth_storage_used_bytes
         help: Storage used by the user
         unit: bytes

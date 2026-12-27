@@ -569,7 +569,7 @@ func describeLimit(b *api.Budget, cfg *config.Config) {
 			}
 			b.Description = l.Description
 			if l.Source != nil {
-				b.Source = &api.LimitSource{Kind: l.Source.Kind, URL: l.Source.URL, Date: l.Source.Date}
+				b.Source = &api.LimitSource{Kind: l.Source.Type, URL: l.Source.URL, Date: l.Source.Date}
 			}
 			if l.Window != nil {
 				b.Period = l.Window.Period

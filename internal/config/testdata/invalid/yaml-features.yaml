@@ -1,4 +1,4 @@
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Output
 metadata: { name: tags }
 spec:
@@ -6,7 +6,7 @@ spec:
   externalLabels:
     binary: !!binary aGVsbG8=
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Account
 metadata: { name: unknown-alias }
 spec:

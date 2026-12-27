@@ -1,7 +1,7 @@
 # Simulator of example-oauth: the user and its usage, behind the OAuth 2.0
 # authorization code flow (immediate consent, PKCE, rotating refresh tokens,
 # device code) with 6-hour access tokens. Synthetic data.
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Simulation
 metadata:
   name: example-oauth

@@ -1,0 +1,3 @@
+testdata/invalid/deprecated-semantic.yaml:10:50: spec.limits[0].max: max is not allowed for type rate
+testdata/invalid/deprecated-semantic.yaml:27:52: spec.extract.metrics[0].windowField: window is only allowed with accumulate: true
+testdata/invalid/deprecated-semantic.yaml:29:17: spec.extract.post[0].name: metric "thing_up" is declared as counter here and as gauge at testdata/invalid/deprecated-semantic.yaml:27:17

@@ -1,4 +1,4 @@
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: JobTemplate
 metadata:
   name: example-sim-networks
@@ -8,7 +8,6 @@ spec:
   defaultPriority: low
   # One instance per site; the networks are the inventory of the network
   # devices jobs.
-  role: both
   forEach:
     template: example-sim-sites
     vars:
@@ -19,7 +18,7 @@ spec:
     type: page
     page:
       pageParam: page
-      sizeParam: size
+      pageSizeParam: size
       pageSize: 2
   estimate:
     pagesPerRun: 1

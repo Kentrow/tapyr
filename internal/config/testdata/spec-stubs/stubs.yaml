@@ -1,12 +1,12 @@
 # Minimal documents completing the examples of docs/spec/03-configuration.md,
 # which reference providers and accounts they do not define.
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Provider
 metadata:
   name: teltonika-rutos
   version: 0.0.1
 spec:
-  baseURL: "{{ .params.baseURL }}"
+  baseURL: "{baseURL}"
   params:
     - name: baseURL
       required: true
@@ -16,7 +16,7 @@ spec:
     - name: password
       required: true
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Provider
 metadata:
   name: teltonika-rms
@@ -31,7 +31,7 @@ spec:
     bearer:
       token: { secret: token }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Account
 metadata:
   name: home-rms

@@ -1,22 +1,22 @@
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Provider
 metadata: { name: authcode-missing, version: 0.1.0 }
 spec:
   baseURL: https://api.example.invalid
   secrets: [{ name: clientId }]
   auth:
-    type: oauth2_authorization_code
+    type: oauth2AuthorizationCode
     oauth2AuthorizationCode:
       clientId: { secret: clientId }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Provider
 metadata: { name: authcode-enums, version: 0.1.0 }
 spec:
   baseURL: https://api.example.invalid
   secrets: [{ name: clientId }, { name: refreshToken }]
   auth:
-    type: oauth2_authorization_code
+    type: oauth2AuthorizationCode
     oauth2AuthorizationCode:
       authorizeURL: https://auth.example.invalid/authorize
       tokenURL: https://auth.example.invalid/token

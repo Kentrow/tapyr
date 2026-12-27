@@ -35,7 +35,7 @@ func TestAuthCodeEndToEnd(t *testing.T) {
 	}
 	writeConfig := func(sim string) {
 		t.Helper()
-		config := fmt.Sprintf(`apiVersion: tapyr/v1alpha1
+		config := fmt.Sprintf(`apiVersion: tapyr/v1beta1
 kind: Account
 metadata: { name: home }
 spec:
@@ -46,17 +46,17 @@ spec:
     clientSecret: { env: TAPYR_LAB_CLIENT_SECRET }
     refreshToken: { file: %[2]q }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Job
 metadata: { name: usage }
 spec: { account: home, template: example-oauth-usage }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Output
 metadata: { name: prom }
 spec: { type: prometheus }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Settings
 metadata: { name: e2e }
 spec:

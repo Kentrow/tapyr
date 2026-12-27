@@ -112,12 +112,17 @@ func index[T envelope](c *checker, docs []T) map[string]T {
 func (c *checker) checkProvider(p *Provider) {
 	spec := &p.Spec
 	base := loc(p.Source, "spec")
-	c.checkTemplateField(base.child("baseURL"), string(spec.BaseURL))
-	c.checkUniqueParams(base.child("params"), spec.Params)
-	c.checkUniqueParams(base.child("secrets"), spec.Secrets)
+	c.checkTemplateField(base.child("baseURL"), spec.BaseURL, p)
+	c.checkUniqueNames(base.child("params"), paramNames(spec.Params))
+	c.checkUniqueNames(base.child("secrets"), secretNames(spec.Secrets))
+	for i, ps := range spec.Params {
+		if ps.Required && ps.Default != "" {
+			c.errorf(base.child("params", strconv.Itoa(i), "default"), "a required param has no use for a default: keep one of the two")
+		}
+	}
 	if spec.Defaults != nil {
 		for _, h := range sortedKeys(spec.Defaults.Headers) {
-			c.checkTemplateField(base.child("defaults", "headers", h), string(spec.Defaults.Headers[h]))
+			c.checkTemplateField(base.child("defaults", "headers", h), spec.Defaults.Headers[h], p)
 		}
 	}
 	if spec.Auth != nil {
@@ -151,29 +156,41 @@ func (c *checker) checkProvider(p *Provider) {
 // redirectHostPattern matches a host name, or "*." and a domain.
 var redirectHostPattern = regexp.MustCompile(`^(\*\.)?[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$`)
 
-func (c *checker) checkUniqueParams(a at, params []ParamSpec) {
-	seen := map[Identifier]bool{}
-	for i, p := range params {
-		if seen[p.Name] {
-			c.errorf(a.child(strconv.Itoa(i), "name"), "duplicate name %q", p.Name)
+func (c *checker) checkUniqueNames(a at, names []string) {
+	seen := map[string]bool{}
+	for i, name := range names {
+		if seen[name] {
+			c.errorf(a.child(strconv.Itoa(i), "name"), "duplicate name %q", name)
 		}
-		seen[p.Name] = true
+		seen[name] = true
 	}
 }
 
-func (c *checker) checkTemplateField(a at, text string) {
-	if _, err := parseTemplate(a.src.positions.path(a.tokens), text); err != nil {
-		c.errorf(a, "invalid template: %v", err)
+// checkTemplateField checks that every {param} placeholder has a value for
+// every account: a declared param, required or with a default.
+func (c *checker) checkTemplateField(a at, t Template, p *Provider) {
+	if strings.Contains(string(t), "{{") {
+		c.errorf(a, "Go templates are not supported: use {param} placeholders, and default on the param")
+		return
+	}
+	for _, name := range t.Params() {
+		i := slices.IndexFunc(p.Spec.Params, func(ps ParamSpec) bool { return string(ps.Name) == name })
+		switch {
+		case i < 0:
+			c.errorf(a, "param {%s} is not declared in params%s", name, didYouMean(name, paramNames(p.Spec.Params)))
+		case !p.Spec.Params[i].Required && p.Spec.Params[i].Default == "":
+			c.errorf(a, "param {%s} may have no value: give it a default, or make it required", name)
+		}
 	}
 }
 
 func (c *checker) checkLimit(a at, l *Limit) {
 	forbid := func(set bool, field string) {
 		if set {
-			c.errorf(a.child(field), "%s is not allowed for kind %s", field, l.Kind)
+			c.errorf(a.child(field), "%s is not allowed for type %s", field, l.Type)
 		}
 	}
-	switch l.Kind {
+	switch l.Type {
 	case LimitRate:
 		if l.Rate != nil && l.Rate.Count <= 0 {
 			c.errorf(a.child("rate"), "rate must be greater than zero")
@@ -254,7 +271,7 @@ func (c *checker) checkAuth(a at, auth *Auth, p *Provider) {
 		"plugin":                  auth.Plugin != nil,
 	}
 	for _, block := range sortedKeys(set) {
-		if set[block] && authBlocks[auth.Type] != block {
+		if set[block] && string(auth.Type) != block {
 			c.errorf(a.child(block), "%s is not allowed with auth type %s", block, auth.Type)
 		}
 	}
@@ -281,16 +298,16 @@ func (c *checker) checkAuth(a at, auth *Auth, p *Provider) {
 		secret(a.child("basic", "password"), auth.Basic.Password)
 	case auth.Type == AuthOAuth2ClientCredentials && auth.OAuth2ClientCredentials != nil:
 		o := auth.OAuth2ClientCredentials
-		c.checkTemplateField(a.child("oauth2ClientCredentials", "tokenURL"), string(o.TokenURL))
+		c.checkTemplateField(a.child("oauth2ClientCredentials", "tokenURL"), o.TokenURL, p)
 		secret(a.child("oauth2ClientCredentials", "clientId"), o.ClientID)
 		secret(a.child("oauth2ClientCredentials", "clientSecret"), o.ClientSecret)
 	case auth.Type == AuthOAuth2AuthorizationCode && auth.OAuth2AuthorizationCode != nil:
 		o := auth.OAuth2AuthorizationCode
 		oa := a.child("oauth2AuthorizationCode")
-		c.checkTemplateField(oa.child("authorizeURL"), string(o.AuthorizeURL))
-		c.checkTemplateField(oa.child("tokenURL"), string(o.TokenURL))
-		c.checkTemplateField(oa.child("deviceAuthorizationURL"), string(o.DeviceAuthorizationURL))
-		c.checkTemplateField(oa.child("redirectURL"), string(o.RedirectURL))
+		c.checkTemplateField(oa.child("authorizeURL"), o.AuthorizeURL, p)
+		c.checkTemplateField(oa.child("tokenURL"), o.TokenURL, p)
+		c.checkTemplateField(oa.child("deviceAuthorizationURL"), o.DeviceAuthorizationURL, p)
+		c.checkTemplateField(oa.child("redirectURL"), o.RedirectURL, p)
 		secret(oa.child("clientId"), o.ClientID)
 		if o.ClientSecret != nil {
 			secret(oa.child("clientSecret"), *o.ClientSecret)
@@ -334,7 +351,7 @@ func (c *checker) checkSecretRef(a at, v Value, p *Provider) {
 			return
 		}
 	}
-	c.errorf(a, "secret %q is not declared in provider %q%s", v.Secret, p.Metadata.Name, didYouMean(v.Secret, paramNames(p.Spec.Secrets)))
+	c.errorf(a, "secret %q is not declared in provider %q%s", v.Secret, p.Metadata.Name, didYouMean(v.Secret, secretNames(p.Spec.Secrets)))
 }
 
 func (c *checker) checkPagination(a at, p *Pagination) {
@@ -346,7 +363,7 @@ func (c *checker) checkPagination(a at, p *Pagination) {
 		"expression": p.Expression != nil,
 	}
 	for _, block := range sortedKeys(set) {
-		if set[block] && paginationBlocks[p.Type] != block {
+		if set[block] && string(p.Type) != block {
 			c.errorf(a.child(block), "%s is not allowed with pagination type %s", block, p.Type)
 		}
 	}
@@ -387,8 +404,8 @@ func (c *checker) checkDefinition(base at, d *JobDefinition, p *Provider) {
 			case p != nil && parent.Spec.Provider != p.Metadata.Name:
 				c.errorf(fa.child("template"), "parent template %q belongs to provider %q, not %q",
 					fe.Template, parent.Spec.Provider, p.Metadata.Name)
-			case !roleOrDefault(parent.Spec.Role).producesInventory():
-				c.errorf(fa.child("template"), "parent template %q must have role inventory or both", fe.Template)
+			case !parent.Spec.providesInventory():
+				c.errorf(fa.child("template"), "parent template %q lists no items: it needs extract.inventory", fe.Template)
 			}
 		}
 	}
@@ -411,30 +428,14 @@ func (c *checker) checkDefinition(base at, d *JobDefinition, p *Provider) {
 			c.checkSecretRef(ra.child("body", k), r.Body[k], p)
 		}
 	}
-	role := roleOrDefault(d.Role)
 	if e := d.Extract; e != nil {
 		ea := base.child("extract")
-		if role.producesInventory() && e.Inventory == nil {
-			c.errorf(ea, "role %s requires extract.inventory", role)
-		}
-		if !role.producesInventory() && e.Inventory != nil {
-			c.errorf(ea.child("inventory"), "extract.inventory requires role inventory or both")
-		}
 		c.checkMetrics(ea.child("metrics"), e.Metrics)
-		c.checkMetrics(ea.child("post"), e.Post)
+		c.checkMetrics(ea.child("runMetrics"), e.RunMetrics)
 		for i, m := range e.Info {
 			c.declareMetric(ea.child("info", strconv.Itoa(i), "name"), m.Name, MetricGauge)
 		}
-	} else if role.producesInventory() {
-		c.errorf(base, "role %s requires extract.inventory", role)
 	}
-}
-
-func roleOrDefault(r JobRole) JobRole {
-	if r == "" {
-		return RoleMetrics
-	}
-	return r
 }
 
 func (c *checker) checkMetrics(a at, metrics []Metric) {
@@ -447,8 +448,8 @@ func (c *checker) checkMetrics(a at, metrics []Metric) {
 		if m.Accumulate && typ != MetricCounter {
 			c.errorf(ma.child("accumulate"), "accumulate requires type counter")
 		}
-		if m.WindowField != "" && !m.Accumulate {
-			c.errorf(ma.child("windowField"), "windowField is only allowed with accumulate: true")
+		if m.Window != "" && !m.Accumulate {
+			c.errorf(ma.child("window"), "window is only allowed with accumulate: true")
 		}
 		c.declareMetric(ma.child("name"), m.Name, typ)
 	}
@@ -527,6 +528,9 @@ func (c *checker) checkAccount(acc *Account) {
 		c.errorf(base.child("provider"), "unknown provider %q%s", acc.Spec.Provider, didYouMean(string(acc.Spec.Provider), sortedKeys(c.providers)))
 		return
 	}
+	if b := acc.Spec.Budget; b != nil && b.Share != nil && (b.Share.Fraction() <= 0 || b.Share.Fraction() > 1) {
+		c.errorf(base.child("budget", "share"), "must be more than 0%% and at most 100%%")
+	}
 	targetNames := map[Name]bool{}
 	for i, t := range acc.Spec.Targets {
 		if targetNames[t.Name] {
@@ -536,19 +540,19 @@ func (c *checker) checkAccount(acc *Account) {
 	}
 	type field struct {
 		kind     string // params or secrets
-		declared []ParamSpec
+		declared []SecretSpec
 		account  []string
 		target   func(Target) []string
 	}
 	for _, f := range []field{
-		{"params", p.Spec.Params, sortedKeys(acc.Spec.Params), func(t Target) []string { return sortedKeys(t.Params) }},
+		{"params", paramsAsSpecs(p.Spec.Params), sortedKeys(acc.Spec.Params), func(t Target) []string { return sortedKeys(t.Params) }},
 		{"secrets", p.Spec.Secrets, sortedKeys(acc.Spec.Secrets), func(t Target) []string { return sortedKeys(t.Secrets) }},
 	} {
 		declared := map[string]bool{}
 		for _, d := range f.declared {
 			declared[string(d.Name)] = true
 		}
-		hint := func(k string) string { return didYouMean(k, paramNames(f.declared)) }
+		hint := func(k string) string { return didYouMean(k, secretNames(f.declared)) }
 		singular := strings.TrimSuffix(f.kind, "s")
 		for _, k := range f.account {
 			if !declared[k] {
@@ -630,21 +634,20 @@ func (c *checker) checkJob(j *Job) {
 		case parent.Spec.Account != spec.Account:
 			c.errorf(base.child("forEach", "job"), "parent job %q collects for account %q, not %q",
 				fe.Job, parent.Spec.Account, spec.Account)
-		case !c.jobRole(parent).producesInventory():
-			c.errorf(base.child("forEach", "job"), "parent job %q must have role inventory or both", fe.Job)
+		case !c.definitionOf(parent).providesInventory():
+			c.errorf(base.child("forEach", "job"), "parent job %q lists no items: it needs extract.inventory", fe.Job)
 		}
 	}
 	c.checkDefinition(base, &spec.JobDefinition, p)
 }
 
-// jobRole returns the effective role of a job.
-func (c *checker) jobRole(j *Job) JobRole {
-	if j.Spec.Template != "" {
-		if t, ok := c.templates[string(j.Spec.Template)]; ok {
-			return roleOrDefault(t.Spec.Role)
-		}
+// definitionOf returns the definition of a job: that of its template, or its
+// own.
+func (c *checker) definitionOf(j *Job) *JobDefinition {
+	if t, ok := c.templates[string(j.Spec.Template)]; ok {
+		return &t.Spec.JobDefinition
 	}
-	return roleOrDefault(j.Spec.Role)
+	return &j.Spec.JobDefinition
 }
 
 func (c *checker) checkOutputs() {
@@ -658,7 +661,7 @@ func (c *checker) checkOutputs() {
 			"otlp":        o.Spec.OTLP != nil,
 		}
 		for _, block := range sortedKeys(set) {
-			if set[block] && outputBlocks[o.Spec.Type] != block {
+			if set[block] && string(o.Spec.Type) != block {
 				c.errorf(base.child(block), "%s is not allowed with output type %s", block, o.Spec.Type)
 			}
 		}
@@ -776,7 +779,7 @@ func (c *checker) outputMetrics(output string) []string {
 		for _, m := range e.Info {
 			names[m.Name] = true
 		}
-		for _, m := range e.Post {
+		for _, m := range e.RunMetrics {
 			names[m.Name] = true
 		}
 	}
@@ -940,9 +943,27 @@ func paramNames(specs []ParamSpec) []string {
 	return out
 }
 
+func secretNames(specs []SecretSpec) []string {
+	out := make([]string, 0, len(specs))
+	for _, s := range specs {
+		out = append(out, string(s.Name))
+	}
+	return out
+}
+
+// paramsAsSpecs returns the params as what accounts must provide, without
+// their defaults, to check them like the secrets.
+func paramsAsSpecs(params []ParamSpec) []SecretSpec {
+	out := make([]SecretSpec, 0, len(params))
+	for _, p := range params {
+		out = append(out, SecretSpec{Name: p.Name, Required: p.Required, Description: p.Description})
+	}
+	return out
+}
+
 // described adds the description a provider declares for a param or a
 // secret to the message that asks for it.
-func described(d ParamSpec) string {
+func described(d SecretSpec) string {
 	if d.Description == "" {
 		return ""
 	}

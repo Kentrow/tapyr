@@ -14,7 +14,7 @@ import (
 // enough, for example the one of a DevNet sandbox organization.
 func TestMerakiDashboard(t *testing.T) {
 	secrets := credentials(t, "TAPYR_E2E_MERAKI_API_KEY")
-	config := `apiVersion: tapyr/v1alpha1
+	config := `apiVersion: tapyr/v1beta1
 kind: Account
 metadata: { name: meraki }
 spec:
@@ -26,7 +26,7 @@ spec:
 		"meraki-appliance-uplink-statuses", "meraki-wireless-client-counts",
 	} {
 		config += `---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Job
 metadata: { name: ` + template + ` }
 spec: { account: meraki, template: ` + template + `, interval: 1h }

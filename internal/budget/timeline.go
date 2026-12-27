@@ -96,7 +96,7 @@ func buckets(m map[int64]int64, start time.Time) []Bucket {
 // LimitState describes a rate or concurrency limit for one scope key.
 type LimitState struct {
 	Provider, Limit, Scope string
-	Kind                   config.LimitKind
+	Kind                   config.LimitType
 	// Rate limits: tokens per second, burst and tokens available.
 	Rate, Burst, Tokens float64
 	// Concurrency limits: maximum and requests in flight.

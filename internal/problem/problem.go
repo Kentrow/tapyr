@@ -64,7 +64,7 @@ type Input struct {
 	// Version is the version of the running Tapyr, for the link to the
 	// guide.
 	Version string
-	// LoginSecret, for an oauth2_authorization_code account, is the secret
+	// LoginSecret, for an oauth2AuthorizationCode account, is the secret
 	// that tapyr auth login renews: the action of a re-bootstrap names the
 	// command.
 	LoginSecret string

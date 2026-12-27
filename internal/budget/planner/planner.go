@@ -99,7 +99,7 @@ type ScopePlan struct {
 // Constraint is the limit that set the effective interval of a job.
 type Constraint struct {
 	// Kind is quota or rate.
-	Kind  config.LimitKind
+	Kind  config.LimitType
 	Limit string
 	Key   string
 	// Accounts are the accounts counted in the scope, as in ScopePlan.

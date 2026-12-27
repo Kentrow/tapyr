@@ -240,7 +240,7 @@ func noOutputWarning(cfg *config.Config) string {
 	}
 	return `no Output document: the jobs run and spend quota, but their metrics go nowhere (/metrics answers 404). Add one, for example:
 
-  apiVersion: tapyr/v1alpha1
+  apiVersion: ` + config.APIVersion + `
   kind: Output
   metadata: { name: prometheus }
   spec: { type: prometheus }`

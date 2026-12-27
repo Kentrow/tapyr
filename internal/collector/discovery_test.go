@@ -24,7 +24,7 @@ import (
 	"github.com/kentrow/tapyr/internal/state"
 )
 
-const discoveryConfig = `apiVersion: tapyr/v1alpha1
+const discoveryConfig = `apiVersion: tapyr/v1beta1
 kind: Provider
 metadata: { name: routers, version: 0.1.0 }
 spec:
@@ -32,22 +32,20 @@ spec:
   secrets: [{ name: token, required: true }]
   auth: { type: bearer, bearer: { token: { secret: token } } }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: JobTemplate
 metadata: { name: orgs }
 spec:
   provider: routers
-  role: inventory
   defaultInterval: 1h
   request: { path: /orgs }
   extract: { inventory: { key: item.id, fields: { orgId: item.id, kind: item.kind } } }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: JobTemplate
 metadata: { name: networks }
 spec:
   provider: routers
-  role: both
   defaultInterval: 30m
   forEach: { template: orgs, vars: { orgId: parent.orgId }, filter: "parent.kind != 'lab'" }
   request: { path: "/orgs/{orgId}/networks" }
@@ -55,14 +53,14 @@ spec:
     inventory: { key: item.id, fields: { networkId: item.id } }
     metrics: [{ name: network_up, value: "1.0" }]
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Account
 metadata: { name: fleet }
 spec:
   provider: routers
   secrets: { token: { env: TOKEN } }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Job
 metadata: { name: devices }
 spec:

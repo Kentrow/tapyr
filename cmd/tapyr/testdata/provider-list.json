@@ -219,7 +219,8 @@
         {
           "name": "baseURL",
           "required": false,
-          "description": "Base URL of API v7 (default https://api.thousandeyes.com/v7)"
+          "default": "https://api.thousandeyes.com/v7",
+          "description": "Base URL of API v7"
         },
         {
           "name": "accountGroupId",
@@ -297,7 +298,7 @@
       "name": "example-oauth",
       "version": "0.1.0",
       "displayName": "Example OAuth",
-      "description": "Vendor-neutral example of the oauth2_authorization_code auth type, served by tapyr sim, for development, tests and demos",
+      "description": "Vendor-neutral example of the oauth2AuthorizationCode auth type, served by tapyr sim, for development, tests and demos",
       "docs": "https://github.com/kentrow/tapyr/blob/main/docs/adr/0016-oauth2-authorization-code.md",
       "categories": [
         "example"
@@ -308,28 +309,31 @@
       "tier": "official",
       "validation": {
         "status": "simulator",
-        "notes": "Synthetic data, by design; the reference package of the oauth2_authorization_code auth type"
+        "notes": "Synthetic data, by design; the reference package of the oauth2AuthorizationCode auth type"
       },
       "origin": "builtin",
       "status": "active",
       "readme": "providers/example-oauth/README.md",
       "simulator": true,
-      "auth": "oauth2_authorization_code",
+      "auth": "oauth2AuthorizationCode",
       "params": [
         {
           "name": "baseURL",
           "required": false,
+          "default": "http://127.0.0.1:8081/api/v1",
           "description": "Base URL of the API, for example the address of tapyr sim with /api/v1"
         },
         {
           "name": "oauthBaseURL",
           "required": false,
+          "default": "http://127.0.0.1:8081",
           "description": "Base URL of the OAuth endpoints, for example the address of tapyr sim"
         },
         {
           "name": "redirectURL",
           "required": false,
-          "description": "Redirect URL of the consent; http://127.0.0.1:8085/callback by default"
+          "default": "http://127.0.0.1:8085/callback",
+          "description": "Redirect URL of the consent"
         }
       ],
       "secrets": [
@@ -428,6 +432,7 @@
         {
           "name": "baseURL",
           "required": false,
+          "default": "http://127.0.0.1:8081/api/v1",
           "description": "Base URL of the API, for example the address of tapyr sim"
         }
       ],
@@ -552,7 +557,8 @@
         {
           "name": "baseURL",
           "required": false,
-          "description": "Base URL of the REST API (default https://api.github.com)"
+          "default": "https://api.github.com",
+          "description": "Base URL of the REST API"
         },
         {
           "name": "owner",
@@ -684,6 +690,7 @@
         {
           "name": "baseURL",
           "required": false,
+          "default": "https://api.mist.com",
           "description": "API host of the Mist cloud of the organization: https://api.mist.com (default, Global 01), or a regional one such as https://api.eu.mist.com or https://api.gc1.mist.com (see the README)"
         },
         {
@@ -786,7 +793,8 @@
         {
           "name": "baseURL",
           "required": false,
-          "description": "Base URL of the Dashboard API: https://api.meraki.com/api/v1 (default), or a regional one (api.meraki.ca, api.meraki.cn, api.meraki.in, api.gov-meraki.com)"
+          "default": "https://api.meraki.com/api/v1",
+          "description": "Base URL of the Dashboard API, to change for a regional one (api.meraki.ca, api.meraki.cn, api.meraki.in, api.gov-meraki.com)"
         }
       ],
       "secrets": [
@@ -938,7 +946,8 @@
         {
           "name": "baseURL",
           "required": false,
-          "description": "Base URL of the RMS API (default https://api.rms.teltonika-networks.com)"
+          "default": "https://api.rms.teltonika-networks.com",
+          "description": "Base URL of the RMS API"
         }
       ],
       "secrets": [
@@ -1050,7 +1059,7 @@
       "status": "active",
       "readme": "providers/teltonika-rutos/README.md",
       "simulator": true,
-      "auth": "session_login",
+      "auth": "sessionLogin",
       "params": [
         {
           "name": "baseURL",
@@ -1207,7 +1216,8 @@
         {
           "name": "baseURL",
           "required": false,
-          "description": "API host (default https://api.ui.com)"
+          "default": "https://api.ui.com",
+          "description": "API host"
         }
       ],
       "secrets": [

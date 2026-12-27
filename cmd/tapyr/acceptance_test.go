@@ -41,7 +41,7 @@ func projectionReplanDay(t *testing.T, enabled bool) {
 	defer stopSim()
 
 	dir := t.TempDir()
-	config := fmt.Sprintf(`apiVersion: tapyr/v1alpha1
+	config := fmt.Sprintf(`apiVersion: tapyr/v1beta1
 kind: Account
 metadata: { name: shared }
 spec:
@@ -49,22 +49,22 @@ spec:
   params: { baseURL: "http://%s/api/v1" }
   secrets: { apiKey: { env: TAPYR_SHARED_API_KEY } }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Job
 metadata: { name: devices }
 spec: { account: shared, template: example-sim-devices, interval: 5m, priority: normal }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Job
 metadata: { name: sites }
 spec: { account: shared, template: example-sim-sites, interval: 5m, priority: low }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Output
 metadata: { name: prom }
 spec: { type: prometheus }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Settings
 metadata: { name: shared }
 spec:
@@ -198,7 +198,7 @@ func TestTwentyFourHoursQuotaTight(t *testing.T) {
 	simAddr, stopSim := backgroundWith(t, nil, clk, "sim", "--provider", "example-sim", "--scenario", "quota-tight")
 
 	dir := t.TempDir()
-	config := fmt.Sprintf(`apiVersion: tapyr/v1alpha1
+	config := fmt.Sprintf(`apiVersion: tapyr/v1beta1
 kind: Account
 metadata: { name: tight }
 spec:
@@ -206,22 +206,22 @@ spec:
   params: { baseURL: "http://%s/api/v1" }
   secrets: { apiKey: { env: TAPYR_TIGHT_API_KEY } }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Job
 metadata: { name: tight-devices }
 spec: { account: tight, template: example-sim-devices, interval: 10m, priority: critical }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Job
 metadata: { name: tight-sites }
 spec: { account: tight, template: example-sim-sites, interval: 5m, priority: low }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Output
 metadata: { name: prom }
 spec: { type: prometheus }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Settings
 metadata: { name: tight }
 spec:
@@ -367,7 +367,7 @@ func arubaDay(t *testing.T, scenario string) (routes, refused map[string]int64, 
 	simAddr, stopSim := backgroundWith(t, nil, clk, "sim", "--provider", "aruba-central-classic", "--scenario", scenario)
 
 	dir := t.TempDir()
-	config := fmt.Sprintf(`apiVersion: tapyr/v1alpha1
+	config := fmt.Sprintf(`apiVersion: tapyr/v1beta1
 kind: Account
 metadata: { name: campus }
 spec:
@@ -378,32 +378,32 @@ spec:
     clientSecret: { env: TAPYR_ARUBA_CLIENT_SECRET }
     refreshToken: { env: TAPYR_ARUBA_REFRESH_TOKEN }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Job
 metadata: { name: aps }
 spec: { account: campus, template: aruba-aps, interval: 10m, priority: critical }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Job
 metadata: { name: switches }
 spec: { account: campus, template: aruba-switches, interval: 2m, priority: low }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Job
 metadata: { name: gateways }
 spec: { account: campus, template: aruba-gateways, interval: 2m, priority: low }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Job
 metadata: { name: sites }
 spec: { account: campus, template: aruba-sites, interval: 2m, priority: low }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Output
 metadata: { name: prom }
 spec: { type: prometheus }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Settings
 metadata: { name: aruba }
 spec:

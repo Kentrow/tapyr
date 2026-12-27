@@ -25,6 +25,8 @@ type Package struct {
 	Simulation *Simulation
 	// Scenarios of the simulator, by name.
 	Scenarios map[string]*Scenario
+	// Warnings are non-fatal findings, reported when the package is used.
+	Warnings Diagnostics
 }
 
 // Package file layout.
@@ -52,8 +54,11 @@ func (l *Loader) LoadPackage(fsys fs.FS, dir, display, origin string) (*Package,
 			diags = append(diags, Diagnostic{Pos: Position{File: file}, Message: fileError(err)})
 			return nil, true
 		}
-		docs, d := l.parseDocuments(file, data, map[Kind]bool{allowed: true})
+		docs, deprecated, d := l.parseDocuments(file, data, map[Kind]bool{allowed: true})
 		diags = append(diags, d...)
+		if deprecated && len(pkg.Warnings) == 0 {
+			pkg.Warnings = Diagnostics{deprecationWarning(display)}
+		}
 		return docs, true
 	}
 

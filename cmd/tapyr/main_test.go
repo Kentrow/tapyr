@@ -174,7 +174,7 @@ func TestCLI(t *testing.T) {
 			args:       []string{"validate", "--config", filepath.Join("testdata", "no-output.yaml")},
 			wantCode:   exitOK,
 			wantStdout: []string{"configuration is valid: 1 account, 1 job, 0 outputs"},
-			wantStderr: []string{"warning: no Output document: the jobs run and spend quota, but their metrics go nowhere", "  kind: Output\n  metadata: { name: prometheus }"},
+			wantStderr: []string{"warning: no Output document: the jobs run and spend quota, but their metrics go nowhere", "  apiVersion: tapyr/v1beta1\n  kind: Output\n  metadata: { name: prometheus }"},
 		},
 		{
 			name:       "validate reads TAPYR_CONFIG as a path list",
@@ -246,7 +246,7 @@ func TestCLI(t *testing.T) {
 			name:       "schema prints the combined schema",
 			args:       []string{"schema"},
 			wantCode:   exitOK,
-			wantStdout: []string{`"$id": "https://raw.githubusercontent.com/kentrow/tapyr/main/schemas/v1alpha1/tapyr.json"`},
+			wantStdout: []string{`"$id": "https://raw.githubusercontent.com/kentrow/tapyr/main/schemas/v1beta1/tapyr.json"`},
 		},
 		{
 			name:       "schema of one kind, case-insensitive",

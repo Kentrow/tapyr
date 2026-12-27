@@ -32,7 +32,7 @@ func testRemovedOutput(t *testing.T, disk bool) {
 	path := filepath.Join(dir, "config.yaml")
 	write := func(withSpool bool) {
 		t.Helper()
-		config := fmt.Sprintf(`apiVersion: tapyr/v1alpha1
+		config := fmt.Sprintf(`apiVersion: tapyr/v1beta1
 kind: Account
 metadata: { name: fleet }
 spec:
@@ -40,17 +40,17 @@ spec:
   params: { baseURL: "http://%s/api/v1" }
   secrets: { apiKey: { env: TAPYR_FLEET_API_KEY } }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Job
 metadata: { name: devices }
 spec: { account: fleet, template: example-sim-devices, interval: 1m }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Output
 metadata: { name: prom }
 spec: { type: prometheus }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Settings
 metadata: { name: buffer }
 spec:
@@ -62,11 +62,11 @@ spec:
 		if withSpool {
 			// Nothing listens on port 1: every send fails.
 			config += `---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Output
 metadata: { name: spool }
 spec:
-  type: remote_write
+  type: remoteWrite
   remoteWrite: { url: "http://127.0.0.1:1/api/v1/write" }
   queue: { flushInterval: 1s, disk: {} }
 `

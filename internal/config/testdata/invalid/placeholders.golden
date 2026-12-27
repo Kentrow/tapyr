@@ -1,0 +1,6 @@
+testdata/invalid/placeholders.yaml:5:12: spec.baseURL: param {host} is not declared in params
+testdata/invalid/placeholders.yaml:5:12: spec.baseURL: param {region} may have no value: give it a default, or make it required
+testdata/invalid/placeholders.yaml:8:46: spec.params[1].default: a required param has no use for a default: keep one of the two
+testdata/invalid/placeholders.yaml:11:17: spec.defaults.headers.X-Tenant: param {tenant} is not declared in params
+testdata/invalid/placeholders.yaml:18:71: spec.budget.share: must be more than 0% and at most 100%
+testdata/invalid/placeholders.yaml:23:71: spec.budget.share: must be more than 0% and at most 100%

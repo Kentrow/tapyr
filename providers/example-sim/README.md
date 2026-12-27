@@ -13,7 +13,7 @@ A vendor-neutral example provider, used for development, tests and demos, and th
 | `example-sim-networks` | `GET /sites/{siteId}/networks`, one instance per site (page pagination, 2 items per page) | 30m | 1 per 2 networks of a site | `example_network_info` |
 | `example-sim-network-devices` | `GET /sites/{siteId}/networks/{networkId}/devices`, one instance per network (cursor pagination, 2 items per page, next cursor in `X-Next-Cursor`) | 5m | 1 per 2 devices of a network | `example_network_device_up` |
 
-- `example-sim-sites` is also an inventory (`role: both`, one item per site), `example-sim-networks` fans out over it and is the inventory of `example-sim-network-devices`: a three-level discovery chain. A job using `example-sim-network-devices` alone is enough, the two parents are instantiated implicitly.
+- `example-sim-sites` is also an inventory (one item per site), `example-sim-networks` fans out over it and is the inventory of `example-sim-network-devices`: a three-level discovery chain. A job using `example-sim-network-devices` alone is enough, the two parents are instantiated implicitly.
 - `example_devices` is the number of devices returned by the last run.
 
 ## Auth setup

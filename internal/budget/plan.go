@@ -14,7 +14,7 @@ type PlanScope struct {
 	ID    string
 	Limit string
 	Key   string
-	Kind  config.LimitKind
+	Kind  config.LimitType
 	// PerInstance is true when the scope is partitioned by a variable of
 	// the fan-out: every instance of the job has its own scope key.
 	PerInstance bool

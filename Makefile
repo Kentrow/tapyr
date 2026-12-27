@@ -82,7 +82,7 @@ fmt: ## Format Go code
 
 .PHONY: schema
 schema: ## Regenerate the JSON Schemas in ./schemas and the configuration reference in ./docs/reference from the Go types
-	$(GO) run ./internal/tools/schemagen -out schemas/v1alpha1 -docs docs/reference
+	$(GO) run ./internal/tools/schemagen -out schemas/v1beta1 -docs docs/reference
 
 .PHONY: schema-check
 schema-check: schema ## Fail if the committed JSON Schemas or the configuration reference are out of date

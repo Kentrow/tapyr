@@ -16,7 +16,7 @@ import (
 func TestUI(t *testing.T) {
 	for _, enabled := range []bool{true, false} {
 		dir := t.TempDir()
-		config := "apiVersion: tapyr/v1alpha1\nkind: Settings\nmetadata: { name: ui }\nspec:\n  server: { listen: \"127.0.0.1:0\", ui: { enabled: " +
+		config := "apiVersion: tapyr/v1beta1\nkind: Settings\nmetadata: { name: ui }\nspec:\n  server: { listen: \"127.0.0.1:0\", ui: { enabled: " +
 			map[bool]string{true: "true", false: "false"}[enabled] + " } }\n  state: { path: " + filepath.Join(dir, "tapyr.db") + " }\n"
 		if err := os.WriteFile(filepath.Join(dir, "config.yaml"), []byte(config), 0o600); err != nil {
 			t.Fatal(err)

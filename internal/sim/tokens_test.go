@@ -60,20 +60,20 @@ func TestTokenFlows(t *testing.T) {
 	}{
 		{
 			name: "oauth2 client credentials",
-			auth: `{ type: oauth2_client_credentials, oauth2ClientCredentials: { tokenURL: "http://127.0.0.1/oauth/token", clientId: app, clientSecret: s3cr3t } }`,
+			auth: `{ type: oauth2ClientCredentials, oauth2ClientCredentials: { tokenURL: "http://127.0.0.1/oauth/token", clientId: app, clientSecret: s3cr3t } }`,
 			accept: `  auth: { accept: { clients: [{ clientId: app, clientSecret: s3cr3t }] }, tokenLifetime: 2m }
 `,
 		},
 		{
 			name: "session login with a header",
-			auth: `{ type: session_login, sessionLogin: { request: { path: /login, body: { user: admin, pass: s3cr3t } },
+			auth: `{ type: sessionLogin, sessionLogin: { request: { path: /login, body: { user: admin, pass: s3cr3t } },
 			  token: response.body.data.token, apply: { header: X-Auth, format: "Token {token}" } } }`,
 			accept: `  auth: { accept: { logins: [{ username: admin, password: s3cr3t }] }, tokenLifetime: 2m, loginResponse: login.json }
 `,
 		},
 		{
 			name: "session login with a cookie",
-			auth: `{ type: session_login, sessionLogin: { request: { path: /login, body: { user: admin, pass: s3cr3t } },
+			auth: `{ type: sessionLogin, sessionLogin: { request: { path: /login, body: { user: admin, pass: s3cr3t } },
 			  token: response.body.token, apply: { cookie: sid } } }`,
 			accept: `  auth: { accept: { logins: [{ username: admin, password: s3cr3t }] }, tokenLifetime: 2m }
 `,
@@ -100,7 +100,7 @@ func TestTokenFlows(t *testing.T) {
 			session := auth.Session{Scope: auth.Scope{Account: "acme"}, BaseURL: base, Secrets: auth.Secrets{"x": secret.New("x")}}
 			if o := a.OAuth2ClientCredentials; o != nil {
 				oc := *o
-				oc.TokenURL = "{{ .params.tokenURL }}"
+				oc.TokenURL = "{tokenURL}"
 				a.OAuth2ClientCredentials = &oc
 				session.Vars = map[string]string{"tokenURL": srv.URL + "/oauth/token"}
 			}
@@ -142,7 +142,7 @@ func TestTokenFlows(t *testing.T) {
 }
 
 func TestTokenEndpointRejections(t *testing.T) {
-	p := pkg(t, `{ type: oauth2_client_credentials, oauth2ClientCredentials: { tokenURL: "http://127.0.0.1/oauth/token", clientId: app, clientSecret: s3cr3t } }`,
+	p := pkg(t, `{ type: oauth2ClientCredentials, oauth2ClientCredentials: { tokenURL: "http://127.0.0.1/oauth/token", clientId: app, clientSecret: s3cr3t } }`,
 		"  auth: { accept: { clients: [{ clientId: app, clientSecret: s3cr3t }] } }\n  routes: [{ path: /orgs, response: { file: orgs.json } }]\n",
 		map[string]string{"sim/orgs.json": `[]`})
 	s, err := New(p, Options{})
@@ -166,7 +166,7 @@ func TestTokenEndpointRejections(t *testing.T) {
 			t.Errorf("%s: status %d", form, resp.StatusCode)
 		}
 	}
-	if _, err := New(pkg(t, `{ type: session_login, sessionLogin: { request: { path: /login }, token: response.body.t, apply: { cookie: c } } }`,
+	if _, err := New(pkg(t, `{ type: sessionLogin, sessionLogin: { request: { path: /login }, token: response.body.t, apply: { cookie: c } } }`,
 		"  auth: { loginResponse: missing.json }\n  routes: [{ path: /orgs, response: { file: orgs.json } }]\n",
 		map[string]string{"sim/orgs.json": `[]`}), Options{}); err == nil || !strings.Contains(err.Error(), "login response missing.json") {
 		t.Errorf("missing login response: %v", err)
@@ -177,7 +177,7 @@ func TestTokenEndpointRejections(t *testing.T) {
 // logged out, and Close logs out the last one.
 func TestLogout(t *testing.T) {
 	clk := clock.NewFake(time.Date(2026, time.November, 2, 9, 0, 0, 0, time.UTC))
-	p := pkg(t, `{ type: session_login, sessionLogin: { request: { path: /login, body: { user: admin, pass: s3cr3t } },
+	p := pkg(t, `{ type: sessionLogin, sessionLogin: { request: { path: /login, body: { user: admin, pass: s3cr3t } },
 	  token: response.body.token, expiresIn: "duration(string(response.body.expiresIn) + 's')",
 	  apply: { header: Authorization, format: "Bearer {token}" }, logout: { path: /logout } } }`,
 		"  auth: { accept: { logins: [{ username: admin, password: s3cr3t }] }, tokenLifetime: 2m }\n  routes: [{ path: /orgs, response: { file: orgs.json } }]\n",

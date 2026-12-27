@@ -64,7 +64,7 @@ func writeReference(files map[string][]byte, dir string) error {
 	var index strings.Builder
 	index.WriteString(generatedNotice)
 	index.WriteString("# Configuration reference\n\n")
-	index.WriteString("Every field of every document kind of `tapyr/v1alpha1`, generated from the [JSON Schemas](../../schemas/v1alpha1/) that Tapyr validates configuration files with. The [configuration model](../spec/03-configuration.md) explains the kinds and shows examples. Editors validate and complete configuration files with the combined schema `tapyr.json`, for example with the YAML language server:\n\n")
+	index.WriteString("Every field of every document kind of `tapyr/v1beta1`, generated from the [JSON Schemas](../../schemas/v1beta1/) that Tapyr validates configuration files with. The [configuration model](../spec/03-configuration.md) explains the kinds and shows examples. Editors validate and complete configuration files with the combined schema `tapyr.json`, for example with the YAML language server:\n\n")
 	index.WriteString("```yaml\n# yaml-language-server: $schema=" + config.SchemaBaseURL + config.CombinedSchemaFile + "\n```\n")
 	for _, g := range referenceGroups {
 		fmt.Fprintf(&index, "\n## %s\n\n%s\n\n| Kind | Description |\n|---|---|\n", g.title, g.intro)
@@ -115,7 +115,7 @@ func renderKind(rk referenceKind, file string, root schema) (string, error) {
 	var b strings.Builder
 	b.WriteString(generatedNotice)
 	fmt.Fprintf(&b, "# %s\n\n%s\n\n", title, text(str(root, "description")))
-	fmt.Fprintf(&b, "Schema: [`%s`](../../schemas/v1alpha1/%s). Explanations and examples: [configuration model](../spec/03-configuration.md#%s).\n\n", file, file, rk.spec)
+	fmt.Fprintf(&b, "Schema: [`%s`](../../schemas/v1beta1/%s). Explanations and examples: [configuration model](../spec/03-configuration.md#%s).\n\n", file, file, rk.spec)
 	if err := object(&b, root); err != nil {
 		return "", err
 	}

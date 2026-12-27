@@ -37,12 +37,12 @@ if systemctl is-active -q tapyr; then fail "the service must not start by itself
 
 nohup tapyr sim --provider example-sim >/tmp/sim.log 2>&1 &
 cat >/etc/tapyr/config.yaml <<YAML
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Settings
 metadata: { name: e2e }
 spec: { collection: { jitter: "0%" } }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Account
 metadata: { name: demo }
 spec:
@@ -50,12 +50,12 @@ spec:
   params: { baseURL: "http://127.0.0.1:8081/api/v1" }
   secrets: { apiKey: { env: TAPYR_EXAMPLE_API_KEY } }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Job
 metadata: { name: devices }
 spec: { account: demo, template: example-sim-devices, interval: 1m }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Output
 metadata: { name: prom }
 spec: { type: prometheus }

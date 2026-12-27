@@ -13,7 +13,7 @@ import (
 // (inventory) feeds networks (both, network_up), which feeds devices
 // (device_up); uptime stands alone (up).
 func TestSplitCollected(t *testing.T) {
-	base := `apiVersion: tapyr/v1alpha1
+	base := `apiVersion: tapyr/v1beta1
 kind: Provider
 metadata: { name: routers, version: 0.1.0 }
 spec:
@@ -21,22 +21,20 @@ spec:
   secrets: [{ name: token, required: true }]
   auth: { type: bearer, bearer: { token: { secret: token } } }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: JobTemplate
 metadata: { name: orgs }
 spec:
   provider: routers
-  role: inventory
   defaultInterval: 1h
   request: { path: /orgs }
   extract: { inventory: { key: item.id, fields: { orgId: item.id } } }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: JobTemplate
 metadata: { name: networks }
 spec:
   provider: routers
-  role: both
   defaultInterval: 30m
   forEach: { template: orgs, vars: { orgId: parent.orgId } }
   request: { path: "/orgs/{orgId}/networks" }
@@ -44,14 +42,14 @@ spec:
     inventory: { key: item.id, fields: { networkId: item.id } }
     metrics: [{ name: network_up, value: "1.0" }]
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Account
 metadata: { name: fleet }
 spec:
   provider: routers
   secrets: { token: { env: TOKEN } }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Job
 metadata: { name: devices }
 spec:
@@ -62,7 +60,7 @@ spec:
   extract: { metrics: [{ name: device_up, value: "1.0" }, { name: device_clients, value: "1.0" }] }
   %s
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Job
 metadata: { name: uptime }
 spec:
@@ -72,7 +70,7 @@ spec:
   extract: { metrics: [{ name: up, value: "1.0" }] }
 %s`
 	output := func(name, rules string) string {
-		return "---\napiVersion: tapyr/v1alpha1\nkind: Output\nmetadata: { name: " + name + " }\nspec:\n  type: remote_write\n  remoteWrite: { url: http://127.0.0.1:8428/api/v1/write }\n" + rules
+		return "---\napiVersion: tapyr/v1beta1\nkind: Output\nmetadata: { name: " + name + " }\nspec:\n  type: remoteWrite\n  remoteWrite: { url: http://127.0.0.1:8428/api/v1/write }\n" + rules
 	}
 	dropAll := "  processing: [{ action: drop, sourceLabels: [__name__], regex: \".*\" }]\n"
 	for _, tt := range []struct {
@@ -116,7 +114,7 @@ spec:
 		},
 		{
 			name: "skipUnconsumed false keeps every job",
-			rest: output("vm", dropAll) + "---\napiVersion: tapyr/v1alpha1\nkind: Settings\nmetadata: { name: s }\nspec: { collection: { skipUnconsumed: false } }\n",
+			rest: output("vm", dropAll) + "---\napiVersion: tapyr/v1beta1\nkind: Settings\nmetadata: { name: s }\nspec: { collection: { skipUnconsumed: false } }\n",
 			want: map[string]string{},
 		},
 	} {

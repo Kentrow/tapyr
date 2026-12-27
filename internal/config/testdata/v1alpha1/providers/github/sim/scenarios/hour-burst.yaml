@@ -1,0 +1,13 @@
+apiVersion: tapyr/v1alpha1
+kind: Scenario
+metadata:
+  name: hour-burst
+  description: >-
+    Another client of the same user spends the whole hourly quota at 1h30:
+    GitHub answers 403 until the reset at 2h, and the jobs keep their
+    intervals after it.
+spec:
+  steps:
+    - at: 90m
+      for: 1m
+      externalConsumption: { limit: hourly, ratePerHour: 600000 }

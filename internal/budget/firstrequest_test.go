@@ -75,7 +75,7 @@ func TestFirstRequestWindows(t *testing.T) {
 			start := epoch.Truncate(time.Minute).Add(tt.offset)
 			clk := clock.NewFake(start)
 			e := newEngine(t, clk, `    - name: org
-      kind: quota
+      type: quota
       `+tt.max+`
       window: { period: minute }
       sync: { limitHeader: X-Limit, remainingHeader: X-Remaining, resetHeader: X-Reset }`, "")

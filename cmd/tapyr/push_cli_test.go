@@ -63,7 +63,7 @@ func TestRunPushOutputs(t *testing.T) {
 	defer stopSim()
 
 	dir := t.TempDir()
-	config := fmt.Sprintf(`apiVersion: tapyr/v1alpha1
+	config := fmt.Sprintf(`apiVersion: tapyr/v1beta1
 kind: Account
 metadata: { name: fleet }
 spec:
@@ -71,23 +71,23 @@ spec:
   params: { baseURL: "http://%s/api/v1" }
   secrets: { apiKey: { env: TAPYR_FLEET_API_KEY } }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Job
 metadata: { name: devices }
 spec: { account: fleet, template: example-sim-devices }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Output
 metadata: { name: vm }
 spec:
-  type: remote_write
+  type: remoteWrite
   remoteWrite:
     url: %q
     basicAuth: { username: { env: TAPYR_VM_USER }, password: { env: TAPYR_VM_PASSWORD } }
   queue: { flushInterval: 100ms }
   externalLabels: { tapyr_instance: e2e }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Output
 metadata: { name: otel }
 spec:
@@ -95,7 +95,7 @@ spec:
   otlp: { endpoint: %q, headers: { api-key: { env: TAPYR_OTEL_KEY } } }
   queue: { flushInterval: 100ms }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Settings
 metadata: { name: rw }
 spec:

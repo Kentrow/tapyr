@@ -201,7 +201,7 @@ paths:
       summary: Last raw responses of a job instance and the samples produced
       description: >-
         Only when settings.server.debug.enabled; bodies are redacted and
-        truncated to settings.server.debug.maxBodyBytes. Without instance,
+        truncated to settings.server.debug.maxBodySize. Without instance,
         the most recent capture of the job.
       operationId: getDebugLast
       parameters:
@@ -569,7 +569,7 @@ components:
       required: [name, type, queue, capacity, sent, dropped, series, series_refused, samples_refused, unmeasured_jobs]
       properties:
         name: { type: string }
-        type: { type: string, enum: [prometheus, remote_write, otlp] }
+        type: { type: string, enum: [prometheus, remoteWrite, otlp] }
         queue: { type: integer }
         capacity: { type: integer }
         sent: { type: integer }

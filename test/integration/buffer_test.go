@@ -31,7 +31,7 @@ func TestDiskBufferOutage(t *testing.T) {
 	var simLogs bytes.Buffer
 	start(t, &simLogs, nil, "sim", "--provider", "example-sim", "--listen", simAddr)
 	path := filepath.Join(dir, "config.yaml")
-	cfg := fmt.Sprintf(`apiVersion: tapyr/v1alpha1
+	cfg := fmt.Sprintf(`apiVersion: tapyr/v1beta1
 kind: Account
 metadata: { name: it }
 spec:
@@ -39,21 +39,21 @@ spec:
   params: { baseURL: "http://%s/api/v1" }
   secrets: { apiKey: { env: TAPYR_IT_API_KEY } }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Job
 metadata: { name: devices }
 spec: { account: it, template: example-sim-devices, interval: 10s }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Output
 metadata: { name: vm }
 spec:
-  type: remote_write
+  type: remoteWrite
   remoteWrite: { url: "http://%s/api/v1/write" }
   externalLabels: { tapyr_run: %q }
   queue: { flushInterval: 1s, disk: {} }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Settings
 metadata: { name: it }
 spec:

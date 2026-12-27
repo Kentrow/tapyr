@@ -1,4 +1,4 @@
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Provider
 metadata:
   name: cisco-thousandeyes
@@ -16,10 +16,11 @@ metadata:
       (thousandeyes-sdk-python 7.0.110, the paths and fields of their
       generated docs); not run against a real ThousandEyes account yet
 spec:
-  baseURL: '{{ .params.baseURL | default "https://api.thousandeyes.com/v7" | trimSuffix "/" }}'
+  baseURL: '{baseURL}'
   params:
     - name: baseURL
-      description: Base URL of API v7 (default https://api.thousandeyes.com/v7)
+      default: https://api.thousandeyes.com/v7
+      description: Base URL of API v7
     - name: accountGroupId
       description: >-
         Account group to read (the aid parameter); without it, the default
@@ -47,10 +48,10 @@ spec:
         the limit header. The reset header keeps the window on the one of
         the API (spec 04, Header sync).
       source:
-        kind: vendor-docs
+        type: vendor-docs
         url: https://developer.cisco.com/docs/thousandeyes/rate-limits/
         date: 2026-11
-      kind: quota
+      type: quota
       max: auto
       initialMax: 240
       window: { period: minute, timezone: UTC }

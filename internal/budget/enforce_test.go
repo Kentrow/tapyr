@@ -13,9 +13,9 @@ import (
 
 func TestCheckEnforcer(t *testing.T) {
 	clk := clock.NewFake(epoch)
-	e := newEngine(t, clk, `    - { name: rate, kind: rate, rate: 2/s, burst: 2, scope: { by: [credential] } }
-    - { name: conc, kind: concurrency, max: 1, scope: { by: [credential] } }
-    - { name: daily, kind: quota, max: 3, window: { period: day }, scope: { by: [credential] } }`, "")
+	e := newEngine(t, clk, `    - { name: rate, type: rate, rate: 2/s, burst: 2, scope: { by: [credential] } }
+    - { name: conc, type: concurrency, max: 1, scope: { by: [credential] } }
+    - { name: daily, type: quota, max: 3, window: { period: day }, scope: { by: [credential] } }`, "")
 	d := Descriptor{Provider: "p", Credential: "k", Endpoint: "/x"}
 
 	release, refused := e.Check(d)
@@ -59,7 +59,7 @@ func TestCheckEnforcer(t *testing.T) {
 
 func TestRollingConsume(t *testing.T) {
 	clk := clock.NewFake(epoch)
-	e := newEngine(t, clk, "    - { name: hourly, kind: quota, max: 10, window: { rolling: 1h } }", "")
+	e := newEngine(t, clk, "    - { name: hourly, type: quota, max: 10, window: { rolling: 1h } }", "")
 	d := desc("a")
 	reserve(t, e, d).Done(Outcome{})
 	e.Consume("p", "hourly", 4)
@@ -73,9 +73,9 @@ func TestRollingConsume(t *testing.T) {
 
 func TestQuotaWindowStart(t *testing.T) {
 	clk := clock.NewFake(epoch.Add(90 * time.Second))
-	e := newEngine(t, clk, `    - { name: minute, kind: quota, max: 20, window: { period: minute }, scope: { by: [credential] } }
-    - { name: hourly, kind: quota, max: 10, window: { rolling: 1h } }
-    - { name: rate, kind: rate, rate: 2/s }`, "")
+	e := newEngine(t, clk, `    - { name: minute, type: quota, max: 20, window: { period: minute }, scope: { by: [credential] } }
+    - { name: hourly, type: quota, max: 10, window: { rolling: 1h } }
+    - { name: rate, type: rate, rate: 2/s }`, "")
 	if got := e.QuotaWindowStart("p", "minute"); !got.IsZero() {
 		t.Fatalf("before any request: %s", got)
 	}
@@ -102,11 +102,11 @@ func TestQuotaWindowStart(t *testing.T) {
 
 func TestPlanScopes(t *testing.T) {
 	clk := clock.NewFake(epoch)
-	e := newEngine(t, clk, `    - { name: org-rate, kind: rate, rate: 10/s, scope: { by: [account, "var:orgId"] }, appliesTo: { requestsWithVar: orgId } }
-    - { name: rate, kind: rate, rate: 100/s }
-    - { name: conc, kind: concurrency, max: 2 }
-    - { name: daily, kind: quota, max: 1000, window: { period: day }, scope: { by: [account] } }
-    - { name: hourly, kind: quota, max: 100, window: { rolling: 1h } }`, "")
+	e := newEngine(t, clk, `    - { name: org-rate, type: rate, rate: 10/s, scope: { by: [account, "var:orgId"] }, appliesTo: { requestsWithVar: orgId } }
+    - { name: rate, type: rate, rate: 100/s }
+    - { name: conc, type: concurrency, max: 2 }
+    - { name: daily, type: quota, max: 1000, window: { period: day }, scope: { by: [account] } }
+    - { name: hourly, type: quota, max: 100, window: { rolling: 1h } }`, "")
 	scopes := e.PlanScopes(Descriptor{Provider: "p", Account: "b", Endpoint: "/orgs/{orgId}/devices"}, []string{"orgId"})
 	byLimit := map[string]PlanScope{}
 	for _, s := range scopes {
@@ -132,12 +132,12 @@ func TestPlanScopes(t *testing.T) {
 
 func TestScaledRates(t *testing.T) {
 	clk := clock.NewFake(epoch)
-	e := newEngine(t, clk, `    - { name: rate, kind: rate, rate: 4/s, burst: 8, scope: { by: [account] } }
-    - { name: conc, kind: concurrency, max: 4, scope: { by: [account] } }`, `---
-apiVersion: tapyr/v1alpha1
+	e := newEngine(t, clk, `    - { name: rate, type: rate, rate: 4/s, burst: 8, scope: { by: [account] } }
+    - { name: conc, type: concurrency, max: 4, scope: { by: [account] } }`, `---
+apiVersion: tapyr/v1beta1
 kind: Account
 metadata: { name: scaled }
-spec: { provider: p, budget: { share: 0.5, scaleRates: true } }
+spec: { provider: p, budget: { share: 50%, scaleRates: true } }
 `)
 	d := desc("scaled")
 	r1, r2 := reserve(t, e, d), reserve(t, e, d)
@@ -164,7 +164,7 @@ spec: { provider: p, budget: { share: 0.5, scaleRates: true } }
 func TestLimitLearnedAndErrors(t *testing.T) {
 	clk := clock.NewFake(epoch)
 	e := newEngine(t, clk, `    - name: daily
-      kind: quota
+      type: quota
       max: 100
       window: { period: day }
       sync: { limitHeader: X-Limit }`, "")

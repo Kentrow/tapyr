@@ -1,4 +1,4 @@
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Scenario
 metadata:
   name: bad-day
@@ -12,7 +12,7 @@ spec:
       latency: { p50: 600ms, p99: 4s }
     - at: 2h
       for: 30m
-      errors: { routes: ["/organizations/*/**"], status: 502, ratio: 0.25 }
+      errors: { routes: ["/organizations/*/**"], status: 502, ratio: 25% }
     - at: 4h
       for: 10m
       outage: true

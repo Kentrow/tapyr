@@ -4,11 +4,11 @@
 
 An API family: base URL, auth, pagination, error semantics and rate limits.
 
-Schema: [`provider.json`](../../schemas/v1alpha1/provider.json). Explanations and examples: [configuration model](../spec/03-configuration.md#provider).
+Schema: [`provider.json`](../../schemas/v1beta1/provider.json). Explanations and examples: [configuration model](../spec/03-configuration.md#provider).
 
 | Field | Type | Required | Description |
 |---|---|---|---|
-| `apiVersion` | `tapyr/v1alpha1` | yes | Version of the configuration format. |
+| `apiVersion` | `tapyr/v1beta1` | yes | Version of the configuration format. |
 | `kind` | `Provider` | yes | Kind of the document. |
 | `metadata` | [ProviderMeta](#providermeta) | yes | Name and description of the document. |
 | `spec` | [ProviderSpec](#providerspec) | yes | Specification of the document. |
@@ -36,14 +36,14 @@ ProviderSpec is the specification of a Provider.
 | Field | Type | Required | Description |
 |---|---|---|---|
 | `auth` | [Auth](#auth) |  | Auth applied to every request. Defaults to type none. |
-| `baseURL` | [Template](#template) | yes | `baseURL` of the API. Template evaluated per account and target, for example {{ .params.baseURL \| default "https://api.example.com/v1" }}. |
+| `baseURL` | [Template](#template) | yes | `baseURL` of the API, with {param} placeholders resolved per account and target, for example {baseURL} or https://{region}.api.example.com/v1. |
 | `defaults` | [RequestDefaults](#requestdefaults) |  | Defaults applied to every request. |
 | `errors` | [ErrorSemantics](#errorsemantics) |  | Errors declares how the API signals rate limiting, authentication failures and retryable errors. |
 | `limits` | list of [Limit](#limit) |  | Limits declares every rate limit, concurrency limit and quota of the API. |
 | `pagination` | [Pagination](#pagination) |  | Pagination used by job templates that do not override it. |
-| `params` | list of [ParamSpec](#paramspec) |  | Params an Account may or must provide. |
+| `params` | list of [ParamSpec](#paramspec) |  | Params an Account or a target may or must provide, or their defaults. |
 | `redirects` | [Redirects](#redirects) |  | Redirects lists the other hosts a response may redirect requests to. Redirects to another host are not followed otherwise: credentials only go to the base URL and to these hosts. |
-| `secrets` | list of [ParamSpec](#paramspec) |  | Secrets an Account may or must provide. |
+| `secrets` | list of [SecretSpec](#secretspec) |  | Secrets an Account may or must provide. |
 
 ## Name
 
@@ -69,23 +69,23 @@ Auth configures authentication.
 | `basic` | [BasicAuth](#basicauth) |  | Basic sends HTTP basic credentials (type basic). |
 | `bearer` | [BearerAuth](#bearerauth) |  | Bearer sends Authorization: Bearer &lt;token&gt; (type bearer). |
 | `header` | [HeaderAuth](#headerauth) |  | Header sends a static value in a header (type header). |
-| `oauth2AuthorizationCode` | [OAuth2AuthorizationCode](#oauth2authorizationcode) |  | `oauth2AuthorizationCode` renews tokens from a refresh token obtained once with tapyr auth login (type oauth2\_authorization\_code). |
-| `oauth2ClientCredentials` | [OAuth2ClientCredentials](#oauth2clientcredentials) |  | `oauth2ClientCredentials` obtains tokens with the OAuth 2.0 client credentials grant (type oauth2\_client\_credentials). |
+| `oauth2AuthorizationCode` | [OAuth2AuthorizationCode](#oauth2authorizationcode) |  | `oauth2AuthorizationCode` renews tokens from a refresh token obtained once with tapyr auth login (type oauth2AuthorizationCode). |
+| `oauth2ClientCredentials` | [OAuth2ClientCredentials](#oauth2clientcredentials) |  | `oauth2ClientCredentials` obtains tokens with the OAuth 2.0 client credentials grant (type oauth2ClientCredentials). |
 | `plugin` | [PluginAuth](#pluginauth) |  | Plugin delegates to a Go auth plugin (type plugin). |
-| `sessionLogin` | [SessionLogin](#sessionlogin) |  | `sessionLogin` posts credentials to obtain a session token (type session\_login). |
-| `type` | string | yes | Type of authentication. One of `none`, `header`, `bearer`, `basic`, `oauth2_client_credentials`, `oauth2_authorization_code`, `session_login`, `plugin`. |
+| `sessionLogin` | [SessionLogin](#sessionlogin) |  | `sessionLogin` posts credentials to obtain a session token (type sessionLogin). |
+| `type` | string | yes | Type of authentication. One of `none`, `header`, `bearer`, `basic`, `oauth2ClientCredentials`, `oauth2AuthorizationCode`, `sessionLogin`, `plugin`. |
 
 - When `type` is `basic`: `basic` is required.
 - When `type` is `bearer`: `bearer` is required.
 - When `type` is `header`: `header` is required.
-- When `type` is `oauth2_authorization_code`: `oauth2AuthorizationCode` is required.
-- When `type` is `oauth2_client_credentials`: `oauth2ClientCredentials` is required.
+- When `type` is `oauth2AuthorizationCode`: `oauth2AuthorizationCode` is required.
+- When `type` is `oauth2ClientCredentials`: `oauth2ClientCredentials` is required.
 - When `type` is `plugin`: `plugin` is required.
-- When `type` is `session_login`: `sessionLogin` is required.
+- When `type` is `sessionLogin`: `sessionLogin` is required.
 
 ## Template
 
-Go text/template evaluated per account and target.
+String with {param} placeholders, resolved per account and target.
 
 Type: string.
 
@@ -95,7 +95,7 @@ RequestDefaults are applied to every request of the provider.
 
 | Field | Type | Required | Description |
 |---|---|---|---|
-| `headers` | map of string to [Template](#template) |  | Headers added to every request. Values are templates. |
+| `headers` | map of string to [Template](#template) |  | Headers added to every request. Values take {param} placeholders. |
 | `timeout` | [Duration](#duration) |  | Timeout of a single request. Defaults to settings.collection.defaultTimeout. |
 
 ## ErrorSemantics
@@ -118,18 +118,18 @@ Limit is a constraint of the provider API, enforced by the budget engine for eve
 | `burst` | integer |  | Burst is the bucket capacity of a rate limit. Defaults to the rate per second, minimum 1. Minimum 1. |
 | `description` | string |  | Description is free text for humans, ideally with the source of the limit. |
 | `initialMax` | integer |  | `initialMax` is the conservative quota maximum used with max: auto until the first limit header is observed. Minimum 1. |
-| `kind` | string | yes | Kind of limit: rate (token bucket), concurrency or quota (window). One of `rate`, `concurrency`, `quota`. |
 | `max` | [IntOrAuto](#intorauto) |  | Max is the maximum of a concurrency limit, or of a quota per window. A quota may use "auto" to learn it from response headers. |
 | `name` | [Name](#name) | yes | Name of the limit, unique within the provider. |
 | `rate` | [Rate](#rate) |  | Rate is the refill rate of a rate limit, for example 10/s. |
 | `scope` | [Scope](#scope) |  | Scope partitions the limit (one counter per scope key). |
 | `source` | [LimitSource](#limitsource) |  | Source of the limit. Optional, and required on every limit by tapyr provider lint --catalog. |
 | `sync` | [QuotaSync](#quotasync) |  | Sync reads quota state from response headers. |
+| `type` | string | yes | Type of limit: rate (token bucket), concurrency or quota (window). One of `rate`, `concurrency`, `quota`. |
 | `window` | [Window](#window) |  | Window of a quota: a calendar period or a rolling duration. |
 
-- When `kind` is `rate`: `rate` is required.
-- When `kind` is `concurrency`: `max` is required.
-- When `kind` is `quota`: `max` and `window` are required.
+- When `type` is `rate`: `rate` is required.
+- When `type` is `concurrency`: `max` is required.
+- When `type` is `quota`: `max` and `window` are required.
 
 ## Pagination
 
@@ -139,11 +139,11 @@ Pagination configures how successive pages are requested.
 |---|---|---|---|
 | `cursor` | [CursorPagination](#cursorpagination) |  | Cursor pagination (type cursor). |
 | `expression` | [ExpressionPagination](#expressionpagination) |  | Expression pagination computed by CEL (type expression). |
-| `linkHeader` | [LinkHeaderPagination](#linkheaderpagination) |  | `linkHeader` pagination following RFC 8288 Link headers (type link\_header). |
+| `linkHeader` | [LinkHeaderPagination](#linkheaderpagination) |  | `linkHeader` pagination following RFC 8288 Link headers (type linkHeader). |
 | `maxPages` | integer |  | `maxPages` is a hard safety cap on pages per run. Default `100`. Minimum 1. |
 | `offset` | [OffsetPagination](#offsetpagination) |  | Offset pagination (type offset). |
 | `page` | [PagePagination](#pagepagination) |  | Page pagination (type page). |
-| `type` | string | yes | Type of pagination. One of `none`, `offset`, `page`, `link_header`, `cursor`, `expression`. |
+| `type` | string | yes | Type of pagination. One of `none`, `offset`, `page`, `linkHeader`, `cursor`, `expression`. |
 
 - When `type` is `offset`: `offset` is required.
 - When `type` is `page`: `page` is required.
@@ -152,13 +152,14 @@ Pagination configures how successive pages are requested.
 
 ## ParamSpec
 
-ParamSpec declares a param or a secret that accounts provide.
+ParamSpec declares a param that accounts provide.
 
 | Field | Type | Required | Description |
 |---|---|---|---|
+| `default` | string |  | Default is the value of a param that neither the target nor the account sets. Not allowed with required. Minimum length 1. |
 | `description` | string |  | Description is free text for humans. |
-| `name` | [Identifier](#identifier) | yes | Name of the param or secret. |
-| `required` | boolean |  | Required makes the param or secret mandatory for every account (or every target of a multi-target account). |
+| `name` | [Identifier](#identifier) | yes | Name of the param. |
+| `required` | boolean |  | Required makes the param mandatory for every account (or every target of a multi-target account). |
 
 ## Redirects
 
@@ -167,6 +168,16 @@ Redirects allows HTTP redirects to other hosts.
 | Field | Type | Required | Description |
 |---|---|---|---|
 | `hosts` | list of string | yes | Hosts the requests may be redirected to: a host name, or "\*." and a domain for every host under it (for example "\*.meraki.com"). Minimum items 1. |
+
+## SecretSpec
+
+SecretSpec declares a secret that accounts provide.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `description` | string |  | Description is free text for humans. |
+| `name` | [Identifier](#identifier) | yes | Name of the secret. |
+| `required` | boolean |  | Required makes the secret mandatory for every account (or every target of a multi-target account). |
 
 ## BasicAuth
 
@@ -204,18 +215,18 @@ OAuth2AuthorizationCode is the OAuth 2.0 authorization code flow with refresh to
 | `apply` | [TokenApply](#tokenapply) |  | Apply changes how the access token is sent; by default Authorization: Bearer &lt;token&gt;. |
 | `authStyle` | string |  | `authStyle` sends the client credentials in the Authorization header or in the body of token requests. Default `header`. One of `header`, `body`. |
 | `authorizeParams` | map of string to string |  | `authorizeParams` are added to the authorization URL. |
-| `authorizeURL` | [Template](#template) | yes | `authorizeURL` is the authorization endpoint the person consents at. Template. |
+| `authorizeURL` | [Template](#template) | yes | `authorizeURL` is the authorization endpoint the person consents at, with {param} placeholders. |
 | `clientId` | [Value](#value) | yes | `clientId` of the application registered at the vendor, a literal or {secret: name}. |
 | `clientSecret` | [Value](#value) |  | `clientSecret` of the application, usually {secret: name}. Optional: a public client relies on PKCE alone. |
-| `deviceAuthorizationURL` | [Template](#template) |  | `deviceAuthorizationURL` enables tapyr auth login --device, the device authorization grant (RFC 8628), when the API offers it. Template. |
+| `deviceAuthorizationURL` | [Template](#template) |  | `deviceAuthorizationURL` enables tapyr auth login --device, the device authorization grant (RFC 8628), when the API offers it. It takes {param} placeholders. |
 | `pkce` | string |  | `pkce` is the code challenge method: S256, or none for an API that rejects PKCE. Default `S256`. One of `S256`, `none`. |
-| `redirectURL` | [Template](#template) |  | `redirectURL` registered for the application; the person's browser is sent there after the consent. Template. Default `http://127.0.0.1:8085/callback`. |
+| `redirectURL` | [Template](#template) |  | `redirectURL` registered for the application; the person's browser is sent there after the consent. It takes {param} placeholders. Default `http://127.0.0.1:8085/callback`. |
 | `refreshBefore` | [Duration](#duration) |  | `refreshBefore` renews the access token this long before it expires. Default `5m`. |
 | `refreshToken` | [Value](#value) | yes | `refreshToken` is the bootstrap refresh token, {secret: name}, written by tapyr auth login. A changed value replaces the stored token pair. |
 | `scopeSeparator` | string |  | `scopeSeparator` joins the scopes: a space by default (RFC 6749), or what the API wants instead (a comma for some). |
 | `scopes` | list of string |  | Scopes requested at the consent. |
 | `tokenParams` | map of string to string |  | `tokenParams` are added to every token request. |
-| `tokenURL` | [Template](#template) | yes | `tokenURL` is the token endpoint. Template. |
+| `tokenURL` | [Template](#template) | yes | `tokenURL` is the token endpoint, with {param} placeholders. |
 
 ## OAuth2ClientCredentials
 
@@ -229,7 +240,7 @@ OAuth2ClientCredentials configures the OAuth 2.0 client credentials grant.
 | `clientSecret` | [Value](#value) | yes | ClientSecret, usually {secret: name}. |
 | `extraParams` | map of string to string |  | `extraParams` added to the token request. |
 | `scopes` | list of string |  | Scopes requested. |
-| `tokenURL` | [Template](#template) | yes | `tokenURL` of the authorization server. Template. |
+| `tokenURL` | [Template](#template) | yes | `tokenURL` of the authorization server, with {param} placeholders. |
 
 ## PluginAuth
 
@@ -312,7 +323,7 @@ LimitSource says where a limit comes from.
 | Field | Type | Required | Description |
 |---|---|---|---|
 | `date` | string |  | Date the source was checked or the measurement made, YYYY-MM-DD or YYYY-MM. Pattern <code>^&#91;0-9&#93;{4}-(0&#91;1-9&#93;&#124;1&#91;0-2&#93;)(-(0&#91;1-9&#93;&#124;&#91;12&#93;&#91;0-9&#93;&#124;3&#91;01&#93;))?$</code>. |
-| `kind` | string | yes | Kind is vendor-docs (the vendor documentation, with its url), measured (against the real API, with its date) or assumed (nothing documented). One of `vendor-docs`, `measured`, `assumed`. |
+| `type` | string | yes | Type is vendor-docs (the vendor documentation, with its url), measured (against the real API, with its date) or assumed (nothing documented). One of `vendor-docs`, `measured`, `assumed`. |
 | `url` | string |  | `url` of the vendor documentation, or of the notes of a measurement. Format uri. |
 
 ## QuotaSync
@@ -374,9 +385,9 @@ OffsetPagination requests pages by item offset.
 
 | Field | Type | Required | Description |
 |---|---|---|---|
-| `limitParam` | string | yes | `limitParam` is the query parameter carrying the page size. Minimum length 1. |
 | `offsetParam` | string | yes | `offsetParam` is the query parameter carrying the offset. Minimum length 1. |
 | `pageSize` | integer | yes | `pageSize` is the number of items per page. Minimum 1. |
+| `pageSizeParam` | string | yes | `pageSizeParam` is the query parameter carrying the page size. Minimum length 1. |
 | `start` | integer |  | Start is the first offset. Default `0`. Minimum 0. |
 | `stop` | [Expr](#expr) |  | Stop is a CEL expression; pagination stops when it returns true. |
 | `total` | [Expr](#expr) |  | Total is a CEL expression returning the total number of items. |
@@ -389,7 +400,7 @@ PagePagination requests pages by page number.
 |---|---|---|---|
 | `pageParam` | string | yes | `pageParam` is the query parameter carrying the page number. Minimum length 1. |
 | `pageSize` | integer |  | `pageSize` is the number of items per page. Minimum 1. |
-| `sizeParam` | string |  | `sizeParam` is the query parameter carrying the page size. |
+| `pageSizeParam` | string |  | `pageSizeParam` is the query parameter carrying the page size. |
 | `start` | integer |  | Start is the first page number. Default `1`. Minimum 0. |
 | `stop` | [Expr](#expr) |  | Stop is a CEL expression; pagination stops when it returns true. |
 | `total` | [Expr](#expr) |  | Total is a CEL expression returning the total number of items. |

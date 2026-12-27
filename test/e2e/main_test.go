@@ -87,12 +87,12 @@ func run(t *testing.T, config string, secrets map[string]string) string {
 	addr := ln.Addr().String()
 	ln.Close()
 	config += fmt.Sprintf(`---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Output
 metadata: { name: prom }
 spec: { type: prometheus }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Settings
 metadata: { name: e2e }
 spec:

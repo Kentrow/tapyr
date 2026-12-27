@@ -59,7 +59,7 @@ func newAuthLoginCmd(e *env, flags *globalFlags) *cobra.Command {
 	var o loginOptions
 	cmd := &cobra.Command{
 		Use:   "login <account>",
-		Short: "Run the consent of an oauth2_authorization_code account and write its refresh token",
+		Short: "Run the consent of an oauth2AuthorizationCode account and write its refresh token",
 		Long: "Run the OAuth 2.0 authorization code flow of an account once, and write the\n" +
 			"refresh token it yields to --secret-file (mode 0600), for the refreshToken\n" +
 			"secret of the account (ADR 0016). It prints the URL to open in a browser, on\n" +
@@ -174,7 +174,7 @@ func authLogin(ctx context.Context, e *env, flags *globalFlags, account string, 
 }
 
 // loginAccount returns an account of the configuration and its provider,
-// which must use oauth2_authorization_code.
+// which must use oauth2AuthorizationCode.
 func loginAccount(cfg *config.Config, name string) (*config.Account, *config.Provider, error) {
 	for _, a := range cfg.Accounts {
 		if string(a.Metadata.Name) != name {
@@ -185,7 +185,7 @@ func loginAccount(cfg *config.Config, name string) (*config.Account, *config.Pro
 				continue
 			}
 			if p.Spec.Auth.Type != config.AuthOAuth2AuthorizationCode || p.Spec.Auth.OAuth2AuthorizationCode == nil {
-				return nil, nil, fmt.Errorf("account %s uses auth type %s, not oauth2_authorization_code: it has no consent to run", name, p.Spec.Auth.Type)
+				return nil, nil, fmt.Errorf("account %s uses auth type %s, not oauth2AuthorizationCode: it has no consent to run", name, p.Spec.Auth.Type)
 			}
 			return a, p, nil
 		}
@@ -200,10 +200,7 @@ func loginAccount(cfg *config.Config, name string) (*config.Account, *config.Pro
 func newLoginFlow(a *config.Account, p *config.Provider, src config.SecretSource) (*loginFlow, error) {
 	o := p.Spec.Auth.OAuth2AuthorizationCode
 	f := &loginFlow{scope: auth.Scope{Provider: string(p.Metadata.Name), Account: string(a.Metadata.Name)}, block: o}
-	params := map[string]string{}
-	for k, v := range a.Spec.Params {
-		params[k] = v
-	}
+	params := p.ParamValues(a.Spec.Params, nil)
 	for _, u := range []struct {
 		field string
 		t     config.Template
@@ -217,10 +214,7 @@ func newLoginFlow(a *config.Account, p *config.Provider, src config.SecretSource
 		if u.t == "" {
 			continue
 		}
-		raw, err := config.RenderTemplate(u.field, string(u.t), params)
-		if err != nil {
-			return nil, err
-		}
+		raw := u.t.Expand(params)
 		parsed, err := url.Parse(raw)
 		if err != nil || (parsed.Scheme != "http" && parsed.Scheme != "https") || parsed.Host == "" {
 			return nil, fmt.Errorf("auth %s: %q is not an absolute http or https URL (check the account params)", u.field, raw)

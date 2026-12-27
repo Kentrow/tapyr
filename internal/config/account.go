@@ -68,8 +68,8 @@ type TLSClient struct {
 // AccountBudget configures the share of quotas the account may use.
 type AccountBudget struct {
 	// Share of every quota limit Tapyr may use, when other consumers share
-	// the same credentials. In (0, 1].
-	Share *float64 `json:"share,omitempty" jsonschema:"exclusiveMinimum=0,maximum=1,default=1"`
+	// the same credentials: more than 0%, at most 100%.
+	Share *Percent `json:"share,omitempty" jsonschema:"default=100%"`
 	// ScaleRates also scales rate and concurrency limits by the share.
 	ScaleRates bool `json:"scaleRates,omitempty"`
 }

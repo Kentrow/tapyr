@@ -85,9 +85,9 @@ func lintCatalog(pkg *config.Package, cats []category) []string {
 		case s == nil:
 			add("limit %s has no source", l.Name)
 			continue
-		case s.Kind == "vendor-docs" && s.URL == "":
+		case s.Type == "vendor-docs" && s.URL == "":
 			add("limit %s: a vendor-docs source needs a url", l.Name)
-		case s.Kind == "measured" && s.Date == "":
+		case s.Type == "measured" && s.Date == "":
 			add("limit %s: a measured source needs a date", l.Name)
 		}
 		if s.Date != "" {
@@ -137,6 +137,7 @@ type catalogProvider struct {
 type catalogParam struct {
 	Name        config.Identifier `json:"name"`
 	Required    bool              `json:"required"`
+	Default     string            `json:"default,omitempty"`
 	Description string            `json:"description,omitempty"`
 }
 
@@ -152,12 +153,28 @@ type catalogTemplate struct {
 }
 
 type catalogLimit struct {
-	Name        config.Name         `json:"name"`
-	Kind        config.LimitKind    `json:"kind"`
-	Value       string              `json:"value"`
-	Scope       []string            `json:"scope"`
-	Description string              `json:"description,omitempty"`
-	Source      *config.LimitSource `json:"source,omitempty"`
+	Name        config.Name      `json:"name"`
+	Kind        config.LimitType `json:"kind"`
+	Value       string           `json:"value"`
+	Scope       []string         `json:"scope"`
+	Description string           `json:"description,omitempty"`
+	Source      *catalogSource   `json:"source,omitempty"`
+}
+
+// catalogSource is the source of a limit. Like catalogLimit, it says kind
+// where the configuration says type: the keys of the catalog are a
+// contract of their own.
+type catalogSource struct {
+	Kind string `json:"kind"`
+	URL  string `json:"url,omitempty"`
+	Date string `json:"date,omitempty"`
+}
+
+func catalogLimitSource(s *config.LimitSource) *catalogSource {
+	if s == nil {
+		return nil
+	}
+	return &catalogSource{Kind: s.Type, URL: s.URL, Date: s.Date}
 }
 
 // listedPackage is a package of tapyr provider list, in precedence order.
@@ -194,7 +211,7 @@ func catalogEntry(l listedPackage) catalogProvider {
 		Name: m.Name, Version: m.Version, DisplayName: m.DisplayName, Description: m.Description, Docs: m.Docs,
 		Categories: m.Categories, Maintainers: m.Maintainers, Tier: m.Tier, Validation: m.Validation,
 		Origin: l.pkg.Origin, Status: "active", Simulator: l.pkg.Simulation != nil, Auth: "none",
-		Params: catalogParams(p.Spec.Params), Secrets: catalogParams(p.Spec.Secrets),
+		Params: catalogParams(p.Spec.Params), Secrets: catalogSecrets(p.Spec.Secrets),
 		Templates: []catalogTemplate{}, Limits: []catalogLimit{},
 	}
 	if l.builtin {
@@ -220,13 +237,10 @@ func catalogEntry(l listedPackage) catalogProvider {
 		ct := catalogTemplate{
 			Name: t.Metadata.Name, Description: t.Metadata.Description,
 			DefaultInterval: shortDuration(t.Spec.DefaultInterval.Std()), DefaultPriority: t.Spec.DefaultPriority,
-			Role: t.Spec.Role, Metrics: templateMetrics(t),
+			Role: t.Spec.Role(), Metrics: templateMetrics(t),
 		}
 		if ct.DefaultPriority == "" {
 			ct.DefaultPriority = config.PriorityNormal
-		}
-		if ct.Role == "" {
-			ct.Role = config.RoleMetrics
 		}
 		if t.Spec.ForEach != nil {
 			ct.ForEach = t.Spec.ForEach.Template
@@ -238,7 +252,7 @@ func catalogEntry(l listedPackage) catalogProvider {
 	}
 	for _, lim := range p.Spec.Limits {
 		lim = config.LimitWithDefaults(lim)
-		cl := catalogLimit{Name: lim.Name, Kind: lim.Kind, Value: limitValue(lim), Scope: []string{}, Description: lim.Description, Source: lim.Source}
+		cl := catalogLimit{Name: lim.Name, Kind: lim.Type, Value: limitValue(lim), Scope: []string{}, Description: lim.Description, Source: catalogLimitSource(lim.Source)}
 		if lim.Scope != nil {
 			cl.Scope = append(cl.Scope, lim.Scope.By...)
 		}
@@ -247,12 +261,20 @@ func catalogEntry(l listedPackage) catalogProvider {
 	return c
 }
 
-// catalogParams returns the params or the secrets of a package, in its
-// order.
+// catalogParams returns the params of a package, in its order.
 func catalogParams(specs []config.ParamSpec) []catalogParam {
 	out := make([]catalogParam, 0, len(specs))
 	for _, p := range specs {
-		out = append(out, catalogParam{Name: p.Name, Required: p.Required, Description: p.Description})
+		out = append(out, catalogParam{Name: p.Name, Required: p.Required, Default: p.Default, Description: p.Description})
+	}
+	return out
+}
+
+// catalogSecrets returns the secrets of a package, in its order.
+func catalogSecrets(specs []config.SecretSpec) []catalogParam {
+	out := make([]catalogParam, 0, len(specs))
+	for _, s := range specs {
+		out = append(out, catalogParam{Name: s.Name, Required: s.Required, Description: s.Description})
 	}
 	return out
 }
@@ -264,7 +286,7 @@ func templateMetrics(t *config.JobTemplate) []string {
 		for _, m := range e.Metrics {
 			names[m.Name] = true
 		}
-		for _, m := range e.Post {
+		for _, m := range e.RunMetrics {
 			names[m.Name] = true
 		}
 		for _, m := range e.Info {
@@ -277,7 +299,7 @@ func templateMetrics(t *config.JobTemplate) []string {
 // limitValue describes the value of a limit for humans: "10/s, burst 20",
 // "10 concurrent requests", "100000 per month, reset on day 1 at 00:00 UTC".
 func limitValue(l config.Limit) string {
-	switch l.Kind {
+	switch l.Type {
 	case config.LimitRate:
 		if l.Rate == nil {
 			return ""

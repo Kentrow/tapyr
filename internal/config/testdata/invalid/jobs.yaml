@@ -1,4 +1,4 @@
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Provider
 metadata: { name: api, version: 0.1.0 }
 spec:
@@ -6,18 +6,17 @@ spec:
   params: [{ name: tenant }]
   secrets: [{ name: token }]
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: JobTemplate
 metadata: { name: sites }
 spec:
   provider: api
-  role: inventory
   defaultInterval: 1h
   request: { path: /sites }
   extract:
     inventory: { key: item.id, fields: { siteId: item.id } }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: JobTemplate
 metadata: { name: site-devices }
 spec:
@@ -28,12 +27,12 @@ spec:
     path: "/tenants/{tenant}/sites/{siteId}/devices/{serial}/{bad-var}"
     query: { key: { secret: apiKey } }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Account
 metadata: { name: acct }
 spec: { provider: api }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Job
 metadata: { name: template-and-inline }
 spec:
@@ -42,14 +41,14 @@ spec:
   request: { path: /override }
   extract: { items: response.body }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Job
 metadata: { name: inline-incomplete }
 spec:
   account: acct
   forEach: { job: template-and-inline }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Job
 metadata: { name: inline-post }
 spec:
@@ -60,19 +59,18 @@ spec:
     path: /graphql
     body: { query: "{ devices { id } }" }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Job
 metadata: { name: inline-get-body }
 spec:
   account: acct
   interval: 1m
-  role: inventory
   request:
     path: /search
     body: { q: x }
     idempotent: true
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Job
 metadata: { name: child-of-metrics-job }
 spec:

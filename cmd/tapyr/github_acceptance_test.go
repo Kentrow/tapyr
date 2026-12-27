@@ -28,7 +28,7 @@ func TestRateLimitedByForbidden(t *testing.T) {
 	simAddr, stopSim := backgroundWith(t, nil, clk, "sim", "--provider", "github", "--scenario", "hour-burst")
 	defer stopSim()
 	dir := t.TempDir()
-	config := fmt.Sprintf(`apiVersion: tapyr/v1alpha1
+	config := fmt.Sprintf(`apiVersion: tapyr/v1beta1
 kind: Account
 metadata: { name: gh }
 spec:
@@ -36,17 +36,17 @@ spec:
   params: { baseURL: "http://%s" }
   secrets: { token: { env: TAPYR_GH_TOKEN } }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Job
 metadata: { name: workflow-runs }
 spec: { account: gh, template: github-workflow-runs }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Output
 metadata: { name: prom }
 spec: { type: prometheus }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Settings
 metadata: { name: gh }
 spec:

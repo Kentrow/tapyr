@@ -5,7 +5,12 @@ package schemas
 
 import "embed"
 
-// V1alpha1 holds the tapyr/v1alpha1 schemas under v1alpha1/.
+// FS holds the schemas of tapyr/v1beta1, generated, under v1beta1/, and
+// those of tapyr/v1alpha1, frozen until v1.0 stops reading it (ADR 0019),
+// under v1alpha1/.
 //
-//go:embed v1alpha1/*.json
-var V1alpha1 embed.FS
+//go:embed v1alpha1/*.json v1beta1/*.json
+var FS embed.FS
+
+// Current is the directory of the schemas of the current format.
+const Current = "v1beta1/"

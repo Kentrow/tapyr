@@ -1,4 +1,4 @@
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Scenario
 metadata:
   name: quota-tight
@@ -9,4 +9,4 @@ spec:
   steps:
     - at: 0s
       latency: { p50: 1500ms, p99: 8s }
-      errors: { status: 503, ratio: 0.2 }
+      errors: { status: 503, ratio: 20% }

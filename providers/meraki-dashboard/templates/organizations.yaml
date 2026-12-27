@@ -1,4 +1,4 @@
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: JobTemplate
 metadata:
   name: meraki-organizations
@@ -7,7 +7,6 @@ spec:
   defaultInterval: 1h
   defaultPriority: low
   # The organizations are the inventory of the organization-wide jobs.
-  role: both
   request:
     path: /organizations
   estimate:

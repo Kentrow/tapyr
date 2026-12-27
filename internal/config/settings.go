@@ -88,8 +88,8 @@ type UISettings struct {
 type DebugSettings struct {
 	// Enabled exposes the last raw responses (redacted) in the status API.
 	Enabled bool `json:"enabled,omitempty"`
-	// MaxBodyBytes truncates the raw responses kept for debugging.
-	MaxBodyBytes int `json:"maxBodyBytes,omitempty" jsonschema:"minimum=1,default=1048576"`
+	// MaxBodySize truncates the raw responses kept for debugging.
+	MaxBodySize Size `json:"maxBodySize,omitempty" jsonschema:"default=1MiB"`
 }
 
 // StateSettings configures the state store.

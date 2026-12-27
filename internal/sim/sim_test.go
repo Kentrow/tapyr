@@ -144,7 +144,7 @@ func TestExampleSim(t *testing.T) {
 	})
 }
 
-const providerDoc = `apiVersion: tapyr/v1alpha1
+const providerDoc = `apiVersion: tapyr/v1beta1
 kind: Provider
 metadata: { name: acme, version: 0.1.0 }
 spec:
@@ -157,7 +157,7 @@ func pkg(t *testing.T, auth, sim string, files map[string]string) *config.Packag
 	t.Helper()
 	fsys := fstest.MapFS{
 		"provider.yaml": &fstest.MapFile{Data: []byte(strings.Replace(providerDoc, "AUTH", auth, 1))},
-		"sim/sim.yaml":  &fstest.MapFile{Data: []byte("apiVersion: tapyr/v1alpha1\nkind: Simulation\nmetadata: { name: acme }\nspec:\n" + sim)},
+		"sim/sim.yaml":  &fstest.MapFile{Data: []byte("apiVersion: tapyr/v1beta1\nkind: Simulation\nmetadata: { name: acme }\nspec:\n" + sim)},
 	}
 	for name, content := range files {
 		fsys[name] = &fstest.MapFile{Data: []byte(content)}

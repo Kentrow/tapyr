@@ -57,7 +57,7 @@ func (fake) Accounts(context.Context) []Account {
 		{
 			Name: "fleet", Provider: "rutos", Labels: map[string]string{},
 			Targets: []Target{{Name: "south", Labels: map[string]string{"site": "south"}, Circuit: "open"}},
-			Auth:    AuthStatus{Type: "session_login", TokenExpiry: ptr(at)},
+			Auth:    AuthStatus{Type: "sessionLogin", TokenExpiry: ptr(at)},
 			Health:  "failing", HealthReasons: []string{"circuit open for target south"},
 		},
 	}
@@ -153,7 +153,7 @@ func (fake) Outputs(context.Context) []Output {
 	return []Output{
 		{Name: "prom", Type: "prometheus", Series: 120, UnmeasuredJobs: []string{"uplinks"}},
 		{
-			Name: "vm", Type: "remote_write", Queue: 3, Capacity: 50000, Sent: 100, Dropped: 2, LastSuccess: ptr(at), LastError: "transient: down", LastErrorAt: ptr(at),
+			Name: "vm", Type: "remoteWrite", Queue: 3, Capacity: 50000, Sent: 100, Dropped: 2, LastSuccess: ptr(at), LastError: "transient: down", LastErrorAt: ptr(at),
 			Series: 100, MaxSeries: 100, SeriesRefused: 20, SamplesRefused: 40, UnmeasuredJobs: []string{},
 		},
 	}

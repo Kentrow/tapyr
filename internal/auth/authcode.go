@@ -67,7 +67,7 @@ func ParseTokenResponse(what string, status int, body []byte) (TokenResponse, er
 	return out, nil
 }
 
-// authCodeState is the token pair of an oauth2_authorization_code account,
+// authCodeState is the token pair of an oauth2AuthorizationCode account,
 // stored sealed under authCodeKey.
 type authCodeState struct {
 	Access  string `json:"access_token,omitempty"`
@@ -126,14 +126,11 @@ type authCode struct {
 	rejection  error
 }
 
-// authCode returns the authenticator of an oauth2_authorization_code
+// authCode returns the authenticator of an oauth2AuthorizationCode
 // account, shared per account and secret values (a changed secret, after a
 // new tapyr auth login, opens a new authenticator).
 func (m *Manager) authCode(o *config.OAuth2AuthorizationCode, s Session) (Authenticator, error) {
-	raw, err := config.RenderTemplate("tokenURL", string(o.TokenURL), s.Vars)
-	if err != nil {
-		return nil, err
-	}
+	raw := o.TokenURL.Expand(s.Vars)
 	u, err := url.Parse(raw)
 	if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" {
 		return nil, fmt.Errorf("auth tokenURL: %q is not an absolute http or https URL", raw)
