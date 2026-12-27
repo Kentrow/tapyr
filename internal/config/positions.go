@@ -26,6 +26,9 @@ const maxTreeDepth = 1000
 type positionIndex struct {
 	file  string
 	nodes map[string]*nodeInfo
+	// within is the path every node is reported at, for a document made
+	// from a part of another one (see Source.within).
+	within string
 }
 
 type nodeInfo struct {
@@ -131,6 +134,9 @@ var plainKeyRe = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_-]*$`)
 
 // path formats tokens in dotted form: spec.limits[0].rate, labels["a.b"].
 func (p *positionIndex) path(tokens []string) string {
+	if p != nil && p.within != "" {
+		return p.within
+	}
 	var b strings.Builder
 	for i, t := range tokens {
 		inSeq := false

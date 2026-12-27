@@ -33,6 +33,11 @@ type AccountSpec struct {
 	// Targets of a multi-target account (for example one entry per device).
 	// Jobs run once per target.
 	Targets []Target `json:"targets,omitempty"`
+	// Templates are the job templates of the provider to collect, each one
+	// as a job named <account>.<template> with the interval and the priority
+	// of the template, sent to all outputs. A Job of the same account and
+	// template replaces the entry, to set something else.
+	Templates []Name `json:"templates,omitempty" jsonschema:"minItems=1"`
 	// TLS settings for connections to the provider.
 	TLS *TLSClient `json:"tls,omitempty"`
 	// Budget share of this account.

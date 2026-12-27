@@ -437,6 +437,94 @@ spec:
 	}
 }
 
+// TestAccountTemplates checks how Account.spec.templates and the implicit
+// parents fit together: a listed parent is the parent, with the priority of
+// its template; one that is not listed stays implicit.
+func TestAccountTemplates(t *testing.T) {
+	base := `apiVersion: tapyr/v1beta1
+kind: Provider
+metadata: { name: routers, version: 0.1.0 }
+spec: { baseURL: https://api.example.com }
+---
+apiVersion: tapyr/v1beta1
+kind: JobTemplate
+metadata: { name: orgs }
+spec:
+  provider: routers
+  defaultInterval: 1h
+  defaultPriority: high
+  request: { path: /orgs }
+  extract: { inventory: { key: item.id, fields: { orgId: item.id } } }
+---
+apiVersion: tapyr/v1beta1
+kind: JobTemplate
+metadata: { name: networks }
+spec:
+  provider: routers
+  defaultInterval: 30m
+  forEach: { template: orgs, vars: { orgId: parent.orgId } }
+  request: { path: "/orgs/{orgId}/networks" }
+  extract: { metrics: [{ name: network_up, value: "1.0" }] }
+---
+apiVersion: tapyr/v1beta1
+kind: Account
+metadata: { name: fleet }
+spec:
+  provider: routers
+  targets: [{ name: north }, { name: south }]
+  templates: %s
+%s`
+	for _, tt := range []struct {
+		name, templates, rest string
+		want                  []string // instance, priority, parent job
+	}{
+		{
+			name: "the parent is not listed", templates: "[networks]",
+			want: []string{
+				"fleet.networks[target=north] normal fleet.orgs", "fleet.networks[target=south] normal fleet.orgs",
+				"fleet.orgs[target=north] low implicit", "fleet.orgs[target=south] low implicit",
+			},
+		},
+		{
+			name: "the parent is listed, after its child", templates: "[networks, orgs]",
+			want: []string{
+				"fleet.networks[target=north] normal fleet.orgs", "fleet.networks[target=south] normal fleet.orgs",
+				"fleet.orgs[target=north] high", "fleet.orgs[target=south] high",
+			},
+		},
+		{
+			name: "a Job replaces the listed parent", templates: "[networks, orgs]",
+			rest: "---\napiVersion: tapyr/v1beta1\nkind: Job\nmetadata: { name: discovery }\nspec: { account: fleet, template: orgs, priority: critical }\n",
+			want: []string{
+				"discovery[target=north] critical", "discovery[target=south] critical",
+				"fleet.networks[target=north] normal discovery", "fleet.networks[target=south] normal discovery",
+			},
+		},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			g, err := Compile(load(t, writeConfig(t, fmt.Sprintf(base, tt.templates, tt.rest))), withAuth(t, Options{}))
+			if err != nil {
+				t.Fatal(err)
+			}
+			var got []string
+			for _, j := range g.Jobs {
+				s := j.Instance + " " + string(j.Priority)
+				if j.ForEach != nil {
+					s += " " + j.ForEach.ParentJob
+				}
+				if j.Implicit {
+					s += " implicit"
+				}
+				got = append(got, s)
+			}
+			slices.Sort(got)
+			if diff := cmp.Diff(tt.want, got); diff != "" {
+				t.Errorf("jobs (-want +got):\n%s", diff)
+			}
+		})
+	}
+}
+
 func TestOutputCredentials(t *testing.T) {
 	path := writeConfig(t, `apiVersion: tapyr/v1beta1
 kind: Output

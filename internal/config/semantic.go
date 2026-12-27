@@ -538,6 +538,7 @@ func (c *checker) checkAccount(acc *Account) {
 		}
 		targetNames[t.Name] = true
 	}
+	c.checkAccountTemplates(base.child("templates"), acc, p)
 	type field struct {
 		kind     string // params or secrets
 		declared []SecretSpec
@@ -581,6 +582,25 @@ func (c *checker) checkAccount(acc *Account) {
 				}
 			}
 		}
+	}
+}
+
+// checkAccountTemplates checks the templates an account lists; the valid
+// ones are jobs already (see expandTemplates).
+func (c *checker) checkAccountTemplates(a at, acc *Account, p *Provider) {
+	seen := map[Name]bool{}
+	for i, name := range acc.Spec.Templates {
+		entry := a.child(strconv.Itoa(i))
+		t, ok := c.templates[string(name)]
+		switch {
+		case !ok:
+			c.errorf(entry, "unknown job template %q%s", name, didYouMean(string(name), c.templatesOf(p)))
+		case t.Spec.Provider != p.Metadata.Name:
+			c.errorf(entry, "template %q belongs to provider %q, but the account uses provider %q", name, t.Spec.Provider, p.Metadata.Name)
+		case seen[name]:
+			c.errorf(entry, "template %q is listed twice", name)
+		}
+		seen[name] = true
 	}
 }
 

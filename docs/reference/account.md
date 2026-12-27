@@ -34,6 +34,7 @@ AccountSpec is the specification of an Account.
 | `provider` | [Name](#name) | yes | Provider instantiated by the account. |
 | `secrets` | map of string to [SecretRef](#secretref) |  | Secrets declared by the provider, as references to environment variables or files. Keys match `^[A-Za-z_][A-Za-z0-9_]*$`. |
 | `targets` | list of [Target](#target) |  | Targets of a multi-target account (for example one entry per device). Jobs run once per target. |
+| `templates` | list of [Name](#name) |  | Templates are the job templates of the provider to collect, each one as a job named &lt;account&gt;.&lt;template&gt; with the interval and the priority of the template, sent to all outputs. A Job of the same account and template replaces the entry, to set something else. Minimum items 1. |
 | `tls` | [TLSClient](#tlsclient) |  | `tls` settings for connections to the provider. |
 
 ## Name

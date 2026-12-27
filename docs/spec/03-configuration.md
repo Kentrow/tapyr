@@ -214,6 +214,9 @@ spec:
     baseURL: https://api.meraki.com/api/v1
   secrets:
     apiKey: { env: TAPYR_ACME_MERAKI_API_KEY }
+  templates:                            # one job each, with the defaults of the template
+    - meraki-organizations
+    - meraki-device-statuses
   labels:                               # added to every sample from this account
     tenant: acme
   budget:
@@ -246,6 +249,7 @@ spec:
     caFile: /etc/tapyr/rutos-ca.pem
 ```
 
+- `templates` lists the job templates to collect, one job each: see [Templates of an account](#templates-of-an-account). A [`Job`](#job) is only needed to set something else than the defaults of the template, or to write a request of your own.
 - Jobs on a multi-target account run once per target. The `target` scope dimension lets providers declare per-device limits.
 - Secret references: `{ env: NAME }`, `{ file: /path }`. File secrets are re-read on reload.
 - `budget.share` (more than 0%, at most 100%, the default) scales every `quota` limit for this account. Rate and concurrency limits are not scaled by default; `budget.scaleRates: true` scales them too (`rate`, `burst` and concurrency `max`, rounded down, minimum 1). When a scope key is shared by several accounts (for example an `instance` or `credential` scope), the smallest share among them applies.
@@ -253,7 +257,7 @@ spec:
 
 ## Job
 
-From a template:
+From a template (this one replaces the `meraki-device-statuses` entry of the account above):
 
 ```yaml
 apiVersion: tapyr/v1beta1
@@ -269,7 +273,7 @@ spec:
   labels: { env: prod }
 ```
 
-When a template uses `forEach` over a parent template, Tapyr automatically instantiates the parent as an implicit inventory job for the same account if no explicit job references it. Users can declare it explicitly to override its interval.
+When a template uses `forEach` over a parent template, Tapyr automatically instantiates the parent as an implicit inventory job for the same account if no job references it. Users can list it in the `templates` of the account to run it at the priority of the template, or declare a `Job` to set its interval too.
 
 A `Job` either references a `template` or carries an inline definition, never both:
 
@@ -510,8 +514,6 @@ Without `outputs`, a job sends to all outputs. An empty list is an error. `Setti
 
 ### Templates of an account
 
-Not implemented yet: planned for v0.10 as well.
-
 `Account.spec.templates` lists the job templates to collect, instead of a `Job` for each:
 
 ```yml
@@ -529,7 +531,7 @@ spec:
 - An entry is a job named `<account>.<template>`, with the `defaultInterval` and `defaultPriority` of the template, sent to all outputs. On a multi-target account it runs once per target, like any job.
 - A `Job` of the same account and template replaces the entry. It is how `interval`, `priority`, `outputs`, `labels` and `staleAfter` are set.
 - A template that is the parent of another one does not need to be listed. When it is, the entry is the parent, with the default priority of the template instead of `low`.
-- An unknown template, a template of another provider or the same template twice is an error. There is no value for "all templates".
+- An unknown template, a template of another provider or the same template twice is an error, and so is an empty list. There is no value for "all templates".
 - Moving a `Job` to the list changes its name: its run history, its accumulated counters and the `job` label of its self-metrics start again.
 
 ### Migration
@@ -546,7 +548,7 @@ spec:
 - Every reference resolves (`account -> provider`, `template -> provider`, `job -> account`, `job -> template`, `forEach -> template | job`, `outputs -> output`, `selfMetrics.outputs -> output`). Provider names resolve against the configuration, the `providerPaths` packages and the built-in packages.
 - Names are unique per kind; at most one `Settings` document; at most one `prometheus` output.
 - Discovery graph is acyclic; maximum depth 4 (at most 4 fan-out levels from the root inventory job to the deepest child; a job using a template shares the level of its template).
-- A job template's `provider` matches the job account's provider.
+- A job template's `provider` matches the provider of the account, in a `Job` and in `Account.spec.templates`.
 - Accounts provide every required param and secret, and no undeclared one.
 - A `{param}` placeholder names a declared param that is `required` or has a `default`.
 - All CEL expressions compile and type-check against the job's environment (see `06-mapping-and-outputs.md`).

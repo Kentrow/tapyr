@@ -59,7 +59,7 @@ Auth:        bearer
 Secrets, on the account as secrets: { NAME: { env: VAR } }:
   apiKey  required  Dashboard API key (read-only administrator recommended)
 
-Templates, named by a job as template: NAME (parents first):
+Templates, on the account as templates: [NAME, ...] (parents first):
   meraki-organizations
     every 1h, priority low, also lists items for other templates
     metrics: meraki_organization_api_enabled, meraki_organization_info

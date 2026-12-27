@@ -65,6 +65,14 @@
           },
           "type": "array"
         },
+        "templates": {
+          "description": "Templates are the job templates of the provider to collect, each one\nas a job named <account>.<template> with the interval and the priority\nof the template, sent to all outputs. A Job of the same account and\ntemplate replaces the entry, to set something else.",
+          "items": {
+            "$ref": "#/$defs/Name"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
         "tls": {
           "$ref": "#/$defs/TLSClient",
           "description": "TLS settings for connections to the provider."

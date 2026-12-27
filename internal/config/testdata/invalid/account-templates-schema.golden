@@ -1,0 +1,3 @@
+testdata/invalid/account-templates-schema.yaml:4:24: spec.templates: must have at least 1 item (got 0)
+testdata/invalid/account-templates-schema.yaml:9:35: spec.templates: invalid type: got string, want array
+testdata/invalid/account-templates-schema.yaml:15:24: spec.templates: unknown field "templates"

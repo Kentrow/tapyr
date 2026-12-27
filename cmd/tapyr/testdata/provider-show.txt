@@ -15,7 +15,7 @@ Params, on the account as params: { NAME: VALUE }:
                      (api.meraki.ca, api.meraki.cn, api.meraki.in,
                      api.gov-meraki.com) (default https://api.meraki.com/api/v1)
 
-Templates, named by a job as template: NAME (parents first):
+Templates, on the account as templates: [NAME, ...] (parents first):
   meraki-organizations
     every 1h, priority low, also lists items for other templates
     metrics: meraki_organization_api_enabled, meraki_organization_info

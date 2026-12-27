@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- An account lists the job templates to collect in `templates`, instead of a `Job` for each; a `Job` is only needed to change the defaults of a template ([specification](docs/spec/03-configuration.md#templates-of-an-account)).
 - `tapyr migrate` converts `tapyr/v1alpha1` files in place, comments and layout kept: it shows a diff, and writes with `--write`.
 - `tapyr provider show` and `tapyr provider list --output json` give the default of each param.
 - `github` provider package: the last run of every GitHub Actions workflow, the repositories and the rate limits of a user (validated against its simulator only).

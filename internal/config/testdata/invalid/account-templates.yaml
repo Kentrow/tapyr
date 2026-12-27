@@ -1,0 +1,41 @@
+apiVersion: tapyr/v1beta1
+kind: Provider
+metadata: { name: api, version: 0.1.0 }
+spec: { baseURL: https://api.example.invalid }
+---
+apiVersion: tapyr/v1beta1
+kind: Provider
+metadata: { name: other, version: 0.1.0 }
+spec: { baseURL: https://other.example.invalid }
+---
+apiVersion: tapyr/v1beta1
+kind: JobTemplate
+metadata: { name: api-devices }
+spec: { provider: api, defaultInterval: 5m, request: { path: /devices }, extract: { metrics: [{ name: api_up, value: "1.0" }] } }
+---
+apiVersion: tapyr/v1beta1
+kind: JobTemplate
+metadata: { name: other-devices }
+spec: { provider: other, defaultInterval: 5m, request: { path: /devices }, extract: { metrics: [{ name: other_up, value: "1.0" }] } }
+---
+apiVersion: tapyr/v1beta1
+kind: Account
+metadata: { name: acct }
+spec:
+  provider: api
+  templates:
+    - api-devices
+    - api-device
+    - other-devices
+    - api-devices
+---
+# Listed twice is an error even when a Job replaces the entry.
+apiVersion: tapyr/v1beta1
+kind: Account
+metadata: { name: replaced }
+spec: { provider: api, templates: [api-devices, api-devices] }
+---
+apiVersion: tapyr/v1beta1
+kind: Job
+metadata: { name: devices }
+spec: { account: replaced, template: api-devices }
