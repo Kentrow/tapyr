@@ -18,12 +18,12 @@ spec: {}               # depends on the kind
 |---|---|---|
 | `Provider` | provider packages | An API: its base URL, authentication, pagination, error semantics and rate limits |
 | `JobTemplate` | provider packages | A reusable request and its mapping to metrics |
-| `Account` | you | An instance of a provider, with its credentials, parameters, targets and labels |
-| `Job` | you | What to collect for an account, from a template (or inline), at which interval and priority |
+| `Account` | you | An instance of a provider, with its credentials, parameters, targets and labels, and the templates to collect |
+| `Job` | you, optionally | A template of an account with another interval, priority or output than the default, or a request of your own |
 | `Output` | you | Where the samples go: Prometheus scrape, remote write or OTLP |
 | `Settings` | you, optionally | Server, state store, retries, logs and other global settings |
 
-You write the last four. `tapyr validate` checks every document against its JSON Schema and reports every error with its file, line and column. The [configuration reference](reference/README.md) lists every field.
+You write the last four; an account and an output are enough to start. `tapyr validate` checks every document against its JSON Schema and reports every error with its file, line and column. The [configuration reference](reference/README.md) lists every field.
 
 ## Provider packages
 
@@ -42,6 +42,9 @@ spec:
     apiKey: { env: TAPYR_MERAKI_API_KEY }    # or { file: /run/secrets/meraki }
   labels:
     tenant: campus                           # added to every sample of the account
+  templates:                                 # what to collect
+    - meraki-device-availabilities
+    - meraki-appliance-uplink-statuses
 ```
 
 Some APIs live on each device rather than in a cloud, like the local API of Teltonika routers. A **multi-target** account lists the devices as `targets`; every job of the account then runs once per target, and each target can override the params, secrets and labels of the account.
@@ -50,7 +53,9 @@ When other tools share the same credentials, `budget.share` limits Tapyr to a pa
 
 ## Jobs
 
-A `Job` collects one thing for one account, usually by naming a template of the provider package:
+A **job** collects one thing for one account. Each entry of the `templates` of an account is a job, named `<account>.<template>`, with the interval and the priority of the template, sent to every output.
+
+To set something else, write a `Job` for the same account and template: it replaces the entry.
 
 ```yaml
 spec:
@@ -60,7 +65,7 @@ spec:
   priority: high         # critical, high, normal (default) or low
 ```
 
-The **interval** is a wish: the planner may stretch it to fit the quotas (see below). The **priority** decides who slows down first. A job sends its samples to every output, or to the subset in `outputs`; `labels` are added to its samples, and win over target and account labels.
+The **interval** is a wish: the planner may stretch it to fit the quotas (see below). The **priority** decides who slows down first. `outputs` restricts the job to some of the outputs; `labels` are added to its samples, and win over target and account labels.
 
 ### Discovery
 

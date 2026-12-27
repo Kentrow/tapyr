@@ -3,6 +3,7 @@ package config
 import (
 	"errors"
 	"flag"
+	"fmt"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -335,6 +336,72 @@ spec: { account: a, template: t, interval: 1h, priority: critical }
 	}
 	if overrides.Interval.Std() != time.Hour || overrides.Priority != PriorityCritical {
 		t.Errorf("overrides: %v %q", overrides.Interval.Std(), overrides.Priority)
+	}
+}
+
+// TestAccountTemplates checks the jobs of Account.spec.templates: one per
+// entry, with the defaults of the template, unless a Job replaces it.
+func TestAccountTemplates(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "c.yaml")
+	write(t, path, `apiVersion: tapyr/v1beta1
+kind: Provider
+metadata: { name: p, version: 0.1.0 }
+spec: { baseURL: https://api.example.invalid }
+---
+apiVersion: tapyr/v1beta1
+kind: JobTemplate
+metadata: { name: sites }
+spec: { provider: p, defaultInterval: 6h, defaultPriority: high, request: { path: /sites } }
+---
+apiVersion: tapyr/v1beta1
+kind: JobTemplate
+metadata: { name: devices }
+spec: { provider: p, defaultInterval: 5m, request: { path: /devices } }
+---
+apiVersion: tapyr/v1beta1
+kind: Account
+metadata: { name: north }
+spec:
+  provider: p
+  templates:
+    - sites
+    - devices
+---
+apiVersion: tapyr/v1beta1
+kind: Account
+metadata: { name: south }
+spec: { provider: p, templates: [devices] }
+---
+apiVersion: tapyr/v1beta1
+kind: Job
+metadata: { name: north-devices }
+spec: { account: north, template: devices, interval: 1m }
+`)
+	cfg, err := newTestLoader(t).Load([]string{path})
+	if err != nil {
+		t.Fatal(err)
+	}
+	type job struct {
+		Name, Account, Template Name
+		Interval                time.Duration
+		Priority                Priority
+		Problem                 string // where a problem of the job is reported
+	}
+	var got []job
+	for _, j := range cfg.Jobs {
+		d := j.Source.Diagnostic("", "spec", "interval")
+		got = append(got, job{
+			j.Metadata.Name, j.Spec.Account, j.Spec.Template, j.Spec.Interval.Std(), j.Spec.Priority,
+			fmt.Sprintf("%d:%d %s", d.Pos.Line, d.Pos.Column, d.Path),
+		})
+	}
+	want := []job{
+		{"north-devices", "north", "devices", time.Minute, PriorityNormal, "33:54 spec.interval"},
+		{"north.sites", "north", "sites", 6 * time.Hour, PriorityHigh, "22:7 spec.templates[0]"},
+		{"south.devices", "south", "devices", 5 * time.Minute, PriorityNormal, "28:34 spec.templates[0]"},
+	}
+	if diff := cmp.Diff(want, got); diff != "" {
+		t.Errorf("jobs (-want +got):\n%s", diff)
 	}
 }
 

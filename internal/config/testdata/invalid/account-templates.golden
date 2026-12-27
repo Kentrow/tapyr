@@ -1,0 +1,4 @@
+testdata/invalid/account-templates.yaml:28:7: spec.templates[1]: unknown job template "api-device" (did you mean "api-devices"?)
+testdata/invalid/account-templates.yaml:29:7: spec.templates[2]: template "other-devices" belongs to provider "other", but the account uses provider "api"
+testdata/invalid/account-templates.yaml:30:7: spec.templates[3]: template "api-devices" is listed twice
+testdata/invalid/account-templates.yaml:36:49: spec.templates[1]: template "api-devices" is listed twice

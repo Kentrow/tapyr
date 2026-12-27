@@ -43,7 +43,7 @@ Name the package after the vendor and product (`vendor-product`); its metric pre
 4. `sim/scenarios/`: `default.yaml` (no fault), `quota-tight.yaml` (a quota smaller than the plan, or another client consuming it), `bad-day.yaml` (errors, latency or an outage on the main routes). Copy the shape of an existing package.
 5. `tests/contract.yaml` (an account with `baseURL: "$SIM_URL"` or `$SIM_ADDR`, one job per template) and `tests/contract.env` (the simulator credentials). The contract follows pagination only when the synthetic inventory is larger than the page size of the template; when that would make `expected.prom` too large, check the pagination by hand against the simulator (step 3).
 6. `dashboards/<name>.json`: a Grafana dashboard with a `datasource` variable, querying only the metrics of the package and `tapyr_` self-metrics. Copy the structure of an existing one.
-7. `examples/<name>.yaml`: an account with secrets from environment variables and the jobs, commented.
+7. `examples/<name>.yaml`: an account with secrets from environment variables and the `templates` to collect, commented.
 8. `README.md`: the skeleton of every package ([`docs/providers.md`](../../../docs/providers.md#writing-a-package), step 5; copy `providers/example-sim/README.md`): validation status (simulator only until someone tests against the real platform), coverage, auth setup step by step, limits table (limit, value, source) with the quota maths of a typical account, simulator scenarios, dashboard, known caveats.
 
 ## 3. Check it

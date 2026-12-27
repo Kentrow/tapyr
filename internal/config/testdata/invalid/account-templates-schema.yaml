@@ -1,0 +1,15 @@
+apiVersion: tapyr/v1beta1
+kind: Account
+metadata: { name: empty }
+spec: { provider: api, templates: [] }
+---
+apiVersion: tapyr/v1beta1
+kind: Account
+metadata: { name: all }
+spec: { provider: api, templates: all }
+---
+# The list came with tapyr/v1beta1.
+apiVersion: tapyr/v1alpha1
+kind: Account
+metadata: { name: old }
+spec: { provider: api, templates: [api-devices] }

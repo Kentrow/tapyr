@@ -64,11 +64,7 @@ spec:
   provider: example-sim
   params: { baseURL: "http://%s/api/v1" }
   secrets: { apiKey: { env: TAPYR_BROKEN_API_KEY } }
----
-apiVersion: tapyr/v1beta1
-kind: Job
-metadata: { name: broken-devices }
-spec: { account: broken, template: example-sim-devices, interval: 2m }
+  templates: [example-sim-devices]
 ---
 apiVersion: tapyr/v1beta1
 kind: Output
@@ -177,9 +173,9 @@ spec:
 		t.Errorf("fleet: health %s %q, want ok", a.Health, a.HealthReasons)
 	}
 	if a := health["broken"]; a.Health != "failing" || len(a.HealthReasons) == 0 ||
-		!strings.HasPrefix(a.HealthReasons[0], "broken-devices: ") || !strings.Contains(a.HealthReasons[0], "401") ||
+		!strings.HasPrefix(a.HealthReasons[0], "broken.example-sim-devices: ") || !strings.Contains(a.HealthReasons[0], "401") ||
 		strings.Contains(strings.Join(a.HealthReasons, " "), "wrong-key") {
-		t.Errorf("broken: health %s %q, want failing with the 401 of broken-devices", a.Health, a.HealthReasons)
+		t.Errorf("broken: health %s %q, want failing with the 401 of broken.example-sim-devices", a.Health, a.HealthReasons)
 	}
 	check("GET /api/v1/accounts/{name}", "/api/v1/accounts/fleet", 200)
 	check("GET /api/v1/accounts/{name}", "/api/v1/accounts/nope", 404)

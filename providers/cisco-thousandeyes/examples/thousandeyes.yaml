@@ -12,18 +12,7 @@ spec:
   secrets:
     # The API bearer token of a user with read access to the tests and agents.
     apiToken: { env: TAPYR_THOUSANDEYES_API_TOKEN }
----
-apiVersion: tapyr/v1beta1
-kind: Job
-metadata: { name: thousandeyes-tests }
-spec: { account: thousandeyes, template: thousandeyes-tests }
----
-apiVersion: tapyr/v1beta1
-kind: Job
-metadata: { name: thousandeyes-agents }
-spec: { account: thousandeyes, template: thousandeyes-agents }
----
-apiVersion: tapyr/v1beta1
-kind: Job
-metadata: { name: thousandeyes-network-results }
-spec: { account: thousandeyes, template: thousandeyes-network-results }
+  templates:
+    - thousandeyes-tests
+    - thousandeyes-agents
+    - thousandeyes-network-results

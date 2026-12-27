@@ -56,7 +56,7 @@ A job whose template has `forEach`: it runs once per item listed by its parent, 
 
 ## Implicit job
 
-The parent of a fan-out that no job of the account declares: Tapyr runs it for you, named `<account>.<template>` (`campus.meraki-organizations`), at priority `low`. You only declare the jobs whose metrics you want. The web UI names it by what it lists and for whom ("Networks, listed for network-devices"), with its technical name below, and `tapyr plan` lists the implicit jobs after the quotas.
+The parent of a fan-out that no job of the account declares: Tapyr runs it for you, named `<account>.<template>` (`campus.meraki-organizations`), at priority `low`. You only declare the jobs whose metrics you want: a parent listed in the `templates` of the account is a job like the others, at the priority of its template. The web UI names it by what it lists and for whom ("Networks, listed for network-devices"), with its technical name below, and `tapyr plan` lists the implicit jobs after the quotas.
 
 ## Infeasible plan
 
@@ -75,11 +75,11 @@ A job whose template lists items for others (`extract.inventory`), and may produ
 
 ## Job
 
-What to collect for an account: a template of its provider (or an inline request), at an interval and a [priority](#priority), towards every output or some of them. See [Jobs](concepts.md#jobs).
+What to collect for an account: a template of its provider (or an inline request), at an interval and a [priority](#priority), towards every output or some of them. It is an entry of the `templates` of the account, or a `Job` document. See [Jobs](concepts.md#jobs).
 
 ## Job template
 
-A request of a provider package and its mapping to metrics, which jobs name with `template`. `tapyr provider show <name>` lists the templates of a package, with their interval and metrics.
+A request of a provider package and its mapping to metrics, which an account lists in `templates` and a `Job` names with `template`. `tapyr provider show <name>` lists the templates of a package, with their interval and metrics.
 
 ## Limit
 

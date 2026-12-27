@@ -12,18 +12,7 @@ spec:
   secrets:
     # An organization API token with a read-only role.
     apiToken: { env: TAPYR_MIST_API_TOKEN }
----
-apiVersion: tapyr/v1beta1
-kind: Job
-metadata: { name: mist-devices }
-spec: { account: campus, template: mist-devices }
----
-apiVersion: tapyr/v1beta1
-kind: Job
-metadata: { name: mist-sites }
-spec: { account: campus, template: mist-sites }
----
-apiVersion: tapyr/v1beta1
-kind: Job
-metadata: { name: mist-alarms }
-spec: { account: campus, template: mist-alarms }
+  templates:
+    - mist-devices
+    - mist-sites
+    - mist-alarms

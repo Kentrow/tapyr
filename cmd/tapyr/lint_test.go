@@ -95,7 +95,7 @@ func TestProviderLint(t *testing.T) {
 		{
 			name: "invalid example",
 			change: func(t *testing.T, dir string) {
-				edit(t, filepath.Join(dir, "examples", "example-sim.yaml"), "template: example-sim-devices", "template: nope")
+				edit(t, filepath.Join(dir, "examples", "example-sim.yaml"), "[example-sim-devices,", "[nope,")
 			},
 			want: []string{"examples/example-sim.yaml:"},
 		},

@@ -12,6 +12,7 @@ import (
 	"regexp"
 	"slices"
 
+	"github.com/goccy/go-yaml/token"
 	"github.com/invopop/jsonschema"
 )
 
@@ -193,6 +194,19 @@ func (s *Source) Diagnostic(message string, tokens ...string) Diagnostic {
 		return Diagnostic{Message: message}
 	}
 	return Diagnostic{Pos: s.positions.position(tokens, false), Path: s.positions.path(tokens), Message: message}
+}
+
+// within returns the source of a document made from the value at the given
+// path: whatever is wrong with it is reported there.
+func (s *Source) within(tokens ...string) *Source {
+	if s == nil {
+		return nil
+	}
+	pos := s.positions.position(tokens, false)
+	root := &nodeInfo{value: token.Position{Line: pos.Line, Column: pos.Column}, scalar: true}
+	return &Source{File: s.File, Index: s.Index, positions: &positionIndex{
+		file: s.File, nodes: map[string]*nodeInfo{"": root}, within: s.positions.path(tokens),
+	}}
 }
 
 // envelope is implemented by every document type.

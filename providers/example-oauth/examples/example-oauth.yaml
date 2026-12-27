@@ -12,8 +12,4 @@ spec:
     clientId: { env: TAPYR_LAB_CLIENT_ID }
     clientSecret: { env: TAPYR_LAB_CLIENT_SECRET }
     refreshToken: { file: ./lab-refresh-token }   # written by tapyr auth login
----
-apiVersion: tapyr/v1beta1
-kind: Job
-metadata: { name: usage }
-spec: { account: lab, template: example-oauth-usage }
+  templates: [example-oauth-usage]

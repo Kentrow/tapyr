@@ -8,8 +8,4 @@ spec:
   params: { baseURL: "http://127.0.0.1:8081/v1" }
   secrets:
     apiKey: { env: TAPYR_LAB_API_KEY }   # the simulator accepts sim-api-key
----
-apiVersion: tapyr/v1beta1
-kind: Job
-metadata: { name: devices }
-spec: { account: lab, template: __NAME__-devices }
+  templates: [__NAME__-devices]

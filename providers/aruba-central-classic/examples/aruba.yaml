@@ -16,23 +16,8 @@ spec:
     # (encrypted with TAPYR_STATE_KEY).
     refreshToken: { env: TAPYR_ARUBA_REFRESH_TOKEN }
     accessToken: { env: TAPYR_ARUBA_ACCESS_TOKEN }
----
-apiVersion: tapyr/v1beta1
-kind: Job
-metadata: { name: aruba-aps }
-spec: { account: campus, template: aruba-aps }
----
-apiVersion: tapyr/v1beta1
-kind: Job
-metadata: { name: aruba-switches }
-spec: { account: campus, template: aruba-switches }
----
-apiVersion: tapyr/v1beta1
-kind: Job
-metadata: { name: aruba-gateways }
-spec: { account: campus, template: aruba-gateways }
----
-apiVersion: tapyr/v1beta1
-kind: Job
-metadata: { name: aruba-sites }
-spec: { account: campus, template: aruba-sites }
+  templates:
+    - aruba-aps
+    - aruba-switches
+    - aruba-gateways
+    - aruba-sites

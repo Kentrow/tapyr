@@ -62,7 +62,7 @@ func TestSpecExamples(t *testing.T) {
 		"providers": len(cfg.Providers), "templates": len(cfg.JobTemplates), "accounts": len(cfg.Accounts),
 		"jobs": len(cfg.Jobs), "outputs": len(cfg.Outputs),
 	}
-	want := map[string]int{"providers": 3, "templates": 2, "accounts": 3, "jobs": 2, "outputs": 3}
+	want := map[string]int{"providers": 3, "templates": 2, "accounts": 3, "jobs": 3, "outputs": 3}
 	for k, n := range want {
 		if counts[k] != n {
 			t.Errorf("%s = %d, want %d", k, counts[k], n)

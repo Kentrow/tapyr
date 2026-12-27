@@ -151,7 +151,7 @@ func printProvider(w io.Writer, p catalogProvider) {
 	printParams(w, "Secrets, on the account as secrets: { NAME: { env: VAR } }:", p.Secrets)
 	printParams(w, "Params, on the account as params: { NAME: VALUE }:", p.Params)
 
-	fmt.Fprintf(w, "\nTemplates, named by a job as template: NAME (parents first):\n")
+	fmt.Fprintf(w, "\nTemplates, on the account as templates: [NAME, ...] (parents first):\n")
 	for _, t := range discoveryOrder(p.Templates) {
 		fmt.Fprintf(w, "  %s\n", t.Name)
 		fmt.Fprint(w, wrapList("    ", templateWords(t), showWidth))
