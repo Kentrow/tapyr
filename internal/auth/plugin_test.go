@@ -187,3 +187,25 @@ func TestPluginStoreUnencrypted(t *testing.T) {
 		t.Errorf("%d warnings, want 1:\n%s", n, logs.String())
 	}
 }
+
+// TestBasicCredentialsAreRegistered checks that the encoded form of basic
+// credentials is registered for redaction, like the tokens.
+func TestBasicCredentialsAreRegistered(t *testing.T) {
+	var tokens []string
+	m, err := NewManager(ManagerOptions{Clock: clock.NewFake(start), OnToken: func(v string) { tokens = append(tokens, v) }})
+	if err != nil {
+		t.Fatal(err)
+	}
+	block := &config.Auth{Type: config.AuthBasic, Basic: &config.BasicAuth{Username: config.Value{Literal: "alice"}, Password: config.Value{Secret: "password"}}}
+	a, err := m.For(block, Session{Secrets: secretsOf(map[string]string{"password": "hunter22"})})
+	if err != nil {
+		t.Fatal(err)
+	}
+	req, _ := http.NewRequestWithContext(context.Background(), http.MethodGet, "https://api.example.invalid/x", http.NoBody)
+	if err := a.Decorate(context.Background(), req); err != nil {
+		t.Fatal(err)
+	}
+	if len(tokens) != 1 || req.Header.Get("Authorization") != "Basic "+tokens[0] {
+		t.Errorf("registered %d values, not the Authorization header", len(tokens))
+	}
+}

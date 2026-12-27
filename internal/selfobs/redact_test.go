@@ -2,10 +2,12 @@ package selfobs
 
 import (
 	"bytes"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"log/slog"
 	"net/http"
+	"net/url"
 	"strings"
 	"sync"
 	"testing"
@@ -111,4 +113,32 @@ func (w *syncWriter) Write(p []byte) (int, error) {
 	w.mu.Lock()
 	defer w.mu.Unlock()
 	return w.buf.Write(p)
+}
+
+// TestRedactorEncodedForms checks the forms under which an API sends a
+// secret back: in a JSON document, in a URL, and in a URL in a document.
+func TestRedactorEncodedForms(t *testing.T) {
+	const value = `s3cr&t"pass/w<rd+é0123`
+	r := NewRedactor()
+	r.Add(value)
+	html, _ := json.Marshal(value)
+	link, _ := json.Marshal("https://api.example.invalid/x?" + url.Values{"key": {value}}.Encode())
+	path, _ := json.Marshal("https://api.example.invalid/" + url.PathEscape(value))
+	for name, in := range map[string]string{
+		"plain":            value,
+		"JSON, Go":         string(html),
+		"JSON, plain":      `"s3cr&t\"pass/w<rd+é0123"`,
+		"JSON, Python":     `"s3cr&t\"pass/w<rd+\u00e90123"`,
+		"JSON, PHP":        `"s3cr&t\"pass\/w<rd+\u00e90123"`,
+		"query":            "?key=" + url.QueryEscape(value),
+		"query, lowercase": "?key=" + strings.ToLower(url.QueryEscape(value)),
+		"path":             "/" + url.PathEscape(value),
+		"query in JSON":    string(link),
+		"path in JSON":     string(path),
+	} {
+		got := r.Redact(in)
+		if !strings.Contains(got, Redacted) || strings.Contains(got, "s3cr") || strings.Contains(got, "0123") {
+			t.Errorf("%s: Redact(%s) = %s", name, in, got)
+		}
+	}
 }

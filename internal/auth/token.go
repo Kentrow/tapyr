@@ -91,8 +91,8 @@ type ManagerOptions struct {
 	StateKey string
 	// Observer receives the token requests (self-metrics); optional.
 	Observer Observer
-	// OnToken is called with every token obtained or loaded, so that logs
-	// redact it; optional.
+	// OnToken is called with every token obtained or loaded, and with the
+	// encoded form of basic credentials, so that logs redact them; optional.
 	OnToken func(token string)
 	// Plugins are the auth plugins available to providers.
 	Plugins Plugins
@@ -219,6 +219,10 @@ func (m *Manager) send(ctx context.Context, scope Scope, endpoint string, req *h
 	if s == nil {
 		return nil, errors.New("token requests are not available in this command")
 	}
+	// The encoded client credentials are a secret of their own.
+	if v, ok := strings.CutPrefix(req.Header.Get("Authorization"), "Basic "); ok {
+		m.onTok(v)
+	}
 	return s.SendAuth(ctx, scope, endpoint, req)
 }
 
@@ -260,7 +264,11 @@ func (m *Manager) For(a *config.Auth, s Session) (Authenticator, error) {
 	case config.AuthPlugin:
 		return m.plugin(a.Plugin, s)
 	}
-	return New(a, s.Secrets)
+	static, err := New(a, s.Secrets)
+	if b, ok := static.(basic); ok {
+		m.onTok(BasicCredentials(b.user.Reveal(), b.pass.Reveal()))
+	}
+	return static, err
 }
 
 // shared returns the session of key, created by mk when absent.

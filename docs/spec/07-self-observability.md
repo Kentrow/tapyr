@@ -116,7 +116,7 @@ Plus standard Go and process collectors.
 - Standard fields: `ts` (from the injected clock), `level`, `msg`, `component`, and when relevant `provider`, `account`, `target`, `job`, `instance`, `run_id`, `endpoint`, `status`, `duration_ms`, `reason`.
 - Per-request logs at `debug` level only. `info` logs: lifecycle, config reloads, plan changes, circuit transitions, quota exhaustion, auth events.
 - Repetitive warnings are rate-limited (same message and key at most once per minute, with a suppressed count).
-- Redaction: headers `Authorization`, `Cookie`, `Set-Cookie`, `X-*-Key`, `X-*-Token` and any configured secret value are replaced by `[REDACTED]`. A test asserts that no configured secret value appears in any log line produced by the test suite.
+- Redaction: headers `Authorization`, `Cookie`, `Set-Cookie`, `X-*-Key`, `X-*-Token` and any configured secret value are replaced by `[REDACTED]`, whatever the encoding an API sends them back in. A test asserts that no configured secret value appears in any log line produced by the test suite.
 
 ## Implementation notes
 
@@ -128,7 +128,7 @@ Plus standard Go and process collectors.
 - **Durations** are measured on the injected clock; histograms use the default buckets for seconds, powers of 4 from 256 bytes to 64 MiB for sizes and powers of 2 up to 1024 for pages.
 - **Push.** `selfMetrics.outputs` gathers the registry every `selfMetrics.interval` (default 30s) and enqueues the result in the given outputs as the pseudo job instance `tapyr_self` (histograms as `_bucket`, `_sum` and `_count` counters). Self-metrics keep their own `job` label; no label is added. They bypass the series registry: no deduplication and no stale markers.
 - **Health.** `/healthz` answers 503 when the flush loop (every 5 seconds) has not ticked for 30 seconds on the injected clock. `/readyz` answers 503 with `{"ready": false, "reasons": [...]}` until the state store answers a ping, the configuration is loaded and every output has started its sender loop. `conditions` lists the accounts whose credentials need a manual re-bootstrap (auth plugins), without failing the readiness: the other accounts keep collecting.
-- **Redaction.** A `slog` handler wraps every logger of `tapyr run`: values of configured secrets and of tokens obtained by authenticators (4 characters or more; a shorter secret is reported at startup as too short to be redacted) are replaced by `[REDACTED]` in messages and string attributes, and attributes named after a redacted header are replaced whole. The CLI test helpers fail any test whose captured logs contain a secret of its environment.
+- **Redaction.** A `slog` handler wraps every logger of `tapyr run`: values of configured secrets and of tokens obtained by authenticators (4 characters or more; a shorter secret is reported at startup as too short to be redacted) are replaced by `[REDACTED]` in messages and string attributes, and attributes named after a redacted header are replaced whole. A value is recognized in the forms an API can send it back in: as it is, escaped in a JSON string, percent-encoded in a URL, and as the encoded credentials of a basic `Authorization` header. The errors that quote a response redact it before they cut it, since the beginning of a secret is no longer recognized. Run errors, the last error of an output, the headers and bodies of the live debug and the recordings go through the same redactor. The CLI test helpers fail any test whose captured logs contain a secret of its environment.
 
 ## Shipped dashboards and alerts
 

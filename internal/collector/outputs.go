@@ -9,6 +9,7 @@ import (
 	"sync/atomic"
 	"time"
 
+	"github.com/kentrow/tapyr/internal/auth"
 	"github.com/kentrow/tapyr/internal/buildinfo"
 	"github.com/kentrow/tapyr/internal/config"
 	"github.com/kentrow/tapyr/internal/output"
@@ -163,6 +164,9 @@ func (c *Collector) newOutput(o *config.Output, stateFile string, creds *runtime
 	name, spec := string(o.Metadata.Name), o.Spec
 	if spec.Type == config.OutputPrometheus {
 		return prometheus.New(name, spec.Prometheus.ExposeTimestamps, c.logger), nil
+	}
+	if creds != nil && !creds.Username.IsZero() {
+		c.opts.Redactor.Add(auth.BasicCredentials(creds.Username.Reveal(), creds.Password.Reveal()))
 	}
 	queue := c.openBuffer(o, stateFile)
 	switch spec.Type {

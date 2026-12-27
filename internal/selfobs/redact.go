@@ -1,13 +1,19 @@
 package selfobs
 
 import (
+	"bytes"
 	"context"
+	"encoding/json"
 	"fmt"
 	"log/slog"
 	"net/http"
+	"net/url"
+	"regexp"
 	"slices"
 	"strings"
 	"sync"
+	"unicode/utf16"
+	"unicode/utf8"
 )
 
 // Redacted replaces secret values in logs.
@@ -28,8 +34,9 @@ type Redactor struct {
 // NewRedactor returns an empty Redactor.
 func NewRedactor() *Redactor { return &Redactor{values: map[string]bool{}} }
 
-// Add registers a secret value. It reports false when the value is too
-// short to be redacted reliably.
+// Add registers a secret value, with the forms it takes in a URL and in a
+// JSON document. It reports false when the value is too short to be
+// redacted reliably.
 func (r *Redactor) Add(value string) bool {
 	if len(value) < MinRedactedLength {
 		return false
@@ -39,7 +46,9 @@ func (r *Redactor) Add(value string) bool {
 	if r.values[value] {
 		return true
 	}
-	r.values[value] = true
+	for _, form := range encodedForms(value) {
+		r.values[form] = true
+	}
 	// Longest first, so that a value containing another one is replaced
 	// whole.
 	values := make([]string, 0, len(r.values))
@@ -60,7 +69,58 @@ func (r *Redactor) Add(value string) bool {
 	return true
 }
 
-// Redact replaces the registered values in s.
+// percentEscape matches the percent-encoded bytes of a URL.
+var percentEscape = regexp.MustCompile(`%[0-9A-F]{2}`)
+
+// encodedForms returns value and the forms under which an API can send it
+// back: percent-encoded (a query parameter in a Link header), and escaped in
+// a JSON string, with the optional escapes of the common encoders. A value
+// without special characters has a single form.
+func encodedForms(value string) []string {
+	plain := []string{value}
+	for _, escaped := range []string{url.QueryEscape(value), url.PathEscape(value)} {
+		plain = append(plain, escaped, percentEscape.ReplaceAllStringFunc(escaped, strings.ToLower))
+	}
+	var forms []string
+	for _, v := range plain {
+		quoted := jsonEscape(v, false)
+		forms = append(forms, v, quoted, jsonEscape(v, true), strings.ReplaceAll(quoted, "/", `\/`), asciiEscape(quoted),
+			asciiEscape(strings.ReplaceAll(quoted, "/", `\/`)))
+	}
+	slices.Sort(forms)
+	return slices.Compact(forms)
+}
+
+// jsonEscape returns v as written between the quotes of a JSON string; html
+// also escapes <, > and &, the default of encoding/json.
+func jsonEscape(v string, html bool) string {
+	var buf bytes.Buffer
+	enc := json.NewEncoder(&buf)
+	enc.SetEscapeHTML(html)
+	if err := enc.Encode(v); err != nil {
+		return v
+	}
+	return strings.TrimSuffix(strings.TrimPrefix(strings.TrimSuffix(buf.String(), "\n"), `"`), `"`)
+}
+
+// asciiEscape writes the characters outside ASCII as \u escapes, as the
+// JSON encoders of Python and PHP do.
+func asciiEscape(v string) string {
+	var b strings.Builder
+	for _, c := range v {
+		if c < utf8.RuneSelf {
+			b.WriteRune(c)
+			continue
+		}
+		for _, u := range utf16.Encode([]rune{c}) {
+			fmt.Fprintf(&b, `\u%04x`, u)
+		}
+	}
+	return b.String()
+}
+
+// Redact replaces the registered values in s. Redact a text before cutting
+// it: a value cut short is no longer recognized.
 func (r *Redactor) Redact(s string) string {
 	r.mu.RLock()
 	rep := r.replacer
