@@ -7,6 +7,7 @@ import (
 	"math/rand/v2"
 	"net/http"
 	"slices"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -596,7 +597,7 @@ func TestHTTPError(t *testing.T) {
 		if tt.header != "" {
 			resp.Header.Set("Retry-After", tt.header)
 		}
-		e := HTTPError(resp, []byte(tt.body), now, remoteWrite)
+		e := HTTPError(resp, []byte(tt.body), now, remoteWrite, nil)
 		if tt.wantNilErr {
 			if e != nil {
 				t.Errorf("%d: %v", tt.status, e)
@@ -611,9 +612,17 @@ func TestHTTPError(t *testing.T) {
 	for i := range long {
 		long[i] = 'x'
 	}
-	e := HTTPError(&http.Response{StatusCode: http.StatusBadRequest, Header: http.Header{}}, long, now, remoteWrite)
+	e := HTTPError(&http.Response{StatusCode: http.StatusBadRequest, Header: http.Header{}}, long, now, remoteWrite, nil)
 	if len(e.Err.Error()) != 259 || e.Error() != fmt.Sprintf("rejected: HTTP 400: %s...", long[:256]) {
 		t.Errorf("long body: %d characters", len(e.Err.Error()))
+	}
+	// A secret across the cut is removed whole: its beginning would no
+	// longer be recognized afterwards.
+	copy(long[250:], "s3cr3t-token")
+	redact := func(s string) string { return strings.ReplaceAll(s, "s3cr3t-token", "[REDACTED]") }
+	e = HTTPError(&http.Response{StatusCode: http.StatusUnauthorized, Header: http.Header{}}, long, now, remoteWrite, redact)
+	if strings.Contains(e.Error(), "s3cr") {
+		t.Errorf("cut secret: %s", e)
 	}
 	if (&Error{Class: ClassTransient, Err: errors.New("x")}).Error() != "transient: x" {
 		t.Error("Error() without status")

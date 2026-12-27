@@ -173,12 +173,12 @@ func (c *Collector) newOutput(o *config.Output, stateFile string, creds *runtime
 	case config.OutputRemoteWrite:
 		return remotewrite.New(remotewrite.Options{
 			Name: name, Spec: spec, Credentials: creds, Client: c.client, Clock: c.clock, Logger: c.logger,
-			Observer: c.metrics, UserAgent: userAgent(), Queue: queue,
+			Observer: c.metrics, UserAgent: userAgent(), Queue: queue, Redact: c.redact,
 		}), nil
 	default:
 		out, err := otlp.New(otlp.Options{
 			Name: name, Spec: spec, Credentials: creds, Client: c.client, Clock: c.clock, Logger: c.logger,
-			Observer: c.metrics, Version: buildinfo.Get().Version, InstanceID: c.instance, Queue: queue,
+			Observer: c.metrics, Version: buildinfo.Get().Version, InstanceID: c.instance, Queue: queue, Redact: c.redact,
 		})
 		if err != nil && queue.Buffer != nil {
 			_ = queue.Buffer.Close()

@@ -27,6 +27,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The state store is created readable by its owner only (mode 0600), and an existing one is restricted at startup: it was readable by every user of the host, except with the systemd unit.
 - The HTTP server closes the connections idle for 2 minutes.
 - Secrets that an API sends back escaped in JSON, encoded in a URL or as basic credentials are redacted: only their plain form was.
+- The status API redacts the last error of an output and the headers of the live debug, and an error that quotes a response is redacted before it is cut, which could leave the beginning of a secret.
 
 ## [0.9.1] - 2026-12-27
 

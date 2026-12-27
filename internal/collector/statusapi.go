@@ -718,7 +718,7 @@ func (s statusSource) Outputs(context.Context) []api.Output {
 		st := ro.out.State()
 		ao := api.Output{
 			Name: name, Type: string(ro.spec.Type), Queue: st.Queue, Capacity: st.Capacity, Sent: st.Sent, Dropped: st.Dropped,
-			LastError: st.LastError,
+			LastError: s.c.redact(st.LastError),
 		}
 		if !st.LastSuccess.IsZero() {
 			ao.LastSuccess = ptr(st.LastSuccess.UTC())

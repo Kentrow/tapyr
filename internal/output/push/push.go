@@ -93,13 +93,18 @@ const maxSplitSends = 64
 // HTTPError classifies an HTTP response: nil for 2xx; retryable reports
 // whether a status other than 429 is retried (5xx for remote write, 502,
 // 503 and 504 for OTLP). Rejections mentioning out of order, too old or
-// out of bounds samples are out_of_order.
-func HTTPError(resp *http.Response, body []byte, now time.Time, retryable func(status int) bool) *Error {
+// out of bounds samples are out_of_order. redact removes the secrets from
+// the response (a backend can echo the credentials it refuses), before it
+// is cut; nil for none.
+func HTTPError(resp *http.Response, body []byte, now time.Time, retryable func(status int) bool, redact func(string) string) *Error {
 	status := resp.StatusCode
 	if status >= 200 && status < 300 {
 		return nil
 	}
 	msg := strings.TrimSpace(string(body))
+	if redact != nil {
+		msg = redact(msg)
+	}
 	if status >= 300 && status < 400 {
 		// Outputs do not follow redirects: their headers may hold
 		// credentials. The endpoint of the output must be the final URL.

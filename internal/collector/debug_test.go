@@ -20,7 +20,7 @@ func TestDebugCaptures(t *testing.T) {
 	d := newDebugCaptures(func(s string) string { return strings.ReplaceAll(s, "s3cr3t", "[REDACTED]") })
 	at := time.Date(2026, time.November, 3, 9, 0, 0, 0, time.UTC)
 	res := &collect.Result{Pages: []mapping.Page{{
-		Status: 200, Headers: http.Header{"Content-Type": {"application/json"}, "Set-Cookie": {"sid=1"}},
+		Status: 200, Headers: http.Header{"Content-Type": {"application/json"}, "Set-Cookie": {"sid=1"}, "Link": {"<https://api.example.invalid/x?key=s3cr3t&page=2>; rel=next"}},
 		Body: map[string]any{"token": "s3cr3t", "items": []any{int64(1)}},
 	}}}
 	samples := []model.Sample{{Name: "up", Type: model.Gauge, Labels: model.Labels{{Name: "k", Value: "s3cr3t"}}, Value: 1}}
@@ -39,6 +39,7 @@ func TestDebugCaptures(t *testing.T) {
 	}
 	c, err = d.get(context.Background(), "devices", "devices[a]")
 	if err != nil || len(c.Pages) != 1 || strings.Contains(c.Pages[0].Body, "s3cr3t") || c.Pages[0].Headers["Set-Cookie"] != "" ||
+		c.Pages[0].Headers["Link"] != "<https://api.example.invalid/x?key=[REDACTED]&page=2>; rel=next" ||
 		c.Pages[0].Headers["Content-Type"] != "application/json" || c.Samples[0].Labels["k"] != "[REDACTED]" || c.Samples[0].Type != "gauge" {
 		t.Fatalf("instance a = %+v, %v", c, err)
 	}

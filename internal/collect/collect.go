@@ -90,6 +90,9 @@ type Options struct {
 	Rand *rand.Rand
 	// Observer receives the requests sent (self-metrics); optional.
 	Observer Observer
+	// Redact removes the secrets from the excerpts of responses quoted in
+	// errors, before they are cut; optional.
+	Redact func(string) string
 }
 
 // Observer receives the requests of an executor. endpoint is the templated
@@ -118,6 +121,7 @@ type Executor struct {
 	maxBody   int64
 	retry     config.RetrySettings
 	obs       Observer
+	redact    func(string) string
 
 	randMu sync.Mutex
 	rand   *rand.Rand
@@ -129,7 +133,10 @@ const defaultMaxBodyBytes = 64 << 20
 func New(opts Options) *Executor {
 	e := &Executor{
 		client: opts.Client, clientFor: opts.ClientFor, budget: opts.Budget, clock: opts.Clock, logger: opts.Logger,
-		maxBody: opts.MaxBodyBytes, retry: opts.Retry, rand: opts.Rand, obs: opts.Observer,
+		maxBody: opts.MaxBodyBytes, retry: opts.Retry, rand: opts.Rand, obs: opts.Observer, redact: opts.Redact,
+	}
+	if e.redact == nil {
+		e.redact = func(s string) string { return s }
 	}
 	if e.obs == nil {
 		e.obs = nopObserver{}
@@ -770,7 +777,7 @@ func (r *run) attempt(u *url.URL, method string, body []byte, retry bool) (*mapp
 	}
 	outcome.RateLimited = r.rateLimited(page)
 	if class := classify(job.Errors, resp.StatusCode, outcome.RateLimited); class != "" {
-		return nil, failed(class, fmt.Errorf("response: %s", excerpt(data)))
+		return nil, failed(class, fmt.Errorf("response: %s", excerpt(r.e.redact(string(data)))))
 	}
 	if decodeErr != nil {
 		return nil, failed(ClassDecode, decodeErr)
@@ -901,10 +908,11 @@ func classify(e *config.ErrorSemantics, status int, limited bool) Class {
 	return ClassClient
 }
 
-// excerpt returns the start of a body for error messages, on one line.
-func excerpt(data []byte) string {
+// excerpt returns the start of a body for error messages, on one line. The
+// body is already redacted: a secret cut short is no longer recognized.
+func excerpt(body string) string {
 	const maxExcerpt = 200
-	s := strings.Join(strings.Fields(string(data)), " ")
+	s := strings.Join(strings.Fields(body), " ")
 	if len(s) > maxExcerpt {
 		s = s[:maxExcerpt] + "..."
 	}

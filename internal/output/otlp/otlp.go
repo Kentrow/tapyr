@@ -69,6 +69,9 @@ type Options struct {
 	// Queue overrides the sender loop options (tests); Name, Sender, Clock,
 	// Logger and Observer are set by New.
 	Queue push.Options
+	// Redact removes the secrets from the responses quoted in errors;
+	// optional.
+	Redact func(string) string
 }
 
 // Output pushes samples with OTLP.
@@ -81,6 +84,7 @@ type Output struct {
 	creds    *runtime.OutputCredentials
 	client   *http.Client
 	clock    clock.Clock
+	redact   func(string) string
 	logger   *slog.Logger
 	version  string
 	resource map[string]string
@@ -118,7 +122,7 @@ func New(opts Options) (*Output, error) {
 	o := &Output{
 		name: opts.Name, protocol: cmp.Or(spec.Protocol, ProtocolHTTP), secure: u.Scheme == "https",
 		timeout: spec.Timeout.Std(), creds: opts.Credentials, client: opts.Client, clock: opts.Clock, logger: opts.Logger,
-		version: opts.Version, external: model.LabelsFromMap(opts.Spec.ExternalLabels), series: map[string]*seriesInfo{},
+		version: opts.Version, redact: opts.Redact, external: model.LabelsFromMap(opts.Spec.ExternalLabels), series: map[string]*seriesInfo{},
 		resource: map[string]string{"service.name": "tapyr", "service.instance.id": opts.InstanceID},
 	}
 	for k, v := range spec.ResourceAttributes {
@@ -362,7 +366,7 @@ func (o *Output) sendHTTP(ctx context.Context, req pmetricotlp.ExportRequest) (p
 	retryable := func(status int) bool {
 		return status == http.StatusBadGateway || status == http.StatusServiceUnavailable || status == http.StatusGatewayTimeout
 	}
-	if e := push.HTTPError(hresp, data, o.clock.Now(), retryable); e != nil {
+	if e := push.HTTPError(hresp, data, o.clock.Now(), retryable, o.redact); e != nil {
 		return resp, e
 	}
 	if len(data) > 0 {
