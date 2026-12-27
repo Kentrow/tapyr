@@ -24,6 +24,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Security
 
 - The warning about tokens stored unencrypted without `TAPYR_STATE_KEY` is also logged for the auth plugins (`aruba-central-classic`), which stored theirs without a word.
+- The state store is created readable by its owner only (mode 0600), and an existing one is restricted at startup: it was readable by every user of the host, except with the systemd unit.
 
 ## [0.9.1] - 2026-12-27
 
