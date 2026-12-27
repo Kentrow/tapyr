@@ -50,3 +50,34 @@ func FuzzParseDocuments(f *testing.F) {
 		}
 	})
 }
+
+// FuzzMigrate converts arbitrary bytes. Whatever the file holds, converting
+// never panics; a converted file has nothing left to convert.
+func FuzzMigrate(f *testing.F) {
+	l, err := NewLoader()
+	if err != nil {
+		f.Fatal(err)
+	}
+	for _, pattern := range []string{"testdata/migrate/*.yaml", "testdata/v1alpha1/config/*.yaml", "testdata/v1alpha1/providers/*/provider.yaml", "testdata/invalid/deprecated*.yaml"} {
+		files, _ := filepath.Glob(pattern)
+		for _, file := range files {
+			if b, err := os.ReadFile(file); err == nil {
+				f.Add(b)
+			}
+		}
+	}
+	f.Fuzz(func(t *testing.T, data []byte) {
+		m, err := l.Migrate("fuzz.yaml", data)
+		if err != nil {
+			return
+		}
+		_ = m.Diff()
+		again, err := l.Migrate("fuzz.yaml", m.Data)
+		if err != nil {
+			t.Fatalf("the converted file is not read again: %v\n%s", err, m.Data)
+		}
+		if again.Changed() {
+			t.Errorf("a second run changes the file:\n%s", again.Diff())
+		}
+	})
+}

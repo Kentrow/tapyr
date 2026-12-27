@@ -57,7 +57,7 @@ docs-check: ## Check the documentation site manifest and the links of the Markdo
 	$(GO) run ./internal/tools/docsite check
 
 # Fuzz targets, as package:function.
-FUZZ_TARGETS := config:FuzzParseDocuments collect:FuzzPagination mapping:FuzzExtract sim:FuzzAnonymizer
+FUZZ_TARGETS := config:FuzzParseDocuments config:FuzzMigrate collect:FuzzPagination mapping:FuzzExtract sim:FuzzAnonymizer
 FUZZTIME ?= 30s
 
 .PHONY: fuzz

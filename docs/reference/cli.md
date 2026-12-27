@@ -30,6 +30,18 @@ tapyr auth login <account> [flags]
 | `--provider-path string` |  | directory of provider packages, repeatable, after the providerPaths of the configuration |
 | `--secret-file string` |  | file receiving the refresh token (created with mode 0600) |
 
+## tapyr migrate
+
+Convert files of a previous version of the format to tapyr/v1beta1, configuration files and provider packages alike. Paths are files, or directories scanned recursively for *.yaml and *.yml files. The text is edited in place: comments, order and layout stay. The changes are printed as a diff and nothing is written, unless --write is given. With - the file is read from standard input and the result is written to standard output. A file that cannot be converted is left as it is and reported, and the others are still converted. Exit code 2 when there is such a file.
+
+```text
+tapyr migrate <path>... [flags]
+```
+
+| Flag | Default | Description |
+|---|---|---|
+| `--write` |  | write the converted files instead of printing the changes |
+
 ## tapyr plan
 
 Compute, offline, the effective interval of every job and the projected consumption of every quota scope over a full window. Estimates use the run history of the state store when it exists, else estimate.pagesPerRun. Exit code 3 when the plan is infeasible.

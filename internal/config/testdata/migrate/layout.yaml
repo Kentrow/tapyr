@@ -1,0 +1,94 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/kentrow/tapyr/main/schemas/v1alpha1/tapyr.json
+# en-tête : commentaire non ASCII
+apiVersion: tapyr/v1alpha1 # the version
+kind: Provider
+metadata: { name: x, version: 0.1.0, description: "é à ü" }
+spec:
+  baseURL: "{{ .params.baseURL | default \"https://api.example.com/v1\" }}"   # base
+  params:
+    - { name: baseURL, required: false }
+    - name: oauth
+      # a comment inside
+      description: OAuth host
+    - name: port # as text
+    - { name: tenant, required: true }
+  secrets: [{ name: s, required: true }]
+  auth:
+    type: "oauth2_client_credentials"
+    oauth2ClientCredentials: { tokenURL: '{{ .params.oauth | default "https://a.example.com/" | trimSuffix "/" }}/token', clientId: { secret: s }, clientSecret: { secret: s } }
+  defaults:
+    headers:
+      X-Port: '{{.params.port|default "8080"}}'
+      X-Tenant: tenant {{ .params.tenant }}
+  pagination: { type: offset, offset: { offsetParam: "é", limitParam: limit, pageSize: 10 } }
+  limits:
+    - &l
+      name: a          # first
+      kind: rate       # requests per second
+      rate: 1/s
+      source: { kind: assumed }
+    - { name: b, kind: quota, max: 10, window: { period: day }, source: { "kind": vendor-docs, url: "https://example.com" } }
+---
+# a document commented out
+# apiVersion: tapyr/v1alpha1
+# kind: Job
+---
+apiVersion: 'tapyr/v1alpha1'
+kind: Job
+metadata:
+  name: j
+spec:
+  account: a
+  interval: 5m
+  role: both     # lists the sites, and measures them
+  outputs: []
+  request: { path: /sites }
+  extract:
+    items: response.body
+    inventory: { key: item.id, fields: { id: item.id } }
+    metrics:
+      - name: m_total
+        type: counter
+        value: item.n
+        accumulate: true
+        windowField: item.t   # window
+    post: []
+---
+apiVersion: tapyr/v1alpha1
+kind: Job
+metadata: { name: flow }
+spec: { account: a, outputs: [ ], template: t, role: metrics }
+---
+apiVersion: tapyr/v1alpha1
+kind: Account
+metadata: { name: a }
+spec: { provider: x, params: { tenant: t }, budget: { share: 0.07 } }
+---
+apiVersion: tapyr/v1alpha1
+kind: Output
+metadata: { name: vm }
+spec: { type: remote_write, remoteWrite: { url: "http://127.0.0.1:8428/api/v1/write" } }
+---
+apiVersion: tapyr/v1alpha1
+kind: Settings
+metadata: { name: settings }
+spec:
+  server:
+    debug: { maxBodyBytes: 65536 }
+---
+apiVersion: tapyr/v1alpha1
+kind: Scenario
+metadata: { name: s }
+spec:
+  steps:
+    - { at: 0s, externalConsumption: { limit: b, ratePerHour: 1.5e+3 } }
+    - { at: 1h, errors: { routes: ["/**"], status: 503, ratio: 0.125 } }
+---
+apiVersion: tapyr/v1beta1
+kind: Account
+metadata: { name: already }
+spec: { provider: x, params: { tenant: t }, budget: { share: 7% } }
+---
+apiVersion: v1
+kind: ConfigMap
+data: { role: both }

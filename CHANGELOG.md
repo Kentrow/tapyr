@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `tapyr migrate` converts `tapyr/v1alpha1` files in place, comments and layout kept: it shows a diff, and writes with `--write`.
 - `tapyr provider show` and `tapyr provider list --output json` give the default of each param.
 - `github` provider package: the last run of every GitHub Actions workflow, the repositories and the rate limits of a user (validated against its simulator only).
 - `errors.rateLimited.when`: an expression recognizes a rate-limited response by its content, for APIs that signal it with a 200 or a 403. The simulator can answer the same way (`rateLimited` in `sim/sim.yaml`).
