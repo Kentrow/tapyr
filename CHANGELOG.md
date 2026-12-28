@@ -7,11 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-31
+
 ### Changed
 
 - **Breaking:** the configuration format is now `tapyr/v1beta1`, with eight changes listed in the [specification](docs/spec/03-configuration.md#format-tapyrv1beta1). `tapyr/v1alpha1` files still work, with a warning, until v1.0.
 - **Breaking:** the status API and `tapyr provider list` name the output type `remoteWrite` and the auth types `oauth2ClientCredentials`, `oauth2AuthorizationCode` and `sessionLogin`, as the configuration does.
-- Helm chart: `settings.server.debug.maxBodyBytes` becomes `maxBodySize` (`1MiB`).
+- **Breaking:** Helm chart: rename `settings.server.debug.maxBodyBytes` to `maxBodySize` (`1MiB`) in your values, otherwise the pod refuses its configuration.
 
 ### Added
 
@@ -254,7 +256,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Deployment examples: a hardened systemd unit (`examples/systemd`) and Kustomize manifests for Kubernetes (`examples/kubernetes`).
 - Releases: static binaries for Linux, macOS and Windows (amd64, arm64) with SBOMs and checksums, and the multi-arch image `ghcr.io/kentrow/tapyr` (distroless, non-root), signed with cosign; the archives and the image carry the licenses and notices of the third-party software they include.
 
-[Unreleased]: https://github.com/kentrow/tapyr/compare/v0.9.1...HEAD
+[Unreleased]: https://github.com/kentrow/tapyr/compare/v0.10.0...HEAD
+[0.10.0]: https://github.com/kentrow/tapyr/compare/v0.9.1...v0.10.0
 [0.9.1]: https://github.com/kentrow/tapyr/compare/v0.9.0...v0.9.1
 [0.9.0]: https://github.com/kentrow/tapyr/compare/v0.8.1...v0.9.0
 [0.8.1]: https://github.com/kentrow/tapyr/compare/v0.8.0...v0.8.1
