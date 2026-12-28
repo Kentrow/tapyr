@@ -24,7 +24,7 @@ With systemd, put the variables in the environment file of the unit ([systemd](.
 
 ### Accounts that need a consent in a browser
 
-Some APIs (the `oauth2_authorization_code` auth type, [ADR 0016](adr/0016-oauth2-authorization-code.md)) only give a refresh token after a person accepts in a browser. Run the consent once with `tapyr auth login`, anywhere (your laptop is fine), with the configuration and the client id and secret of the account:
+Some APIs (the `oauth2AuthorizationCode` auth type, [ADR 0016](adr/0016-oauth2-authorization-code.md)) only give a refresh token after a person accepts in a browser. Run the consent once with `tapyr auth login`, anywhere (your laptop is fine), with the configuration and the client id and secret of the account:
 
 ```sh
 tapyr auth login my-account --config config.yaml --secret-file ./my-account-refresh-token
@@ -39,7 +39,7 @@ It prints a URL: open it in any browser, accept, and paste back the address the 
 One file or several, in one directory: Tapyr reads every `.yaml` and `.yml` file of the paths given to `--config`.
 
 ```yaml
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Account
 metadata: { name: campus }
 spec:
@@ -49,9 +49,9 @@ spec:
   labels: { site: campus }
   # The per-organization rate is shared with the other applications of the
   # organizations: leave them half of it.
-  budget: { share: 0.5, scaleRates: true }
+  budget: { share: 50%, scaleRates: true }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Job
 metadata: { name: device-availabilities }
 spec:
@@ -59,17 +59,17 @@ spec:
   template: meraki-device-availabilities
   priority: critical
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Job
 metadata: { name: wireless-clients }
 spec: { account: campus, template: meraki-wireless-client-counts }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Output
 metadata: { name: prometheus }
 spec: { type: prometheus }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Settings
 metadata: { name: settings }
 spec:

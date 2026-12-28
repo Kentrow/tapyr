@@ -1,7 +1,7 @@
 # Runs against the built-in simulator:
 #   tapyr sim --provider example-sim
 #   TAPYR_EXAMPLE_API_KEY=sim-api-key tapyr run --config ./examples/config
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Account
 metadata:
   name: demo
@@ -14,7 +14,7 @@ spec:
   labels:
     tenant: demo
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Job
 metadata:
   name: demo-devices
@@ -24,7 +24,7 @@ spec:
   interval: 2m
   priority: critical
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Job
 metadata:
   name: demo-sites
@@ -35,7 +35,7 @@ spec:
 ---
 # Discovery: one instance per network of every site. The sites (above) are
 # the inventory of the networks, run implicitly as demo.example-sim-networks.
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Job
 metadata:
   name: demo-network-devices
@@ -44,14 +44,14 @@ spec:
   template: example-sim-network-devices
   interval: 10m
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Output
 metadata:
   name: prom
 spec:
   type: prometheus
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Settings
 metadata:
   name: default

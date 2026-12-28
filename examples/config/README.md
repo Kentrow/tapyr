@@ -30,4 +30,4 @@ curl -s http://127.0.0.1:9790/api/v1/budgets                         # every lim
 curl -s http://127.0.0.1:9790/readyz
 ```
 
-The status API is described in `/api/v1/openapi.yaml`. To push the samples to VictoriaMetrics or an OpenTelemetry Collector instead of (or as well as) serving `/metrics`, add a `remote_write` or `otlp` output: see [`docs/outputs.md`](../../docs/outputs.md).
+The status API is described in `/api/v1/openapi.yaml`. To push the samples to VictoriaMetrics or an OpenTelemetry Collector instead of (or as well as) serving `/metrics`, add a `remoteWrite` or `otlp` output: see [`docs/outputs.md`](../../docs/outputs.md).

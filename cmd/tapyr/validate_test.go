@@ -66,7 +66,7 @@ spec:
 			args: []string{"validate", "--config", examples, "--output", "json"},
 			want: exitOK,
 			check: func(t *testing.T, got validateJSON) {
-				if !got.Valid || len(got.Errors) != 0 || len(got.Warnings) > 1 || len(got.Warnings) == 1 && !strings.Contains(got.Warnings[0].Message, "tapyr migrate") {
+				if !got.Valid || len(got.Errors) != 0 || len(got.Warnings) != 0 {
 					t.Errorf("got valid=%v errors=%v warnings=%v", got.Valid, got.Errors, got.Warnings)
 				}
 				if !strings.Contains(got.Summary, "1 account, 3 jobs, 1 output") {

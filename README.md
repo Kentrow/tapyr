@@ -132,19 +132,19 @@ The packages are for amd64 and arm64 (replace `amd64`), and run Tapyr as a syste
 2. Write the accounts, the jobs and an output. Secrets come from environment variables or files, never from the configuration files. In a container, set `settings.server.listen` to `0.0.0.0:9790`.
 
    ```yaml
-   apiVersion: tapyr/v1alpha1
+   apiVersion: tapyr/v1beta1
    kind: Account
    metadata: { name: campus }
    spec:
      provider: meraki-dashboard
      secrets: { apiKey: { env: TAPYR_MERAKI_API_KEY } }
    ---
-   apiVersion: tapyr/v1alpha1
+   apiVersion: tapyr/v1beta1
    kind: Job
    metadata: { name: device-availabilities }
    spec: { account: campus, template: meraki-device-availabilities }
    ---
-   apiVersion: tapyr/v1alpha1
+   apiVersion: tapyr/v1beta1
    kind: Output
    metadata: { name: prom }
    spec: { type: prometheus }
@@ -163,6 +163,7 @@ The packages are for amd64 and arm64 (replace `amd64`), and run Tapyr as a syste
 | `tapyr run` | Collect, with the UI, the status API, `/metrics` and `/metrics/self`; `SIGHUP` reloads the configuration |
 | `tapyr validate` | Check the configuration, every error with its file, line and column |
 | `tapyr plan` | Project the consumption of every quota and the effective interval of every job |
+| `tapyr migrate` | Convert the files of a previous version of the format, comments kept |
 | `tapyr sim` | Serve the simulator of a provider, or of all of them (`--all`) |
 | `tapyr record` | Record real responses, anonymized, to build fixtures |
 | `tapyr provider list`, `show`, `lint` | List the provider packages, describe one with an example configuration, check one with its contract test |
@@ -195,7 +196,7 @@ Contributions are welcome, provider packages first: read [`CONTRIBUTING.md`](CON
 
 ## Status
 
-Tapyr is before 1.0: the configuration format is `tapyr/v1alpha1` and may change between minor versions, every change listed in the [changelog](CHANGELOG.md). Versions follow [Semantic Versioning](https://semver.org/).
+Tapyr is before 1.0: the configuration format is `tapyr/v1beta1` and may change between minor versions, every change listed in the [changelog](CHANGELOG.md). `tapyr migrate` converts the files of the previous format. Versions follow [Semantic Versioning](https://semver.org/).
 
 ## License
 

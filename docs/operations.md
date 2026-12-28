@@ -6,7 +6,7 @@ What to know to run Tapyr for real: where it keeps its state, how to change its 
 
 Run a single `tapyr run` for a given set of accounts. Two instances polling the same accounts do not coordinate: each one spends the whole quota it was given, and together they exceed it. On Kubernetes, keep one replica with the `Recreate` strategy, as the example manifests do.
 
-When another tool must keep using the same credentials, give Tapyr its part with `budget.share` on the account (`0.5` for half of every quota). Tapyr also measures what others consume through the quota headers, when the provider sends them, and slows down accordingly; `budget.share` makes the split explicit.
+When another tool must keep using the same credentials, give Tapyr its part with `budget.share` on the account (`50%` for half of every quota). Tapyr also measures what others consume through the quota headers, when the provider sends them, and slows down accordingly; `budget.share` makes the split explicit.
 
 ## Configuration
 
@@ -73,7 +73,7 @@ Where nothing scrapes Tapyr, `settings.selfMetrics.outputs` pushes them through 
 Tapyr listens on `127.0.0.1:9790` by default. To reach it from another host or from outside a container, set `settings.server.listen: 0.0.0.0:9790`. The UI and the status API show your infrastructure (accounts, endpoints, inventories, errors): protect them before exposing them.
 
 ```yaml
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Settings
 metadata:
   name: default
@@ -96,8 +96,9 @@ spec:
 Releases follow [Semantic Versioning](https://semver.org/). Before 1.0, a minor version (0.2.0) may change the configuration format, with a new `apiVersion` and the migration in the [changelog](../CHANGELOG.md); a patch version (0.1.1) never does. To upgrade:
 
 1. Read the changelog between your version and the new one.
-2. Run `tapyr validate` and `tapyr plan` of the new version on your configuration.
+2. Run `tapyr validate` and `tapyr plan` of the new version on your configuration. Files in the previous format keep working, with a warning that names them.
 3. Replace the binary or the image tag, keep the state store, restart.
+4. Convert the files in the previous format: `tapyr migrate <path>` shows the changes, `--write` applies them, comments kept. Do it last, since the version you come from cannot read the new format if you go back to it.
 
 Pin the image to a version (`ghcr.io/kentrow/tapyr:0.9.1`, or `0.9` for the patches of a minor version) rather than `latest`, and [verify its signature](install.md#verify-the-signatures).
 
