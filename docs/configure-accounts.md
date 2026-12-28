@@ -1,6 +1,6 @@
 # Configure your accounts
 
-[Getting started](getting-started.md) runs Tapyr against a simulator. This guide takes you to your own account: the credentials, the account, its jobs, an output, then the checks before the first request. The example uses Cisco Meraki; every provider works the same way, and its README gives what differs.
+[Getting started](getting-started.md) runs Tapyr against a simulator. This guide takes you to your own account: the credentials, the account and what it collects, an output, then the checks before the first request. The example uses Cisco Meraki; every provider works the same way, and its README gives what differs.
 
 ## 1. Pick a provider package
 
@@ -47,6 +47,7 @@ spec:
   secrets:
     apiKey: { env: TAPYR_MERAKI_API_KEY }
   labels: { site: campus }
+  templates: [meraki-wireless-client-counts]
   # The per-organization rate is shared with the other applications of the
   # organizations: leave them half of it.
   budget: { share: 50%, scaleRates: true }
@@ -58,11 +59,6 @@ spec:
   account: campus
   template: meraki-device-availabilities
   priority: critical
----
-apiVersion: tapyr/v1beta1
-kind: Job
-metadata: { name: wireless-clients }
-spec: { account: campus, template: meraki-wireless-client-counts }
 ---
 apiVersion: tapyr/v1beta1
 kind: Output
@@ -77,7 +73,7 @@ spec:
 ```
 
 - **The account** names the provider, its secrets and its params. Its labels are added to every sample. An account with several regional or physical endpoints declares them as `targets` ([Concepts](concepts.md)).
-- **The jobs** each use a template of the package, at its default interval unless you set `interval`. Discovery is implicit: the jobs above need the list of organizations, and Tapyr runs it for them. The `priority` decides who slows down first when a quota is short (`low`, `normal`, `high`); a `critical` job is never slowed down.
+- **The templates** listed in the account are collected with their default interval and priority. Write a `Job` for a template to change something, such as its `interval`, or its `priority` as above. Discovery is implicit: the jobs above need the list of organizations, and Tapyr runs it for them. The `priority` decides who slows down first when a quota is short (`low`, `normal`, `high`); a `critical` job is never slowed down.
 - **The output** serves the samples on `/metrics` for Prometheus to scrape. [Outputs](outputs.md) covers remote write and OTLP, and how to send an output less.
 - **The settings** are optional. The state store keeps what Tapyr already spent of the quotas across restarts: put it on persistent storage. In a container, also set `server: { listen: "0.0.0.0:9790" }`.
 

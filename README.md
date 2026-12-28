@@ -126,10 +126,10 @@ The packages are for amd64 and arm64 (replace `amd64`), and run Tapyr as a syste
 
 ## Use it with your own accounts
 
-[Configure your accounts](docs/configure-accounts.md) walks through it: the credentials, the account, its jobs, an output, and the checks before the first request. In short:
+[Configure your accounts](docs/configure-accounts.md) walks through it: the credentials, the account and what it collects, an output, and the checks before the first request. In short:
 
 1. Pick a provider in [`providers/`](providers/): its README gives the credentials it needs and an example configuration.
-2. Write the accounts, the jobs and an output. Secrets come from environment variables or files, never from the configuration files. In a container, set `settings.server.listen` to `0.0.0.0:9790`.
+2. Write the accounts, each with the templates to collect, and an output. Secrets come from environment variables or files, never from the configuration files. In a container, set `settings.server.listen` to `0.0.0.0:9790`.
 
    ```yaml
    apiVersion: tapyr/v1beta1
@@ -138,11 +138,7 @@ The packages are for amd64 and arm64 (replace `amd64`), and run Tapyr as a syste
    spec:
      provider: meraki-dashboard
      secrets: { apiKey: { env: TAPYR_MERAKI_API_KEY } }
-   ---
-   apiVersion: tapyr/v1beta1
-   kind: Job
-   metadata: { name: device-availabilities }
-   spec: { account: campus, template: meraki-device-availabilities }
+     templates: [meraki-device-availabilities]
    ---
    apiVersion: tapyr/v1beta1
    kind: Output

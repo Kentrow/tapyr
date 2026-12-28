@@ -4,7 +4,7 @@ Tapyr on Kubernetes with Helm: one replica, non-root, a read-only root file syst
 
 ## Install
 
-1. Write your values: the accounts, jobs and output in `config` (the README of each [provider package](../../docs/providers.md#built-in-packages) has an example).
+1. Write your values: the accounts, with the templates to collect, and an output in `config` (the README of each [provider package](../../docs/providers.md#built-in-packages) has an example).
 
    ```yaml
    existingSecret: tapyr
@@ -15,11 +15,7 @@ Tapyr on Kubernetes with Helm: one replica, non-root, a read-only root file syst
      spec:
        provider: meraki-dashboard
        secrets: { apiKey: { env: TAPYR_MERAKI_API_KEY } }
-     ---
-     apiVersion: tapyr/v1beta1
-     kind: Job
-     metadata: { name: device-availabilities }
-     spec: { account: campus, template: meraki-device-availabilities }
+       templates: [meraki-device-availabilities]
      ---
      apiVersion: tapyr/v1beta1
      kind: Output
