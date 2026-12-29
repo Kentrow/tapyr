@@ -94,6 +94,7 @@ kind: Settings
 metadata: { name: echo }
 spec:
   server: { listen: "127.0.0.1:0", debug: { enabled: true } }
+  collection: { jitter: 0%% }
   state: { path: %[2]q }
   log: { format: json, level: debug }
 `, api.URL, filepath.Join(dir, "tapyr.db"))
