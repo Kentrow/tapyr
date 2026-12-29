@@ -1,0 +1,370 @@
+# Every template of Tapyr 0.9.1, against its simulators (tapyr sim --all).
+apiVersion: tapyr/v1alpha1
+kind: Account
+metadata: { name: campus }
+spec:
+  provider: aruba-central-classic
+  params: { baseURL: "http://127.0.0.1:18901" }
+  secrets:
+    clientId: { env: TAPYR_ARUBA_CLIENT_ID }
+    clientSecret: { env: TAPYR_ARUBA_CLIENT_SECRET }
+    refreshToken: { env: TAPYR_ARUBA_REFRESH_TOKEN }
+---
+apiVersion: tapyr/v1alpha1
+kind: Job
+metadata: { name: aruba-aps }
+spec:
+  account: campus
+  template: aruba-aps
+---
+apiVersion: tapyr/v1alpha1
+kind: Job
+metadata: { name: aruba-gateways }
+spec:
+  account: campus
+  template: aruba-gateways
+---
+apiVersion: tapyr/v1alpha1
+kind: Job
+metadata: { name: aruba-sites }
+spec:
+  account: campus
+  template: aruba-sites
+---
+apiVersion: tapyr/v1alpha1
+kind: Job
+metadata: { name: aruba-switches }
+spec:
+  account: campus
+  template: aruba-switches
+---
+apiVersion: tapyr/v1alpha1
+kind: Account
+metadata: { name: thousandeyes }
+spec:
+  provider: cisco-thousandeyes
+  params: { baseURL: "http://127.0.0.1:18907/v7" }
+  secrets:
+    apiToken: { env: TAPYR_THOUSANDEYES_API_TOKEN }
+---
+apiVersion: tapyr/v1alpha1
+kind: Job
+metadata: { name: thousandeyes-agents }
+spec:
+  account: thousandeyes
+  template: thousandeyes-agents
+---
+apiVersion: tapyr/v1alpha1
+kind: Job
+metadata: { name: thousandeyes-network-results }
+spec:
+  account: thousandeyes
+  template: thousandeyes-network-results
+---
+apiVersion: tapyr/v1alpha1
+kind: Job
+metadata: { name: thousandeyes-tests }
+spec:
+  account: thousandeyes
+  template: thousandeyes-tests
+---
+apiVersion: tapyr/v1alpha1
+kind: Account
+metadata: { name: oauth }
+spec:
+  provider: example-oauth
+  params: { baseURL: "http://127.0.0.1:18909/api/v1", oauthBaseURL: "http://127.0.0.1:18909" }
+  secrets:
+    clientId: { env: TAPYR_OAUTH_CLIENT_ID }
+    clientSecret: { env: TAPYR_OAUTH_CLIENT_SECRET }
+    refreshToken: { env: TAPYR_OAUTH_REFRESH_TOKEN }
+---
+apiVersion: tapyr/v1alpha1
+kind: Job
+metadata: { name: example-oauth-me }
+spec:
+  account: oauth
+  template: example-oauth-me
+---
+apiVersion: tapyr/v1alpha1
+kind: Job
+metadata: { name: example-oauth-usage }
+spec:
+  account: oauth
+  template: example-oauth-usage
+---
+apiVersion: tapyr/v1alpha1
+kind: Account
+metadata: { name: lab }
+spec:
+  provider: example-sim
+  params: { baseURL: "http://127.0.0.1:18902/api/v1" }
+  secrets:
+    apiKey: { env: TAPYR_LAB_API_KEY }
+---
+apiVersion: tapyr/v1alpha1
+kind: Job
+metadata: { name: example-sim-devices }
+spec:
+  account: lab
+  template: example-sim-devices
+---
+apiVersion: tapyr/v1alpha1
+kind: Job
+metadata: { name: example-sim-network-devices }
+spec:
+  account: lab
+  template: example-sim-network-devices
+---
+apiVersion: tapyr/v1alpha1
+kind: Job
+metadata: { name: example-sim-networks }
+spec:
+  account: lab
+  template: example-sim-networks
+---
+apiVersion: tapyr/v1alpha1
+kind: Job
+metadata: { name: example-sim-sites }
+spec:
+  account: lab
+  template: example-sim-sites
+---
+apiVersion: tapyr/v1alpha1
+kind: Account
+metadata: { name: mist }
+spec:
+  provider: juniper-mist
+  params: { baseURL: "http://127.0.0.1:18906", orgId: org-sim }
+  secrets:
+    apiToken: { env: TAPYR_MIST_API_TOKEN }
+---
+apiVersion: tapyr/v1alpha1
+kind: Job
+metadata: { name: mist-alarms }
+spec:
+  account: mist
+  template: mist-alarms
+---
+apiVersion: tapyr/v1alpha1
+kind: Job
+metadata: { name: mist-devices }
+spec:
+  account: mist
+  template: mist-devices
+---
+apiVersion: tapyr/v1alpha1
+kind: Job
+metadata: { name: mist-sites }
+spec:
+  account: mist
+  template: mist-sites
+---
+apiVersion: tapyr/v1alpha1
+kind: Account
+metadata: { name: meraki }
+spec:
+  provider: meraki-dashboard
+  params: { baseURL: "http://127.0.0.1:18903/api/v1" }
+  secrets:
+    apiKey: { env: TAPYR_MERAKI_API_KEY }
+---
+apiVersion: tapyr/v1alpha1
+kind: Job
+metadata: { name: meraki-appliance-uplink-statuses }
+spec:
+  account: meraki
+  template: meraki-appliance-uplink-statuses
+---
+apiVersion: tapyr/v1alpha1
+kind: Job
+metadata: { name: meraki-device-availabilities }
+spec:
+  account: meraki
+  template: meraki-device-availabilities
+---
+apiVersion: tapyr/v1alpha1
+kind: Job
+metadata: { name: meraki-devices }
+spec:
+  account: meraki
+  template: meraki-devices
+---
+apiVersion: tapyr/v1alpha1
+kind: Job
+metadata: { name: meraki-networks }
+spec:
+  account: meraki
+  template: meraki-networks
+---
+apiVersion: tapyr/v1alpha1
+kind: Job
+metadata: { name: meraki-organizations }
+spec:
+  account: meraki
+  template: meraki-organizations
+---
+apiVersion: tapyr/v1alpha1
+kind: Job
+metadata: { name: meraki-wireless-client-counts }
+spec:
+  account: meraki
+  template: meraki-wireless-client-counts
+---
+apiVersion: tapyr/v1alpha1
+kind: Account
+metadata: { name: rms }
+spec:
+  provider: teltonika-rms
+  params: { baseURL: "http://127.0.0.1:18904" }
+  secrets:
+    token: { env: TAPYR_RMS_TOKEN }
+---
+apiVersion: tapyr/v1alpha1
+kind: Job
+metadata: { name: rms-device-data-usage }
+spec:
+  account: rms
+  template: rms-device-data-usage
+---
+apiVersion: tapyr/v1alpha1
+kind: Job
+metadata: { name: rms-devices }
+spec:
+  account: rms
+  template: rms-devices
+---
+apiVersion: tapyr/v1alpha1
+kind: Account
+metadata: { name: routers }
+spec:
+  provider: teltonika-rutos
+  secrets:
+    username: { env: TAPYR_RUTOS_USERNAME }
+    password: { env: TAPYR_RUTOS_PASSWORD }
+  targets:
+    - { name: north-01, params: { baseURL: "http://127.0.0.1:18905" }, labels: { site: north } }
+---
+apiVersion: tapyr/v1alpha1
+kind: Job
+metadata: { name: rutos-device }
+spec:
+  account: routers
+  template: rutos-device
+---
+apiVersion: tapyr/v1alpha1
+kind: Job
+metadata: { name: rutos-failover }
+spec:
+  account: routers
+  template: rutos-failover
+---
+apiVersion: tapyr/v1alpha1
+kind: Job
+metadata: { name: rutos-interfaces }
+spec:
+  account: routers
+  template: rutos-interfaces
+---
+apiVersion: tapyr/v1alpha1
+kind: Job
+metadata: { name: rutos-modems }
+spec:
+  account: routers
+  template: rutos-modems
+---
+apiVersion: tapyr/v1alpha1
+kind: Job
+metadata: { name: rutos-system }
+spec:
+  account: routers
+  template: rutos-system
+---
+apiVersion: tapyr/v1alpha1
+kind: Account
+metadata: { name: unifi }
+spec:
+  provider: unifi-site-manager
+  params: { baseURL: "http://127.0.0.1:18908" }
+  secrets:
+    apiKey: { env: TAPYR_UNIFI_API_KEY }
+---
+apiVersion: tapyr/v1alpha1
+kind: Job
+metadata: { name: unifi-devices }
+spec:
+  account: unifi
+  template: unifi-devices
+---
+apiVersion: tapyr/v1alpha1
+kind: Job
+metadata: { name: unifi-hosts }
+spec:
+  account: unifi
+  template: unifi-hosts
+---
+apiVersion: tapyr/v1alpha1
+kind: Job
+metadata: { name: unifi-isp-metrics-hourly }
+spec:
+  account: unifi
+  template: unifi-isp-metrics-hourly
+---
+apiVersion: tapyr/v1alpha1
+kind: Job
+metadata: { name: unifi-isp-metrics }
+spec:
+  account: unifi
+  template: unifi-isp-metrics
+---
+apiVersion: tapyr/v1alpha1
+kind: Job
+metadata: { name: unifi-sites }
+spec:
+  account: unifi
+  template: unifi-sites
+---
+apiVersion: tapyr/v1alpha1
+kind: Job
+metadata: { name: lab-usage }
+spec:
+  account: lab
+  interval: 20s
+  request: { path: /devices }
+  extract:
+    items: response.body
+    metrics:
+      # The clients of each device summed run after run: a counter whose
+      # total is in the state store.
+      - name: lab_clients_total
+        type: counter
+        value: "double(item.clients)"
+        accumulate: true
+        skipIf: "!has(item.clients)"
+        labels: { serial: item.serial }
+---
+apiVersion: tapyr/v1alpha1
+kind: Output
+metadata: { name: prom }
+spec:
+  type: prometheus
+---
+apiVersion: tapyr/v1alpha1
+kind: Output
+metadata: { name: backend }
+spec:
+  type: remote_write
+  # Nothing listens there: the samples wait on disk.
+  remoteWrite: { url: "http://127.0.0.1:18999/api/v1/write" }
+  processing:
+    - { action: keep, sourceLabels: [__name__], regex: lab_clients_total }
+  queue: { flushInterval: 1s, disk: {} }
+---
+apiVersion: tapyr/v1alpha1
+kind: Settings
+metadata: { name: upgrade }
+spec:
+  server: { listen: "127.0.0.1:18900" }
+  state: { path: ./tapyr.db }
+  collection: { jitter: 0% }
+  log: { format: text }

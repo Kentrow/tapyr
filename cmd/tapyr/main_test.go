@@ -496,7 +496,7 @@ func backgroundHooks(t *testing.T, vars map[string]string, hooks *env, args ...s
 	lookupEnv := func(k string) (string, bool) { v, ok := vars[k]; return v, ok }
 	go func() {
 		done <- run(ctx, args, &env{
-			stdout: &stdout, stderr: &stderr, lookupEnv: lookupEnv, clock: hooks.clock, listen: listen,
+			stdout: &stdout, stderr: &stderr, lookupEnv: lookupEnv, clock: hooks.clock, listen: listen, client: hooks.client,
 			onRun: hooks.onRun, onInstances: hooks.onInstances, reload: hooks.reload, onReload: hooks.onReload,
 		})
 	}()

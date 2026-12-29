@@ -1,0 +1,18 @@
+# The credentials of the simulators, for scripts/upgrade-fixture.sh and
+# TestUpgrade. TAPYR_STATE_KEY encrypts the tokens in the state stores.
+TAPYR_ARUBA_CLIENT_ID=sim-client
+TAPYR_ARUBA_CLIENT_SECRET=sim-client-secret
+TAPYR_ARUBA_REFRESH_TOKEN=sim-refresh-token
+TAPYR_GITHUB_TOKEN=sim-github-token
+TAPYR_LAB_API_KEY=sim-api-key
+TAPYR_MERAKI_API_KEY=sim-meraki-key
+TAPYR_MIST_API_TOKEN=sim-mist-token
+TAPYR_OAUTH_CLIENT_ID=sim-client
+TAPYR_OAUTH_CLIENT_SECRET=sim-client-secret
+TAPYR_OAUTH_REFRESH_TOKEN=sim-refresh-token
+TAPYR_RMS_TOKEN=sim-rms-token
+TAPYR_RUTOS_PASSWORD=sim-password
+TAPYR_RUTOS_USERNAME=sim-user
+TAPYR_STATE_KEY=upgrade-state-key
+TAPYR_THOUSANDEYES_API_TOKEN=sim-thousandeyes-token
+TAPYR_UNIFI_API_KEY=sim-unifi-key
