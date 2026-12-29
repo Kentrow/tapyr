@@ -160,7 +160,7 @@ The state file path defaults to `./data/tapyr.db`. Writes are batched; the ledge
 - One goroutine pool for collection, bounded globally (`settings.collection.maxConcurrentRequests`) and further bounded by concurrency limits from providers.
 - Each output has its own sender goroutines and queue.
 - The budget engine is safe for concurrent use; reservations across multiple limits are atomic: every limit is acquired under the engine lock (no partial acquisition, no deadlock; see `04-budget-engine.md`).
-- Graceful shutdown: stop scheduling, wait for in-flight runs up to a timeout, flush outputs up to a timeout, flush state, exit.
+- Graceful shutdown: stop scheduling, wait for in-flight runs up to a timeout, flush the state, flush the outputs up to a timeout, flush the state again, exit. The state comes first: a backend that does not answer takes the whole timeout.
 
 ## Repository layout
 

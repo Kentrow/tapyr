@@ -241,8 +241,14 @@ func (c *Collector) Run(ctx context.Context, cfg *config.Config, graph *runtime.
 	defer cancel()
 	c.current().stop(shutdownCtx, "runs canceled on shutdown")
 	c.tokens.Close(shutdownCtx)
+	// The state store first, and not within the shutdown timeout: the
+	// outputs spend what is left of it when their backend does not answer,
+	// and a supervisor may kill the process by then. Once more after them,
+	// for the last timestamps they sent.
+	saveCtx := context.WithoutCancel(ctx)
+	c.flushLedger(saveCtx)
 	c.stopOutputs(shutdownCtx, slices.Collect(maps.Keys(c.outputs)))
-	c.flushLedger(shutdownCtx)
+	c.flushLedger(saveCtx)
 	c.logger.Info("collector stopped", "component", "run")
 	if serveErr != nil {
 		return serveErr
