@@ -19,6 +19,7 @@ nav:
       - docs/install.md
       - docs/outputs.md
       - docs/operations.md
+      - docs/compatibility.md
       - docs/alerts.md
       - docs/troubleshooting.md
   - Deployment:
@@ -84,6 +85,7 @@ nav:
           - docs/adr/0017-request-cost.md
           - docs/adr/0018-engine-gaps.md
           - docs/adr/0019-config-v1beta1.md
+          - docs/adr/0020-compatibility-policy.md
 
 # Pages for contributors and maintainers, read on GitHub.
 unpublished:

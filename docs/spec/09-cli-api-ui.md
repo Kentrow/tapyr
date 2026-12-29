@@ -4,6 +4,8 @@
 
 Single binary `tapyr`, built with cobra. Global flags: `--config <path>` (repeatable, files or directories; env `TAPYR_CONFIG`, a list separated by the OS path list separator, `:` on Unix and `;` on Windows), `--log-level`, `--log-format` (env `TAPYR_LOG_LEVEL`, `TAPYR_LOG_FORMAT`). Flags win over environment variables.
 
+From 1.0, the commands, options, exit codes, JSON outputs and API fields described here are [guaranteed](../compatibility.md#guaranteed-in-1x) until 2.0, except the text printed for humans and the routes made for the web UI (`graph`, `events`, `debug`).
+
 Common exit codes: `0` success, `1` usage error or internal error, `2` invalid configuration (including missing files and YAML syntax errors), `3` infeasible plan.
 
 | Command | Purpose | Exit codes |

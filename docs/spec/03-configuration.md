@@ -458,7 +458,7 @@ providers/<name>/
 └── README.md              # coverage, auth setup, limits with sources, validation status, caveats
 ```
 
-- `metadata.version` is semver. Breaking changes to metric names or labels bump the major version.
+- `metadata.version` is semver. Breaking changes to metric names or labels bump the major version. For a built-in package, [Compatibility](../compatibility.md#collected-metrics) says when one is allowed.
 - Built-in packages are embedded in the binary. User packages from `providerPaths` override built-ins with the same name (with a warning).
 - Precedence, highest first: `Provider` documents written directly in the configuration paths, then packages from `providerPaths` (in order), then built-in packages. A package that is overridden is dropped entirely, its job templates included. Every override is reported as a warning by `validate` and `run`.
 - Each `providerPaths` entry is either a package directory (it contains `provider.yaml`) or a directory of packages (each subdirectory containing a `provider.yaml` is a package).

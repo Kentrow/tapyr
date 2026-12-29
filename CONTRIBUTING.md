@@ -56,7 +56,7 @@ fix(collect): retry a page after a 503 within the run deadline
 docs: explain the quota maths of the RMS package
 ```
 
-Types (the set `scripts/check-commits.sh` accepts): `build`, `chore`, `ci`, `docs`, `feat`, `fix`, `perf`, `refactor`, `revert`, `style`, `test`; a scope is optional; `!` or a `BREAKING CHANGE:` footer marks a breaking change. Keep commits small, one concern each, and say why in the body when it is not obvious. Versions follow [Semantic Versioning](https://semver.org/); before 1.0, a breaking change bumps the minor version.
+Types (the set `scripts/check-commits.sh` accepts): `build`, `chore`, `ci`, `docs`, `feat`, `fix`, `perf`, `refactor`, `revert`, `style`, `test`; a scope is optional; `!` or a `BREAKING CHANGE:` footer marks a breaking change. Keep commits small, one concern each, and say why in the body when it is not obvious. Versions follow [Semantic Versioning](https://semver.org/); before 1.0, a breaking change bumps the minor version. From 1.0, [`docs/compatibility.md`](docs/compatibility.md) says what cannot change before 2.0.
 
 ## Pull requests
 

@@ -93,7 +93,7 @@ spec:
 
 ## Upgrading
 
-Releases follow [Semantic Versioning](https://semver.org/). Before 1.0, a minor version (0.2.0) may change the configuration format, with a new `apiVersion` and the migration in the [changelog](../CHANGELOG.md); a patch version (0.1.1) never does. To upgrade:
+Releases follow [Semantic Versioning](https://semver.org/). Before 1.0, a minor version (0.2.0) may change the configuration format, with a new `apiVersion` and the migration in the [changelog](../CHANGELOG.md); a patch version (0.1.1) never does. [Compatibility](compatibility.md) says what 1.x will guarantee, and how to go back to the version before. To upgrade:
 
 1. Read the changelog between your version and the new one.
 2. Run `tapyr validate` and `tapyr plan` of the new version on your configuration. Files in the previous format keep working, with a warning that names them.
