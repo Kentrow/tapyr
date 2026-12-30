@@ -3,7 +3,7 @@
 # on a distroless base running as nonroot. Releases use Dockerfile.release
 # with the binaries built by GoReleaser.
 
-FROM --platform=$BUILDPLATFORM node:26-alpine@sha256:6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4afa43ddeccd6452710bffb5 AS ui
+FROM --platform=$BUILDPLATFORM node:26-alpine@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33 AS ui
 WORKDIR /src/ui
 COPY ui/package.json ui/package-lock.json ./
 COPY ui/scripts ./scripts
