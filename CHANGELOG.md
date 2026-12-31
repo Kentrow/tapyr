@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.10.1] - 2026-12-31
+
 ### Fixed
 
 - Stopping Tapyr while the backend of a push output does not answer no longer loses up to 5 seconds of quota counts and reconstructed counters: the state store is saved before the outputs send their last samples.
@@ -260,7 +262,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Deployment examples: a hardened systemd unit (`examples/systemd`) and Kustomize manifests for Kubernetes (`examples/kubernetes`).
 - Releases: static binaries for Linux, macOS and Windows (amd64, arm64) with SBOMs and checksums, and the multi-arch image `ghcr.io/kentrow/tapyr` (distroless, non-root), signed with cosign; the archives and the image carry the licenses and notices of the third-party software they include.
 
-[Unreleased]: https://github.com/kentrow/tapyr/compare/v0.10.0...HEAD
+[Unreleased]: https://github.com/kentrow/tapyr/compare/v0.10.1...HEAD
+[0.10.1]: https://github.com/kentrow/tapyr/compare/v0.10.0...v0.10.1
 [0.10.0]: https://github.com/kentrow/tapyr/compare/v0.9.1...v0.10.0
 [0.9.1]: https://github.com/kentrow/tapyr/compare/v0.9.0...v0.9.1
 [0.9.0]: https://github.com/kentrow/tapyr/compare/v0.8.1...v0.9.0
