@@ -26,7 +26,8 @@ Packages stay simple to maintain: an API with public documentation and an auth T
 
 ### v1.0: stable
 
-- The configuration format `tapyr/v1`, which takes over `v1beta1`, with a written compatibility and deprecation policy. `v1alpha1` is no longer read.
+- The configuration format `tapyr/v1`, which takes over `v1beta1`. `v1alpha1` is no longer read.
+- The [compatibility policy](compatibility.md) takes effect ([ADR 0020](adr/0020-compatibility-policy.md)), after a review of the names it freezes: options, JSON fields, metrics, chart values. The CI checks that none disappears, and that the previous version still runs on the state store of the new one.
 - Upgrade tests from one version to the next, the state store included.
 - A soak of 30 days on the canary instance.
 - Complete documentation: guides, reference, provider packages.

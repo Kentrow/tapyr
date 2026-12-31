@@ -178,6 +178,7 @@ The documentation is published on [docs.tapyr.eu](https://docs.tapyr.eu): the de
 | [Install](docs/install.md) | Binaries, image, systemd, Kubernetes, signature verification, build from source |
 | [Outputs](docs/outputs.md) | Prometheus exposition, remote write, OTLP |
 | [Operations](docs/operations.md) | State store, reloads, secrets, monitoring Tapyr, exposing the server, upgrades |
+| [Compatibility](docs/compatibility.md) | What 1.x guarantees, how long a deprecated name works, going back to the version before |
 | [Troubleshooting](docs/troubleshooting.md) | From the symptom to the cause: configuration, auth, quotas, mappings, outputs |
 | [Provider packages](docs/providers.md) | Writing, recording, linting and testing a package |
 | [Alerts](docs/alerts.md) | Alert rules on the self-metrics, and what to do |
@@ -192,7 +193,7 @@ Contributions are welcome, provider packages first: read [`CONTRIBUTING.md`](CON
 
 ## Status
 
-Tapyr is before 1.0: the configuration format is `tapyr/v1beta1` and may change between minor versions, every change listed in the [changelog](CHANGELOG.md). `tapyr migrate` converts the files of the previous format. Versions follow [Semantic Versioning](https://semver.org/).
+Tapyr is before 1.0: the configuration format is `tapyr/v1beta1` and may change between minor versions, every change listed in the [changelog](CHANGELOG.md). `tapyr migrate` converts the files of the previous format. [Compatibility](docs/compatibility.md) says what will be guaranteed from 1.0. Versions follow [Semantic Versioning](https://semver.org/).
 
 ## License
 

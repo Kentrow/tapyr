@@ -20,6 +20,8 @@ Self-metrics can also be pushed: setting `selfMetrics.outputs: [name]` in `Setti
 
 ## Metrics
 
+From 1.0, the names, types, units and labels below are [guaranteed](../compatibility.md#guaranteed-in-1x) until 2.0: a renamed metric is exposed under both names, and the help text of the old one gives the new one.
+
 ### HTTP calls
 
 | Metric | Type | Labels | Notes |
