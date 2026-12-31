@@ -1,6 +1,6 @@
 # Configure your accounts
 
-[Getting started](getting-started.md) runs Tapyr against a simulator. This guide takes you to your own account: the credentials, the account, its jobs, an output, then the checks before the first request. The example uses Cisco Meraki; every provider works the same way, and its README gives what differs.
+[Getting started](getting-started.md) runs Tapyr against a simulator. This guide takes you to your own account: the credentials, the account and what it collects, an output, then the checks before the first request. The example uses Cisco Meraki; every provider works the same way, and its README gives what differs.
 
 ## 1. Pick a provider package
 
@@ -24,7 +24,7 @@ With systemd, put the variables in the environment file of the unit ([systemd](.
 
 ### Accounts that need a consent in a browser
 
-Some APIs (the `oauth2_authorization_code` auth type, [ADR 0016](adr/0016-oauth2-authorization-code.md)) only give a refresh token after a person accepts in a browser. Run the consent once with `tapyr auth login`, anywhere (your laptop is fine), with the configuration and the client id and secret of the account:
+Some APIs (the `oauth2AuthorizationCode` auth type, [ADR 0016](adr/0016-oauth2-authorization-code.md)) only give a refresh token after a person accepts in a browser. Run the consent once with `tapyr auth login`, anywhere (your laptop is fine), with the configuration and the client id and secret of the account:
 
 ```sh
 tapyr auth login my-account --config config.yaml --secret-file ./my-account-refresh-token
@@ -39,7 +39,7 @@ It prints a URL: open it in any browser, accept, and paste back the address the 
 One file or several, in one directory: Tapyr reads every `.yaml` and `.yml` file of the paths given to `--config`.
 
 ```yaml
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Account
 metadata: { name: campus }
 spec:
@@ -47,11 +47,12 @@ spec:
   secrets:
     apiKey: { env: TAPYR_MERAKI_API_KEY }
   labels: { site: campus }
+  templates: [meraki-wireless-client-counts]
   # The per-organization rate is shared with the other applications of the
   # organizations: leave them half of it.
-  budget: { share: 0.5, scaleRates: true }
+  budget: { share: 50%, scaleRates: true }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Job
 metadata: { name: device-availabilities }
 spec:
@@ -59,17 +60,12 @@ spec:
   template: meraki-device-availabilities
   priority: critical
 ---
-apiVersion: tapyr/v1alpha1
-kind: Job
-metadata: { name: wireless-clients }
-spec: { account: campus, template: meraki-wireless-client-counts }
----
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Output
 metadata: { name: prometheus }
 spec: { type: prometheus }
 ---
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Settings
 metadata: { name: settings }
 spec:
@@ -77,7 +73,7 @@ spec:
 ```
 
 - **The account** names the provider, its secrets and its params. Its labels are added to every sample. An account with several regional or physical endpoints declares them as `targets` ([Concepts](concepts.md)).
-- **The jobs** each use a template of the package, at its default interval unless you set `interval`. Discovery is implicit: the jobs above need the list of organizations, and Tapyr runs it for them. The `priority` decides who slows down first when a quota is short (`low`, `normal`, `high`); a `critical` job is never slowed down.
+- **The templates** listed in the account are collected with their default interval and priority. Write a `Job` for a template to change something, such as its `interval`, or its `priority` as above. Discovery is implicit: the jobs above need the list of organizations, and Tapyr runs it for them. The `priority` decides who slows down first when a quota is short (`low`, `normal`, `high`); a `critical` job is never slowed down.
 - **The output** serves the samples on `/metrics` for Prometheus to scrape. [Outputs](outputs.md) covers remote write and OTLP, and how to send an output less.
 - **The settings** are optional. The state store keeps what Tapyr already spent of the quotas across restarts: put it on persistent storage. In a container, also set `server: { listen: "0.0.0.0:9790" }`.
 

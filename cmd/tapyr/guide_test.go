@@ -62,7 +62,7 @@ func TestGettingStarted(t *testing.T) {
 				}
 			}
 			res := execute(t, vars, args[1:]...)
-			got := strings.ReplaceAll(withoutDeprecation(res.stderr)+res.stdout, dir+string(filepath.Separator), "")
+			got := strings.ReplaceAll(res.stderr+res.stdout, dir+string(filepath.Separator), "")
 			if msg := matchOutput(step.output, got); msg != "" {
 				t.Errorf("$ %s\n%s\nthe binary prints:\n%s", step.command, msg, got)
 			}
@@ -71,20 +71,6 @@ func TestGettingStarted(t *testing.T) {
 	if plans != 2 {
 		t.Errorf("the guide runs tapyr plan %d times, want 2", plans)
 	}
-}
-
-// withoutDeprecation removes the warnings about the previous version of the
-// format. The guides and the examples are written for the last release, whose
-// image they name: they move to the current version with the release that
-// reads it, not before.
-func withoutDeprecation(stderr string) string {
-	var b strings.Builder
-	for line := range strings.Lines(stderr) {
-		if !strings.Contains(line, "with tapyr migrate --write") {
-			b.WriteString(line)
-		}
-	}
-	return b.String()
 }
 
 // codeBlock returns the first fenced block of a language after a line
@@ -190,7 +176,7 @@ func TestConfigureAccounts(t *testing.T) {
 		t.Fatal(err)
 	}
 	vars := map[string]string{"TAPYR_MERAKI_API_KEY": "guide-api-key"}
-	if res := execute(t, vars, "validate", "--config", dir, "--check-secrets"); res.code != exitOK || withoutDeprecation(res.stderr) != "" {
+	if res := execute(t, vars, "validate", "--config", dir, "--check-secrets"); res.code != exitOK || res.stderr != "" {
 		t.Errorf("validate exited with %d:\n%s%s", res.code, res.stderr, res.stdout)
 	}
 	if res := execute(t, vars, "plan", "--config", dir); res.code != exitOK || !strings.Contains(res.stdout, "The plan fits") {

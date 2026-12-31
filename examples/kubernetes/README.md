@@ -62,4 +62,4 @@ spec:
       path: /metrics/self
 ```
 
-To push instead of being scraped, add a `remote_write` or `otlp` output to `config.yaml` (see [`docs/outputs.md`](../../docs/outputs.md)).
+To push instead of being scraped, add a `remoteWrite` or `otlp` output to `config.yaml` (see [`docs/outputs.md`](../../docs/outputs.md)).

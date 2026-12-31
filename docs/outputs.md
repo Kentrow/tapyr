@@ -5,13 +5,13 @@ Tapyr sends what it collects through `Output` documents. A job sends to every ou
 | Type | Protocol | Typical backends |
 |---|---|---|
 | `prometheus` | Pull, served on `/metrics` | Prometheus, VictoriaMetrics vmagent, Grafana Alloy, any scraper |
-| `remote_write` | Prometheus remote write 1.0 (protobuf, snappy) | Prometheus (remote write receiver enabled), VictoriaMetrics, Grafana Mimir, Thanos Receive, Cortex |
+| `remoteWrite` | Prometheus remote write 1.0 (protobuf, snappy) | Prometheus (remote write receiver enabled), VictoriaMetrics, Grafana Mimir, Thanos Receive, Cortex |
 | `otlp` | OTLP metrics over HTTP (protobuf) or gRPC | OpenTelemetry Collector, any OTLP receiver |
 
 ## `prometheus`
 
 ```yaml
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Output
 metadata: { name: prom }
 spec:
@@ -22,14 +22,14 @@ spec:
 
 `/metrics` holds the samples of the last successful run of every job instance. A series that a run no longer produces leaves the exposition at once; the series of a failing instance stay until `staleAfter` (3x the effective interval by default). The exposition is served in the Prometheus text format or OpenMetrics, by content negotiation, and gzip-compressed for the scrapers that accept it (all the usual ones do). At most one `prometheus` output may be configured.
 
-## `remote_write`
+## `remoteWrite`
 
 ```yaml
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Output
 metadata: { name: victoria }
 spec:
-  type: remote_write
+  type: remoteWrite
   remoteWrite:
     url: http://victoriametrics:8428/api/v1/write
     headers: { X-Scope-OrgID: tenant-1 }            # literals or { env: ... } / { file: ... } secrets
@@ -75,7 +75,7 @@ The samples refused are counted in `tapyr_output_samples_dropped_total{reason="o
 ## `otlp`
 
 ```yaml
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Output
 metadata: { name: collector }
 spec:
@@ -101,11 +101,11 @@ spec:
 `spec.processing` filters what an output receives, for that output only: a hosted backend billed by series can get less than a local one, without changing the provider packages. The rules are those of Prometheus `metric_relabel_configs`, so rules written for Prometheus carry over:
 
 ```yaml
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Output
 metadata: { name: hosted }
 spec:
-  type: remote_write
+  type: remoteWrite
   remoteWrite: { url: https://metrics.example.com/api/v1/write }
   processing:
     # No uplink metrics for this backend.
@@ -152,11 +152,11 @@ The counts come from the last successful run of every job, after the processing 
 **To cap an output**, set `limits.maxSeries`:
 
 ```yaml
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Output
 metadata: { name: hosted }
 spec:
-  type: remote_write
+  type: remoteWrite
   remoteWrite: { url: https://metrics.example.com/api/v1/write }
   limits:
     maxSeries: 1000
@@ -176,11 +176,11 @@ The queue holds `capacity` samples per output. While a backend is down, the batc
 Every sample in a queue cost API quota, and the memory queue loses it when the backend is down longer than the queue lasts, or when Tapyr restarts. `queue.disk` keeps the queue of a push output on disk as well ([ADR 0015](adr/0015-persistent-output-buffer.md)):
 
 ```yaml
-apiVersion: tapyr/v1alpha1
+apiVersion: tapyr/v1beta1
 kind: Output
 metadata: { name: hosted }
 spec:
-  type: remote_write
+  type: remoteWrite
   remoteWrite: { url: https://metrics.example.com/api/v1/write }
   queue:
     disk:

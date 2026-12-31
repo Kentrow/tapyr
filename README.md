@@ -116,9 +116,9 @@ The first samples arrive within a minute. [`examples/compose/README.md`](example
 | Platform | Install |
 |---|---|
 | macOS | `brew install kentrow/tap/tapyr` |
-| Debian, Ubuntu | `curl -LO https://github.com/kentrow/tapyr/releases/download/v0.9.1/tapyr_0.9.1_linux_amd64.deb && sudo dpkg -i tapyr_0.9.1_linux_amd64.deb` |
-| Fedora, RHEL | `sudo rpm -i https://github.com/kentrow/tapyr/releases/download/v0.9.1/tapyr_0.9.1_linux_amd64.rpm` |
-| Container | `docker run --rm ghcr.io/kentrow/tapyr:0.9.1 version` |
+| Debian, Ubuntu | `curl -LO https://github.com/kentrow/tapyr/releases/download/v0.10.0/tapyr_0.10.0_linux_amd64.deb && sudo dpkg -i tapyr_0.10.0_linux_amd64.deb` |
+| Fedora, RHEL | `sudo rpm -i https://github.com/kentrow/tapyr/releases/download/v0.10.0/tapyr_0.10.0_linux_amd64.rpm` |
+| Container | `docker run --rm ghcr.io/kentrow/tapyr:0.10.0 version` |
 | Kubernetes | `helm install tapyr oci://ghcr.io/kentrow/charts/tapyr --namespace tapyr --values my-values.yaml` |
 | Any platform | the static binaries of the [releases page](https://github.com/kentrow/tapyr/releases), Linux, macOS and Windows, amd64 and arm64 |
 
@@ -126,25 +126,21 @@ The packages are for amd64 and arm64 (replace `amd64`), and run Tapyr as a syste
 
 ## Use it with your own accounts
 
-[Configure your accounts](docs/configure-accounts.md) walks through it: the credentials, the account, its jobs, an output, and the checks before the first request. In short:
+[Configure your accounts](docs/configure-accounts.md) walks through it: the credentials, the account and what it collects, an output, and the checks before the first request. In short:
 
 1. Pick a provider in [`providers/`](providers/): its README gives the credentials it needs and an example configuration.
-2. Write the accounts, the jobs and an output. Secrets come from environment variables or files, never from the configuration files. In a container, set `settings.server.listen` to `0.0.0.0:9790`.
+2. Write the accounts, each with the templates to collect, and an output. Secrets come from environment variables or files, never from the configuration files. In a container, set `settings.server.listen` to `0.0.0.0:9790`.
 
    ```yaml
-   apiVersion: tapyr/v1alpha1
+   apiVersion: tapyr/v1beta1
    kind: Account
    metadata: { name: campus }
    spec:
      provider: meraki-dashboard
      secrets: { apiKey: { env: TAPYR_MERAKI_API_KEY } }
+     templates: [meraki-device-availabilities]
    ---
-   apiVersion: tapyr/v1alpha1
-   kind: Job
-   metadata: { name: device-availabilities }
-   spec: { account: campus, template: meraki-device-availabilities }
-   ---
-   apiVersion: tapyr/v1alpha1
+   apiVersion: tapyr/v1beta1
    kind: Output
    metadata: { name: prom }
    spec: { type: prometheus }
@@ -163,6 +159,7 @@ The packages are for amd64 and arm64 (replace `amd64`), and run Tapyr as a syste
 | `tapyr run` | Collect, with the UI, the status API, `/metrics` and `/metrics/self`; `SIGHUP` reloads the configuration |
 | `tapyr validate` | Check the configuration, every error with its file, line and column |
 | `tapyr plan` | Project the consumption of every quota and the effective interval of every job |
+| `tapyr migrate` | Convert the files of a previous version of the format, comments kept |
 | `tapyr sim` | Serve the simulator of a provider, or of all of them (`--all`) |
 | `tapyr record` | Record real responses, anonymized, to build fixtures |
 | `tapyr provider list`, `show`, `lint` | List the provider packages, describe one with an example configuration, check one with its contract test |
@@ -195,7 +192,7 @@ Contributions are welcome, provider packages first: read [`CONTRIBUTING.md`](CON
 
 ## Status
 
-Tapyr is before 1.0: the configuration format is `tapyr/v1alpha1` and may change between minor versions, every change listed in the [changelog](CHANGELOG.md). Versions follow [Semantic Versioning](https://semver.org/).
+Tapyr is before 1.0: the configuration format is `tapyr/v1beta1` and may change between minor versions, every change listed in the [changelog](CHANGELOG.md). `tapyr migrate` converts the files of the previous format. Versions follow [Semantic Versioning](https://semver.org/).
 
 ## License
 
