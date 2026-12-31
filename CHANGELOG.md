@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Stopping Tapyr while the backend of a push output does not answer no longer loses up to 5 seconds of quota counts and reconstructed counters: the state store is saved before the outputs send their last samples.
+
 ## [0.10.0] - 2026-12-31
 
 ### Changed
