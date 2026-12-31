@@ -75,8 +75,7 @@ jobs:
     permissions:
       contents: write # GitHub release
       packages: write # ghcr.io
-      id-token: write # cosign keyless signing, attestations
-      attestations: write # SLSA build provenance
+      id-token: write # cosign keyless signing
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -108,24 +107,55 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           # A deploy key of Kentrow/homebrew-tap, for the cask.
           HOMEBREW_TAP_SSH_KEY: ${{ secrets.HOMEBREW_TAP_SSH_KEY }}
-      # A release candidate does not write to the tap: its cask is kept here,
-      # to install and check it by hand.
+      # For the provenance job. A release candidate does not write to the tap:
+      # its cask is kept here too, to install and check it by hand.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: homebrew-cask
-          path: dist/homebrew/Casks/tapyr.rb
+          name: release-files
+          path: |
+            dist/checksums.txt
+            dist/homebrew/Casks/tapyr.rb
           retention-days: 7
-      # SLSA build provenance (GitHub artifact attestations): one attestation
-      # for every archive of checksums.txt, one for the image, attached to
-      # its digest in the registry. The bundle of the archives is also a
-      # release asset, for offline verification (gh attestation verify
-      # --bundle) and for OpenSSF Scorecard.
+
+  # The two jobs below run once the release is public, when the release job
+  # cannot run again (GoReleaser does not update a published release): each
+  # one can be rerun alone. They need the release job, so its approval too.
+
+  # SLSA build provenance (GitHub artifact attestations): one attestation for
+  # every archive of checksums.txt, one for the image, attached to its digest
+  # in the registry. The bundle of the archives is also a release asset, for
+  # offline verification (gh attestation verify --bundle) and for OpenSSF
+  # Scorecard.
+  provenance:
+    name: Provenance
+    needs: release
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write # asset of the GitHub release
+      packages: write # attestation of the image, on ghcr.io
+      id-token: write # attestations
+      attestations: write # SLSA build provenance
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-files
+          path: dist
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
       - name: Digest of the image
         id: image
         env:
           TAG: ${{ github.ref_name }}
         run: |
-          digest=$(docker buildx imagetools inspect "ghcr.io/kentrow/tapyr:${TAG#v}" --format '{{json .Manifest}}' | jq -r .digest)
+          scripts/retry.sh docker buildx imagetools inspect "ghcr.io/kentrow/tapyr:${TAG#v}" --format '{{json .Manifest}}' > "$RUNNER_TEMP/image.json"
+          digest=$(jq -r .digest "$RUNNER_TEMP/image.json")
           case "$digest" in sha256:*) ;; *) echo "no digest for ghcr.io/kentrow/tapyr:${TAG#v}" >&2; exit 1 ;; esac
           echo "digest=$digest" >> "$GITHUB_OUTPUT"
       - name: Provenance of the archives
@@ -149,7 +179,28 @@ jobs:
           asset="$RUNNER_TEMP/tapyr_${TAG#v}_provenance.intoto.jsonl"
           jq -c . "$BUNDLE" > "$asset"
           gh release upload "$TAG" "$asset" --repo "$GITHUB_REPOSITORY" --clobber
-      # The Helm chart, as an OCI artifact of the version of the tag.
+
+  # The Helm chart, as an OCI artifact of the version of the tag.
+  chart:
+    name: Helm chart
+    needs: release
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write # ghcr.io
+      id-token: write # cosign keyless signing, attestations
+      attestations: write # SLSA build provenance
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
       - uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5.1.0
         with:
           version: "v4.3.3"
@@ -162,14 +213,14 @@ jobs:
           version="${TAG#v}"
           echo "$GH_TOKEN" | helm registry login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
           helm package charts/tapyr --version "$version" --app-version "$version" --destination "$RUNNER_TEMP"
-          helm push "$RUNNER_TEMP/tapyr-$version.tgz" oci://ghcr.io/kentrow/charts 2>&1 | tee "$RUNNER_TEMP/push.log"
-          digest=$(sed -n 's/^Digest: //p' "$RUNNER_TEMP/push.log")
+          scripts/retry.sh helm push "$RUNNER_TEMP/tapyr-$version.tgz" oci://ghcr.io/kentrow/charts 2>&1 | tee "$RUNNER_TEMP/push.log"
+          digest=$(sed -n 's/^Digest: //p' "$RUNNER_TEMP/push.log" | tail -n 1)
           case "$digest" in sha256:*) ;; *) echo "no digest for the chart" >&2; exit 1 ;; esac
           echo "digest=$digest" >> "$GITHUB_OUTPUT"
       - name: Sign the Helm chart
         env:
           DIGEST: ${{ steps.chart.outputs.digest }}
-        run: cosign sign --yes "ghcr.io/kentrow/charts/tapyr@$DIGEST"
+        run: scripts/retry.sh cosign sign --yes "ghcr.io/kentrow/charts/tapyr@$DIGEST"
       - name: Provenance of the Helm chart
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
