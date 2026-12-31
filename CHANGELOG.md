@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- The Helm chart and the provenance of the image are published again: an incident of the registry left v0.10.1 without them. The release workflow now retries, and publishes them in jobs of their own.
+
 ## [0.10.1] - 2026-12-31
 
 ### Fixed
