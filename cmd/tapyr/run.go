@@ -85,7 +85,7 @@ func newRunCmd(e *env, flags *globalFlags) *cobra.Command {
 			}
 			smu.Unlock()
 			c, err := collector.New(collector.Options{
-				Clock: e.clock, Listen: e.listen, Store: store, Logger: logger, Redactor: redactor, Secrets: secrets,
+				Clock: e.clock, Listen: e.listen, Client: e.client, Store: store, Logger: logger, Redactor: redactor, Secrets: secrets,
 				Salt: salt, InstanceID: instance, StateKey: e.getenv("TAPYR_STATE_KEY"), Plugins: plugins.Builtin(),
 				Load: func() (*config.Config, error) {
 					cfg, err := loadConfig(e, flags)

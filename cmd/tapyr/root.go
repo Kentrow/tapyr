@@ -5,6 +5,7 @@ import (
 	"io"
 	"log/slog"
 	"net"
+	"net/http"
 
 	"github.com/spf13/cobra"
 
@@ -26,6 +27,8 @@ type env struct {
 	// listen opens server listeners (net.ListenConfig.Listen; tests bind
 	// free ports).
 	listen func(ctx context.Context, network, address string) (net.Listener, error)
+	// client, when set, sends the requests of tapyr run (tests).
+	client *http.Client
 	// onRun, when set, observes the runs of tapyr run (tests).
 	onRun func(delta int)
 	// onInstances, when set, observes the number of scheduled instances of

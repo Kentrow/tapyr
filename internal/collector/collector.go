@@ -7,6 +7,7 @@
 package collector
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
@@ -45,6 +46,10 @@ type Options struct {
 	Clock clock.Clock
 	// Listen opens the listener of the HTTP server.
 	Listen func(ctx context.Context, network, address string) (net.Listener, error)
+	// Client sends the requests to the providers and to the push outputs,
+	// but those of the accounts with TLS settings. Nil means a default
+	// client (tests reach the simulators through it).
+	Client *http.Client
 	Store  state.Store
 	Logger *slog.Logger
 	// Redactor removes the secrets and the tokens from the logs and from the
@@ -145,7 +150,7 @@ func New(opts Options) (*Collector, error) {
 	redactor := opts.Redactor
 	c := &Collector{
 		opts: opts, clock: opts.Clock, store: opts.Store, logger: opts.Logger, secrets: opts.Secrets, salt: opts.Salt,
-		instance: opts.InstanceID, client: &http.Client{}, series: series.New(), accum: series.NewAccumulators(),
+		instance: opts.InstanceID, client: cmp.Or(opts.Client, &http.Client{}), series: series.New(), accum: series.NewAccumulators(),
 		outputs: map[string]*runningOutput{}, mux: http.NewServeMux(), events: api.NewBroker(opts.Clock),
 		debug: newDebugCaptures(redactor.Redact), circuits: map[string]int{}, redact: redactor.Redact,
 	}
