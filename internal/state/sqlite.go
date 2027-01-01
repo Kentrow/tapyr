@@ -61,6 +61,7 @@ var schema = []string{
 	`ALTER TABLE runs ADD COLUMN error_status INTEGER NOT NULL DEFAULT 0`,
 	`ALTER TABLE runs ADD COLUMN error_subject TEXT NOT NULL DEFAULT ''`,
 	`ALTER TABLE runs ADD COLUMN error_until INTEGER NOT NULL DEFAULT 0`,
+	`ALTER TABLE ledger ADD COLUMN window_end INTEGER NOT NULL DEFAULT 0`,
 	`CREATE INDEX IF NOT EXISTS runs_by_instance ON runs (job, instance, id)`,
 	`CREATE TABLE IF NOT EXISTS inventory (
 		instance TEXT NOT NULL,
@@ -104,9 +105,19 @@ type SQLite struct {
 	// runErrors selects the error details of a run: the columns, or their
 	// defaults in a store written by an earlier Tapyr and opened read-only.
 	runErrors string
+	// ledgerQuery reads the ledger, with the end of its windows when the
+	// store has it, in the same way.
+	ledgerQuery string
 }
 
 const runErrorColumns = "error_class, error_status, error_subject, error_until"
+
+const (
+	ledgerColumns = `SELECT limit_id, scope, window_start, used, observed, observed_remaining,
+		observed_max, used_at_observation, exhausted_until, accounts, updated_at, `
+	ledgerQuery      = ledgerColumns + `window_end FROM ledger ORDER BY limit_id, scope`
+	ledgerQueryNoEnd = ledgerColumns + `0 FROM ledger ORDER BY limit_id, scope`
+)
 
 // ledgerKey identifies a ledger entry (a limit and a scope key).
 type ledgerKey struct{ limit, scope string }
@@ -136,14 +147,19 @@ func OpenSQLite(ctx context.Context, path string, readOnly bool) (*SQLite, error
 		return nil, fmt.Errorf("opening state %s: %w", path, err)
 	}
 	db.SetMaxOpenConns(1) // SQLite allows one writer; serialize access
-	s := &SQLite{db: db, runErrors: runErrorColumns}
+	s := &SQLite{db: db, runErrors: runErrorColumns, ledgerQuery: ledgerQuery}
 	if !readOnly {
 		if err := s.migrate(ctx); err != nil {
 			_ = db.Close()
 			return nil, fmt.Errorf("initializing state %s: %w", path, err)
 		}
-	} else if has, err := s.hasColumn(ctx, "runs", "error_class"); err == nil && !has {
-		s.runErrors = "'', 0, '', 0"
+	} else {
+		if has, err := s.hasColumn(ctx, "runs", "error_class"); err == nil && !has {
+			s.runErrors = "'', 0, '', 0"
+		}
+		if has, err := s.hasColumn(ctx, "ledger", "window_end"); err == nil && !has {
+			s.ledgerQuery = ledgerQueryNoEnd
+		}
 	}
 	return s, nil
 }
@@ -261,8 +277,7 @@ func fromMillis(ms int64) time.Time {
 
 // LoadLedger implements Store.
 func (s *SQLite) LoadLedger(ctx context.Context) ([]LedgerEntry, error) {
-	rows, err := s.db.QueryContext(ctx, `SELECT limit_id, scope, window_start, used, observed, observed_remaining,
-		observed_max, used_at_observation, exhausted_until, accounts, updated_at FROM ledger ORDER BY limit_id, scope`)
+	rows, err := s.db.QueryContext(ctx, s.ledgerQuery)
 	if err != nil {
 		return nil, fmt.Errorf("reading the ledger: %w", err)
 	}
@@ -271,14 +286,15 @@ func (s *SQLite) LoadLedger(ctx context.Context) ([]LedgerEntry, error) {
 	index := map[[2]string]int{}
 	for rows.Next() {
 		var e LedgerEntry
-		var start, exhausted, updated int64
+		var start, end, exhausted, updated int64
 		var observed int
 		var accounts string
 		if err := rows.Scan(&e.Limit, &e.Scope, &start, &e.Used, &observed, &e.ObservedRemaining,
-			&e.ObservedMax, &e.UsedAtObservation, &exhausted, &accounts, &updated); err != nil {
+			&e.ObservedMax, &e.UsedAtObservation, &exhausted, &accounts, &updated, &end); err != nil {
 			return nil, fmt.Errorf("reading the ledger: %w", err)
 		}
 		e.WindowStart, e.ExhaustedUntil, e.UpdatedAt = fromMillis(start), fromMillis(exhausted), fromMillis(updated)
+		e.WindowEnd = fromMillis(end)
 		e.Observed = observed != 0
 		if err := json.Unmarshal([]byte(accounts), &e.Accounts); err != nil {
 			return nil, fmt.Errorf("reading the ledger accounts: %w", err)
@@ -356,14 +372,16 @@ func (s *SQLite) SaveLedger(ctx context.Context, entries []LedgerEntry) error {
 				observed = 1
 			}
 			if err := exec(`INSERT INTO ledger (limit_id, scope, window_start, used, observed,
-				observed_remaining, observed_max, used_at_observation, exhausted_until, accounts, updated_at)
-				VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+				observed_remaining, observed_max, used_at_observation, exhausted_until, accounts, updated_at, window_end)
+				VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 				ON CONFLICT (limit_id, scope) DO UPDATE SET window_start = excluded.window_start, used = excluded.used,
 				observed = excluded.observed, observed_remaining = excluded.observed_remaining,
 				observed_max = excluded.observed_max, used_at_observation = excluded.used_at_observation,
-				exhausted_until = excluded.exhausted_until, accounts = excluded.accounts, updated_at = excluded.updated_at`,
+				exhausted_until = excluded.exhausted_until, accounts = excluded.accounts, updated_at = excluded.updated_at,
+				window_end = excluded.window_end`,
 				e.Limit, e.Scope, millis(e.WindowStart), e.Used, observed, e.ObservedRemaining, e.ObservedMax,
-				e.UsedAtObservation, millis(e.ExhaustedUntil), string(accounts), millis(e.UpdatedAt)); err != nil {
+				e.UsedAtObservation, millis(e.ExhaustedUntil), string(accounts), millis(e.UpdatedAt),
+				millis(e.WindowEnd)); err != nil {
 				return fmt.Errorf("writing the ledger: %w", err)
 			}
 		}
@@ -407,7 +425,7 @@ func (s *SQLite) SaveLedger(ctx context.Context, entries []LedgerEntry) error {
 // sameLedgerRow reports whether two entries have the same row in the
 // ledger table (their minutes aside).
 func sameLedgerRow(a, b LedgerEntry) bool {
-	return a.WindowStart.Equal(b.WindowStart) && a.Used == b.Used && a.Observed == b.Observed &&
+	return a.WindowStart.Equal(b.WindowStart) && a.WindowEnd.Equal(b.WindowEnd) && a.Used == b.Used && a.Observed == b.Observed &&
 		a.ObservedRemaining == b.ObservedRemaining && a.ObservedMax == b.ObservedMax &&
 		a.UsedAtObservation == b.UsedAtObservation && a.ExhaustedUntil.Equal(b.ExhaustedUntil) &&
 		a.UpdatedAt.Equal(b.UpdatedAt) && slices.Equal(a.Accounts, b.Accounts)

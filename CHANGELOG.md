@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- A restart no longer forgets a quota whose window does not follow the calendar, such as the month of Teltonika RMS: its count, its reset time and its exhaustion are kept until the provider resets it.
+
 ## [0.10.2] - 2026-12-31
 
 ### Fixed
