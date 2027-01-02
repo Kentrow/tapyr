@@ -183,8 +183,8 @@ export function waitingText(w: Waiting, now = Date.now(), words: (job: string) =
 // more recent than its last success; a scraped output is always ok.
 export function outputHealth(o: Output): Health {
   if (o.type === "prometheus") return "ok";
-  if (o.last_error && (!o.last_success || (o.last_error_at ?? "") > o.last_success)) return "failing";
-  return o.last_success ? "ok" : "unknown";
+  if (o.last_error && (!o.last_success_at || (o.last_error_at ?? "") > o.last_success_at)) return "failing";
+  return o.last_success_at ? "ok" : "unknown";
 }
 
 // A dev build reports buildinfo.DevVersion, or, built with go build in a
@@ -259,10 +259,10 @@ export function scopeWords(key: string): string {
 // list the items of a fan-out that no job declares, is named by what it
 // lists and for whom: "Networks", "listed for network-devices". The
 // others keep their name.
-export function jobTitle(j: Pick<Job, "name" | "implicit" | "items" | "discovery_for">): { title: string; detail?: string } {
-  if (!j.implicit || !j.items) return { title: j.name };
+export function jobTitle(j: Pick<Job, "name" | "implicit" | "discovers" | "discovery_for">): { title: string; detail?: string } {
+  if (!j.implicit || !j.discovers) return { title: j.name };
   const forWhom = j.discovery_for?.length ? `listed for ${j.discovery_for.join(", ")}` : "listed for a fan-out";
-  return { title: j.items.charAt(0).toUpperCase() + j.items.slice(1), detail: forWhom };
+  return { title: j.discovers.charAt(0).toUpperCase() + j.discovers.slice(1), detail: forWhom };
 }
 
 // jobLabels returns how a title names a job: "Networks, listed for
@@ -284,7 +284,7 @@ export function jobWords(jobs: Job[] | undefined): (name: string) => string {
   const byName = new Map((jobs ?? []).map((j) => [j.name, j]));
   return (name) => {
     const j = byName.get(name);
-    return j?.implicit && j.items ? `the job listing the ${j.items}` : name;
+    return j?.implicit && j.discovers ? `the job listing the ${j.discovers}` : name;
   };
 }
 
@@ -348,8 +348,8 @@ export interface BufferStatus {
 // bufferStatus says what the disk buffer of an output holds, in words.
 export function bufferStatus(b: OutputBuffer, now = Date.now()): BufferStatus {
   if (!b.writable) return { state: "failing", text: "Not writable: the queue keeps its samples in memory only, and loses them on a restart." };
-  if (b.samples === 0 || !b.oldest) return { state: "ok", text: "Empty: every sample was delivered." };
-  const waited = Math.max(0, (now - Date.parse(b.oldest)) / 1000);
+  if (b.samples === 0 || !b.oldest_at) return { state: "ok", text: "Empty: every sample was delivered." };
+  const waited = Math.max(0, (now - Date.parse(b.oldest_at)) / 1000);
   const what = `${count(b.samples)} ${b.samples === 1 ? "sample waits" : "samples wait"} for the backend, the oldest for ${duration(waited)}`;
   if (b.max_age_seconds > 0 && waited > 0.75 * b.max_age_seconds) {
     return { state: "near", text: `${what}: samples are dropped after ${duration(b.max_age_seconds)}.` };

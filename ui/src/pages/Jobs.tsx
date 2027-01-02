@@ -61,10 +61,10 @@ export function Jobs() {
               ),
           },
           {
-            key: "next", label: "Next run", sort: (j) => j.next_run ?? j.waiting?.until ?? "",
+            key: "next", label: "Next run", sort: (j) => j.next_run_at ?? j.waiting?.until ?? "",
             render: (j) =>
-              j.next_run ? (
-                <NextRun at={j.next_run} />
+              j.next_run_at ? (
+                <NextRun at={j.next_run_at} />
               ) : j.waiting?.until ? (
                 <span className="muted" title={`${absolute(j.waiting.until)}: the next step of its discovery; the job runs after it`}>discovery <NextRun at={j.waiting.until} /></span>
               ) : (
@@ -153,7 +153,7 @@ export function JobDetail({ name }: { name: string }) {
           ) : (
             <span className="muted">{j.collected ? "no run yet" : "none: not collected"}</span>
           )}
-          {j.collected && j.next_run && <p className="small muted" style={{ marginBottom: 0 }}>next <NextRun at={j.next_run} /></p>}
+          {j.collected && j.next_run_at && <p className="small muted" style={{ marginBottom: 0 }}>next <NextRun at={j.next_run_at} /></p>}
         </div>
         <div className="card">
           <h3>Job</h3>
@@ -198,9 +198,9 @@ export function JobDetail({ name }: { name: string }) {
             { key: "key", label: "Instance", sort: (i) => i.key, render: (i) => <span className="mono small">{i.key}</span> },
             { key: "vars", label: "Variables", render: (i) => <span className="mono small">{Object.entries(i.vars).map(([k, v]) => `${k}=${v}`).join(" ")}</span> },
             { key: "series", label: "Series", num: true, sort: (i) => i.series, render: (i) => count(i.series) },
-            { key: "last", label: "Last run", sort: (i) => i.last_run?.ended_at ?? "", render: (i) => (i.last_run ? <><Badge state={i.last_run.result} /> <Since at={i.last_run.ended_at} /></> : <span className="muted">{i.next_run ? <>first run <NextRun at={i.next_run} /></> : "no run yet"}</span>) },
-            { key: "success", label: "Last success", sort: (i) => i.last_success ?? "", render: (i) => <Since at={i.last_success} /> },
-            { key: "next", label: "Next run", sort: (i) => i.next_run ?? "", render: (i) => <NextRun at={i.next_run} /> },
+            { key: "last", label: "Last run", sort: (i) => i.last_run?.ended_at ?? "", render: (i) => (i.last_run ? <><Badge state={i.last_run.result} /> <Since at={i.last_run.ended_at} /></> : <span className="muted">{i.next_run_at ? <>first run <NextRun at={i.next_run_at} /></> : "no run yet"}</span>) },
+            { key: "success", label: "Last success", sort: (i) => i.last_success_at ?? "", render: (i) => <Since at={i.last_success_at} /> },
+            { key: "next", label: "Next run", sort: (i) => i.next_run_at ?? "", render: (i) => <NextRun at={i.next_run_at} /> },
           ]}
         />
       </section>

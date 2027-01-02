@@ -21,10 +21,10 @@ export function Outputs() {
       for (const o of outputs.data!) {
         const p = prev.current.get(o.name);
         if (p && now > p.at) {
-          const rate = Math.max(0, (o.sent - p.sent) / ((now - p.at) / 1000));
+          const rate = Math.max(0, (o.samples_sent - p.sent) / ((now - p.at) / 1000));
           next[o.name] = [...(next[o.name] ?? []), rate].slice(-history);
         }
-        prev.current.set(o.name, { sent: o.sent, at: now });
+        prev.current.set(o.name, { sent: o.samples_sent, at: now });
       }
       return next;
     });
@@ -73,18 +73,18 @@ export function Outputs() {
                   </div>
                 )}
               </div>
-              {o.capacity > 0 && <div className="label" style={{ marginTop: 14 }}>{o.buffer ? "Queue in memory" : "Queue"}</div>}
-              {o.capacity > 0 ? (
+              {o.queue_capacity > 0 && <div className="label" style={{ marginTop: 14 }}>{o.buffer ? "Queue in memory" : "Queue"}</div>}
+              {o.queue_capacity > 0 ? (
                 // With a disk buffer, a full memory queue loses nothing: the
                 // samples wait on disk.
-                <Meter total={o.capacity} label={`${o.queue} of ${o.capacity} samples queued`} parts={[{ value: o.queue, color: o.queue > o.capacity * 0.8 && !o.buffer ? "var(--red)" : "var(--cyan-2)", label: `${count(o.queue)} of ${count(o.capacity)} samples queued` }]} />
+                <Meter total={o.queue_capacity} label={`${o.queue_samples} of ${o.queue_capacity} samples queued`} parts={[{ value: o.queue_samples, color: o.queue_samples > o.queue_capacity * 0.8 && !o.buffer ? "var(--red)" : "var(--cyan-2)", label: `${count(o.queue_samples)} of ${count(o.queue_capacity)} samples queued` }]} />
               ) : (
                 <div className="small muted">Served on /metrics (pull): no queue.</div>
               )}
               {o.buffer && <DiskBuffer buffer={o.buffer} />}
               {o.type !== "prometheus" && <dl className="kv small" style={{ marginTop: 12 }}>
-                <dt>Sent</dt><dd className="num">{count(o.sent)}</dd>
-                <dt>Dropped</dt><dd className="num">{count(o.dropped)}</dd>
+                <dt>Sent</dt><dd className="num">{count(o.samples_sent)}</dd>
+                <dt>Dropped</dt><dd className="num">{count(o.samples_dropped)}</dd>
                 <dt>Send rate</dt>
                 <dd className="row" style={{ gap: 8 }}>
                   {values.length < 2 ? (
@@ -97,7 +97,7 @@ export function Outputs() {
                     </>
                   )}
                 </dd>
-                <dt>Last success</dt><dd><Since at={o.last_success} /></dd>
+                <dt>Last success</dt><dd><Since at={o.last_success_at} /></dd>
                 {o.last_error && (<><dt>Last error</dt><dd className="mono small" >{o.last_error} (<Since at={o.last_error_at} />)</dd></>)}
               </dl>}
             </div>

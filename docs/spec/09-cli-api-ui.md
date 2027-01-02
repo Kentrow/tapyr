@@ -127,7 +127,7 @@ Read-only, JSON, versioned under `/api/v1`. It is the **only** interface the UI 
 | `GET /api/v1/status` | Version, uptime, config hash, last reload result and errors, readiness reasons, plan feasibility, whether the live debug is enabled (`debug_enabled`) |
 | `GET /api/v1/providers` | Providers with package version, accounts count, health summary |
 | `GET /api/v1/accounts` / `{name}` | Accounts (no secrets), targets, labels, circuit state, auth status, health and its reasons |
-| `GET /api/v1/jobs` / `{name}` | Effective config (after defaults and template expansion), desired and effective intervals, instances, last run summary, next run, `collected` (false, with `not_collected_reason`, for a job that is not collected, [ADR 0013](../adr/0013-unconsumed-jobs.md)), and for an implicit job what it lists (`items`, from the name of its template without the start the templates of its package share: `networks`) and the configured jobs it lists them for (`discovery_for`) |
+| `GET /api/v1/jobs` / `{name}` | Effective config (after defaults and template expansion), desired and effective intervals, instances, last run summary, next run, `collected` (false, with `not_collected_reason`, for a job that is not collected, [ADR 0013](../adr/0013-unconsumed-jobs.md)), and for an implicit job what it lists (`discovers`, from the name of its template without the start the templates of its package share: `networks`) and the configured jobs it lists them for (`discovery_for`) |
 | `GET /api/v1/jobs/{name}/instances` | Fan-out instances with their variables and last result |
 | `GET /api/v1/jobs/{name}/runs?instance=` | Recent runs with statistics and redacted errors |
 | `GET /api/v1/budgets` | Every limit and scope key: type, max, used, remaining (internal and observed), external usage, reserve, window bounds, projection, and the accounts whose requests count in the scope (named by its account, target or credential dimension; every account of the provider for a scope without one); the description, the source (`type`, `url`, `date`) and the calendar period of the limit, from the provider definition |
@@ -138,7 +138,7 @@ Read-only, JSON, versioned under `/api/v1`. It is the **only** interface the UI 
 | `GET /api/v1/debug/jobs/{name}/last?instance=` | Last raw response pages (redacted, truncated to `settings.server.debug.maxBodySize`, default 1 MiB) and the samples produced. Only when `settings.server.debug.enabled` |
 | `GET /api/v1/events` | Server-Sent Events stream: run finished, plan changed, circuit changed, config reloaded |
 
-Rules: never expose secrets; redact headers as in logs; paginate list endpoints (`?limit=&cursor=`); stable field names (snake_case); ISO 8601 timestamps.
+Rules: never expose secrets; redact headers as in logs; paginate list endpoints (`?limit=&cursor=`); stable field names (snake_case); ISO 8601 timestamps, in `at` or a field ending in `_at`, except an end (`until`, `penalty_until`) and the bounds of a window.
 
 ### Health
 

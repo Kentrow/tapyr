@@ -67,8 +67,8 @@ var job = Job{
 	Name: "devices", Provider: "meraki", Account: "acme", Template: "meraki-devices", Role: "metrics", Priority: "normal",
 	DesiredIntervalSeconds: 300, EffectiveIntervalSeconds: 600, StretchReason: "quota daily", Instances: 2, Collected: true,
 	Outputs: []string{}, Labels: map[string]string{},
-	LastRun: &RunSummary{RunID: "000001", Instance: "devices", Result: "success", StartedAt: at, EndedAt: at.Add(time.Second)},
-	NextRun: ptr(at.Add(time.Minute)),
+	LastRun:   &RunSummary{RunID: "000001", Instance: "devices", Result: "success", StartedAt: at, EndedAt: at.Add(time.Second)},
+	NextRunAt: ptr(at.Add(time.Minute)),
 }
 
 func (fake) Jobs(context.Context) []Job { return []Job{job} }
@@ -86,7 +86,7 @@ func (fake) Instances(_ context.Context, name string) ([]Instance, error) {
 	if name != "devices" {
 		return nil, ErrNotFound
 	}
-	return []Instance{{Key: "devices[orgId=1]", Vars: map[string]string{"orgId": "1"}, LastSuccess: ptr(at), Series: 4}}, nil
+	return []Instance{{Key: "devices[orgId=1]", Vars: map[string]string{"orgId": "1"}, LastSuccessAt: ptr(at), Series: 4}}, nil
 }
 
 func (fake) Runs(_ context.Context, name, instance string, limit int) ([]Run, error) {
@@ -153,7 +153,7 @@ func (fake) Outputs(context.Context) []Output {
 	return []Output{
 		{Name: "prom", Type: "prometheus", Series: 120, UnmeasuredJobs: []string{"uplinks"}},
 		{
-			Name: "vm", Type: "remoteWrite", Queue: 3, Capacity: 50000, Sent: 100, Dropped: 2, LastSuccess: ptr(at), LastError: "transient: down", LastErrorAt: ptr(at),
+			Name: "vm", Type: "remoteWrite", QueueSamples: 3, QueueCapacity: 50000, SamplesSent: 100, SamplesDropped: 2, LastSuccessAt: ptr(at), LastError: "transient: down", LastErrorAt: ptr(at),
 			Series: 100, MaxSeries: 100, SeriesRefused: 20, SamplesRefused: 40, UnmeasuredJobs: []string{},
 		},
 	}

@@ -92,9 +92,9 @@ type Job struct {
 	Priority string `json:"priority"`
 	// Implicit marks a parent instantiated for a forEach.template.
 	Implicit bool `json:"implicit"`
-	// Items names what an implicit job lists ("networks"), and
+	// Discovers names what an implicit job lists ("networks"), and
 	// DiscoveryFor the configured jobs it lists them for.
-	Items                    string            `json:"items,omitempty"`
+	Discovers                string            `json:"discovers,omitempty"`
 	DiscoveryFor             []string          `json:"discovery_for,omitempty"`
 	Parent                   string            `json:"parent,omitempty"`
 	DesiredIntervalSeconds   float64           `json:"desired_interval_seconds"`
@@ -104,7 +104,7 @@ type Job struct {
 	Outputs                  []string          `json:"outputs"`
 	Labels                   map[string]string `json:"labels"`
 	LastRun                  *RunSummary       `json:"last_run,omitempty"`
-	NextRun                  *time.Time        `json:"next_run,omitempty"`
+	NextRunAt                *time.Time        `json:"next_run_at,omitempty"`
 	// Definition is the effective job definition (template expanded,
 	// defaults applied), in job details only.
 	Definition json.RawMessage `json:"definition,omitempty"`
@@ -184,13 +184,13 @@ type Problem struct {
 
 // Instance is one instance of a job.
 type Instance struct {
-	Key         string            `json:"key"`
-	Target      string            `json:"target,omitempty"`
-	Vars        map[string]string `json:"vars"`
-	LastSuccess *time.Time        `json:"last_success,omitempty"`
-	Series      int               `json:"series"`
-	NextRun     *time.Time        `json:"next_run,omitempty"`
-	LastRun     *RunSummary       `json:"last_run,omitempty"`
+	Key           string            `json:"key"`
+	Target        string            `json:"target,omitempty"`
+	Vars          map[string]string `json:"vars"`
+	LastSuccessAt *time.Time        `json:"last_success_at,omitempty"`
+	Series        int               `json:"series"`
+	NextRunAt     *time.Time        `json:"next_run_at,omitempty"`
+	LastRun       *RunSummary       `json:"last_run,omitempty"`
 }
 
 // Run is one recorded run.
@@ -349,15 +349,15 @@ type Edge struct {
 
 // Output is one output and its queue.
 type Output struct {
-	Name        string     `json:"name"`
-	Type        string     `json:"type"`
-	Queue       int        `json:"queue"`
-	Capacity    int        `json:"capacity"`
-	Sent        int64      `json:"sent"`
-	Dropped     int64      `json:"dropped"`
-	LastSuccess *time.Time `json:"last_success,omitempty"`
-	LastError   string     `json:"last_error,omitempty"`
-	LastErrorAt *time.Time `json:"last_error_at,omitempty"`
+	Name           string     `json:"name"`
+	Type           string     `json:"type"`
+	QueueSamples   int        `json:"queue_samples"`
+	QueueCapacity  int        `json:"queue_capacity"`
+	SamplesSent    int64      `json:"samples_sent"`
+	SamplesDropped int64      `json:"samples_dropped"`
+	LastSuccessAt  *time.Time `json:"last_success_at,omitempty"`
+	LastError      string     `json:"last_error,omitempty"`
+	LastErrorAt    *time.Time `json:"last_error_at,omitempty"`
 
 	// Series is the number of series the output receives: those of the
 	// last successful run of every job instance sent to it, after its
@@ -381,10 +381,10 @@ type Output struct {
 type OutputBuffer struct {
 	Bytes    int64 `json:"bytes"`
 	MaxBytes int64 `json:"max_bytes"`
-	// Samples have not been acknowledged by the backend yet; Oldest is when
+	// Samples have not been acknowledged by the backend yet; OldestAt is when
 	// the oldest of them was queued.
 	Samples       int        `json:"samples"`
-	Oldest        *time.Time `json:"oldest,omitempty"`
+	OldestAt      *time.Time `json:"oldest_at,omitempty"`
 	MaxAgeSeconds float64    `json:"max_age_seconds"`
 	// Writable is false while writes fail and the queue keeps its samples
 	// in memory only.

@@ -189,12 +189,12 @@ spec:
 		// An implicit job says what it lists and for whom.
 		switch j.Name {
 		case "fleet.example-sim-sites", "fleet.example-sim-networks":
-			if want := strings.TrimPrefix(j.Name, "fleet.example-sim-"); j.Items != want || !slices.Equal(j.DiscoveryFor, []string{"network-devices"}) {
-				t.Errorf("job %s: items %q, discovery for %v, want %q for network-devices", j.Name, j.Items, j.DiscoveryFor, want)
+			if want := strings.TrimPrefix(j.Name, "fleet.example-sim-"); j.Discovers != want || !slices.Equal(j.DiscoveryFor, []string{"network-devices"}) {
+				t.Errorf("job %s: discovers %q for %v, want %q for network-devices", j.Name, j.Discovers, j.DiscoveryFor, want)
 			}
 		case "devices", "network-devices":
-			if j.Items != "" || j.DiscoveryFor != nil {
-				t.Errorf("job %s: items %q, discovery for %v, want none", j.Name, j.Items, j.DiscoveryFor)
+			if j.Discovers != "" || j.DiscoveryFor != nil {
+				t.Errorf("job %s: discovers %q for %v, want none", j.Name, j.Discovers, j.DiscoveryFor)
 			}
 		}
 		if j.EffectiveIntervalSeconds <= 0 {

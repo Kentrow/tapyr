@@ -96,7 +96,7 @@ spec:
 				return o.Buffer.Samples
 			}
 			if o.Name == "spool" && !disk {
-				return o.Queue
+				return o.QueueSamples
 			}
 		}
 		return 0

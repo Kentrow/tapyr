@@ -183,7 +183,7 @@ export function Overview() {
                 title={limited ? seriesStatus(o).detail : undefined}>
                 <Icon name="outputs" /> {o.name}
                 <span className="muted">
-                  {bad ? "failing" : o.type === "prometheus" ? "/metrics" : `${count(o.sent)} sent`}, {plural(o.series, "series", "series")}
+                  {bad ? "failing" : o.type === "prometheus" ? "/metrics" : `${count(o.samples_sent)} sent`}, {plural(o.series, "series", "series")}
                   {limited ? ", series limit reached" : ""}
                 </span>
               </a>
