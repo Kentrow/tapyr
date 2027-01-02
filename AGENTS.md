@@ -63,6 +63,7 @@ Your training data does not know this project, and may be out of date about its 
 | `make test` | Unit tests with the race detector |
 | `make lint` | golangci-lint, the em dash check, the documentation links (`make docs-check`) and `tapyr provider lint` of the built-in packages |
 | `make schema` / `make schema-check` | Regenerate / check the JSON Schemas in `./schemas` and the configuration reference in `./docs/reference` from the Go types |
+| `make compatibility` | Add the new names to the lists of guaranteed names in `./compatibility` |
 | `make tidy-check` | `go.mod` and `go.sum` are tidy |
 | `make ui-check` | Type-check, lint and test the web UI (`make ui`: build it, `make ui-dev`: hot reload) |
 | `make fuzz` | Every fuzz target for `FUZZTIME` (default 30s): configuration parsing, format migration, pagination, mappings, anonymizer |
@@ -85,6 +86,7 @@ Never `go build ./cmd/tapyr` at the root of the repository without `-o`: it writ
 - The code compiles; `make lint` and `make test` pass (`make ui-check` for UI changes).
 - New behavior is covered by tests, with the fake clock and the simulator where relevant.
 - JSON Schemas and configuration reference regenerated (`make schema`) when configuration types changed.
+- New names users can rely on (options, configuration, JSON and API fields, metrics, chart values) added with `make compatibility`, after a review of the names: from 1.0 they stay until 2.0.
 - Docs updated when user-visible behavior changed: the spec, the examples, the provider README. A new Markdown file in `docs/`, `examples/` or `providers/` is added to [`docs/site.yml`](docs/site.yml), published or not.
 - A `CHANGELOG.md` entry under `## [Unreleased]` for every user-visible change, in the same commit ([Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/); released sections are never edited).
 - No secret, serial, MAC, IP or other identifier from a real environment anywhere in the diff.
@@ -108,6 +110,7 @@ The `check-change` skill walks through this list.
 - **Recordings** (`tapyr record`) are anonymized before they enter the repository, and reviewed: free-text fields can still hold identifying data. The `record-fixtures` skill has the procedure.
 - **Real platforms** are touched only when the person asks for it: e2e tests spend real quota and can lock accounts (rejected logins). Prefer the simulator.
 - **Expected samples** (`tests/expected.prom`) are a contract: rewrite them with `--update` only after reading the diff and understanding why every value changed, and say why in the commit.
+- **Guaranteed names** (`compatibility/`): a line that disappears or changes is a broken promise ([`docs/compatibility.md`](docs/compatibility.md)). Never edit one to make `TestGuaranteedNames` pass without the agreement of the maintainer; before 1.0, such a change is **Breaking** in the changelog.
 - **Generated files** are regenerated, never edited by hand: `schemas/` and `docs/reference/` (`make schema`, from the doc comments of the configuration types; `schemas/v1alpha1/` is frozen, like `internal/config/testdata/v1alpha1/` and the released versions of `cmd/tapyr/testdata/upgrade/`; `docs/reference/cli.md` with `go test ./cmd/tapyr -run TestCLIReference -update`, from the commands), the provider tables of the README and `docs/providers.md` (`go test ./cmd/tapyr -run TestProviderTables -update`, from the catalog metadata of the packages), `ui/dist/app/` (`make ui`), the README logo and diagrams `docs/assets/logo-*.svg`, `docs/assets/overview-*.svg` and `docs/assets/how-it-works-*.svg` (`scripts/diagram.py`). `ui/dist/app/` is never committed; `ui/dist/README.md` is the placeholder `go:embed` needs.
 - **Irreversible or shared actions** (pushing to `main`, force-pushing, tagging, publishing images, changing repository settings) are never done by an agent on its own initiative.
 

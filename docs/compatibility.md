@@ -22,6 +22,8 @@ What you can rely on when you upgrade Tapyr, how long a deprecated name keeps wo
 | **Installation** | `TAPYR_CONFIG`, `TAPYR_STATE_KEY`, `TAPYR_LOG_LEVEL` and `TAPYR_LOG_FORMAT`; the addresses of the image and of the chart; the paths, the user and the service name of the image and of the deb and rpm packages | Add a variable or a file |
 | **State store** | Every 1.x version starts from the state store and the disk buffers of any earlier 1.x version: quotas already spent, tokens, inventories, counters | Add data to it |
 
+[`compatibility/`](../compatibility/) lists the names of the configuration, the commands, the status API, the self-metrics, the Helm chart and the packages checked against a real platform. The CI fails when one of them disappears or changes type.
+
 In return, a script that reads JSON should ignore the fields it does not know, and accept a new value in a list.
 
 ## Collected metrics

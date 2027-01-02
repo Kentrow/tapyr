@@ -24,7 +24,8 @@ Add a row to the right table of [`07-self-observability.md`](../../../docs/spec/
 
 ## 3. Test it
 
-- `internal/selfobs/metrics_test.go`: `TestMetricsEvents` (events) or `TestStateGauges` (gauges) asserts the exposition with its labels.
+- `internal/selfobs/metrics_test.go`: `TestMetricsEvents` (events) or `TestStateGauges` (gauges) asserts the exposition with its labels; give the metric a value in `recordEvents` or `fullState`.
+- `make compatibility` adds it to `compatibility/self-metrics.txt`: from 1.0, its name, type and labels stay until 2.0. `TestGuaranteedNames` also compares the metrics with the tables of the spec.
 - The conversion of the state into gauges: `internal/collector/selfmetrics_test.go`. When the value depends on a real run, an end-to-end check in `cmd/tapyr/selfmetrics_acceptance_test.go` against the simulator.
 - Redaction: if a label value could come from user input, prove it cannot hold a secret.
 
