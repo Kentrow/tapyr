@@ -45,7 +45,7 @@ function BudgetCard({ budget: b, focused }: { budget: Budget; focused: boolean }
     <div className="card" ref={ref} style={focused ? { outline: "3px solid var(--cyan)" } : undefined}>
       <div className="row" style={{ justifyContent: "space-between", alignItems: "flex-start" }}>
         <div>
-          <h3 style={{ marginBottom: 2 }} title={`${b.provider}/${b.limit} (${b.kind}) in the provider definition`}>{limitTitle(b.limit)}</h3>
+          <h3 style={{ marginBottom: 2 }} title={`${b.provider}/${b.limit} (${b.type}) in the provider definition`}>{limitTitle(b.limit)}</h3>
           <div className="small">
             {limitSummary(b)}, <span title={b.scope}>for {scopeWords(b.scope)}</span>
             {(b.accounts ?? []).length > 0 && !b.scope.split(",").some((d) => d.startsWith("account=")) && <span className="muted"> ({plural(b.accounts.length, "account")}: {scopeAccounts(b)})</span>}
@@ -59,7 +59,7 @@ function BudgetCard({ budget: b, focused }: { budget: Budget; focused: boolean }
           Source: {b.source?.url ? <a href={b.source.url} target="_blank" rel="noreferrer">{sourceWords(b.source)}</a> : sourceWords(b.source)}
         </div>
       </div>
-      {b.kind === "quota" ? <QuotaBody budget={b} /> : b.kind === "rate" ? <RateBody budget={b} /> : <ConcurrencyBody budget={b} />}
+      {b.type === "quota" ? <QuotaBody budget={b} /> : b.type === "rate" ? <RateBody budget={b} /> : <ConcurrencyBody budget={b} />}
     </div>
   );
 }
@@ -68,7 +68,7 @@ function BudgetState({ budget: b }: { budget: Budget }) {
   const now = useNow();
   const penalty = b.penalty_until && Date.parse(b.penalty_until) > now;
   if (penalty) return <Badge state="failing">rate limited until {since(b.penalty_until, now)}</Badge>;
-  if (b.kind === "quota" && b.exhaustion_eta_seconds !== undefined) return <span title="At the pace of the consumption so far, others included"><Badge state="failing">runs out in {duration(b.exhaustion_eta_seconds)}</Badge></span>;
+  if (b.type === "quota" && b.exhaustion_eta_seconds !== undefined) return <span title="At the pace of the consumption so far, others included"><Badge state="failing">runs out in {duration(b.exhaustion_eta_seconds)}</Badge></span>;
   if (b.limit_mismatch) return <span title="The quota headers announce another maximum than the provider definition: Tapyr follows the headers."><Badge state="degraded">the API reports another maximum</Badge></span>;
   return <Badge state="ok">ok</Badge>;
 }

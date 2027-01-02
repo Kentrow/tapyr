@@ -302,7 +302,7 @@ export function limitTitle(name: string): string {
 // second", "4 requests at once", "5,000 calls per day", "100 calls per 1h,
 // rolling".
 export function limitSummary(b: Budget): string {
-  switch (b.kind) {
+  switch (b.type) {
     case "rate": {
       const rate = b.rate_per_second ?? 0;
       return rate >= 1 || rate === 0 ? `${+rate.toFixed(2)} requests per second` : `${+(rate * 60).toFixed(2)} requests per minute`;
@@ -317,7 +317,7 @@ export function limitSummary(b: Budget): string {
 
 // sourceWords says where the values of a limit come from.
 export function sourceWords(source: Budget["source"]): string {
-  switch (source?.kind) {
+  switch (source?.type) {
     case "vendor-docs":
       return "from the vendor documentation";
     case "measured":

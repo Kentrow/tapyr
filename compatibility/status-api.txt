@@ -81,7 +81,6 @@ GET /api/v1/budgets 200 .items[].description: string
 GET /api/v1/budgets 200 .items[].exhaustion_eta_seconds: number
 GET /api/v1/budgets 200 .items[].external_usage: integer
 GET /api/v1/budgets 200 .items[].in_use: integer
-GET /api/v1/budgets 200 .items[].kind: always string value=concurrency value=quota value=rate
 GET /api/v1/budgets 200 .items[].limit: always string
 GET /api/v1/budgets 200 .items[].limit_mismatch: boolean
 GET /api/v1/budgets 200 .items[].max: integer
@@ -97,9 +96,10 @@ GET /api/v1/budgets 200 .items[].rolling: boolean
 GET /api/v1/budgets 200 .items[].scope: always string
 GET /api/v1/budgets 200 .items[].source: object
 GET /api/v1/budgets 200 .items[].source.date: string
-GET /api/v1/budgets 200 .items[].source.kind: always string value=assumed value=measured value=vendor-docs
+GET /api/v1/budgets 200 .items[].source.type: always string value=assumed value=measured value=vendor-docs
 GET /api/v1/budgets 200 .items[].source.url: string
 GET /api/v1/budgets 200 .items[].tokens: number
+GET /api/v1/budgets 200 .items[].type: always string value=concurrency value=quota value=rate
 GET /api/v1/budgets 200 .items[].usable: integer
 GET /api/v1/budgets 200 .items[].used: integer
 GET /api/v1/budgets 200 .items[].window_end: string

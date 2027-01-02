@@ -152,7 +152,7 @@ export interface Run extends RunSummary {
 export interface Budget {
   provider: string;
   limit: string;
-  kind: "quota" | "rate" | "concurrency";
+  type: "quota" | "rate" | "concurrency";
   scope: string;
   // The accounts whose requests can count in the scope.
   accounts: string[];
@@ -176,7 +176,7 @@ export interface Budget {
   penalty_until?: string;
   // What the provider definition says of the limit.
   description?: string;
-  source?: { kind: "vendor-docs" | "measured" | "assumed"; url?: string; date?: string };
+  source?: { type: "vendor-docs" | "measured" | "assumed"; url?: string; date?: string };
   // The calendar window of a quota (minute ... month), absent when rolling.
   period?: string;
 }

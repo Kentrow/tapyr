@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - **Breaking:** `tapyr plan --output json` names its fields as the status API does (`desired_interval_seconds`, `effective_interval_seconds`, `instances`), and `tapyr version --output json` says `go_version`.
+- **Breaking:** `GET /api/v1/budgets`, `tapyr provider list` and `tapyr provider show` say `type` instead of `kind` for a limit and its source, as the configuration does; the `schemaVersion` of `provider list` is now 2.
 
 ## [0.10.3] - 2027-01-02
 

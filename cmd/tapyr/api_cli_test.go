@@ -233,10 +233,10 @@ spec:
 		}
 		// What the provider definition says of the limit: every limit of
 		// example-sim is described and assumed, the daily quota per day.
-		if b.Description == "" || b.Source == nil || b.Source.Kind != "assumed" || (b.Limit == "daily") != (b.Period == "day") {
+		if b.Description == "" || b.Source == nil || b.Source.Type != "assumed" || (b.Limit == "daily") != (b.Period == "day") {
 			t.Errorf("budget %s/%s: description %q, source %+v, period %q", b.Provider, b.Limit, b.Description, b.Source, b.Period)
 		}
-		if b.Kind != "quota" {
+		if b.Type != "quota" {
 			continue
 		}
 		body := check("GET /api/v1/budgets/{limit}/timeline",

@@ -64,14 +64,14 @@ tapyr provider list .providers[].docs: string
 tapyr provider list .providers[].limits: always array
 tapyr provider list .providers[].limits[]: object
 tapyr provider list .providers[].limits[].description: string
-tapyr provider list .providers[].limits[].kind: always string
 tapyr provider list .providers[].limits[].name: always string
 tapyr provider list .providers[].limits[].scope: always array
 tapyr provider list .providers[].limits[].scope[]: string
 tapyr provider list .providers[].limits[].source: object
 tapyr provider list .providers[].limits[].source.date: string
-tapyr provider list .providers[].limits[].source.kind: always string
+tapyr provider list .providers[].limits[].source.type: always string
 tapyr provider list .providers[].limits[].source.url: string
+tapyr provider list .providers[].limits[].type: always string
 tapyr provider list .providers[].limits[].value: always string
 tapyr provider list .providers[].maintainers: array
 tapyr provider list .providers[].maintainers[]: string
@@ -121,14 +121,14 @@ tapyr provider show .docs: string
 tapyr provider show .limits: always array
 tapyr provider show .limits[]: object
 tapyr provider show .limits[].description: string
-tapyr provider show .limits[].kind: always string
 tapyr provider show .limits[].name: always string
 tapyr provider show .limits[].scope: always array
 tapyr provider show .limits[].scope[]: string
 tapyr provider show .limits[].source: object
 tapyr provider show .limits[].source.date: string
-tapyr provider show .limits[].source.kind: always string
+tapyr provider show .limits[].source.type: always string
 tapyr provider show .limits[].source.url: string
+tapyr provider show .limits[].type: always string
 tapyr provider show .limits[].value: always string
 tapyr provider show .maintainers: array
 tapyr provider show .maintainers[]: string

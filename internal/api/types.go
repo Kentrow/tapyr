@@ -208,8 +208,8 @@ type Run struct {
 type Budget struct {
 	Provider string `json:"provider"`
 	Limit    string `json:"limit"`
-	// Kind is quota, rate or concurrency.
-	Kind  string `json:"kind"`
+	// Type is quota, rate or concurrency.
+	Type  string `json:"type"`
 	Scope string `json:"scope"`
 	// Accounts are the accounts whose requests can count in the scope: the
 	// one or those its account, target or credential dimension names, every
@@ -252,8 +252,8 @@ type Budget struct {
 // documentation (with its URL), a measurement against the real API (with
 // its date), or an assumption when nothing is documented.
 type LimitSource struct {
-	// Kind is vendor-docs, measured or assumed.
-	Kind string `json:"kind"`
+	// Type is vendor-docs, measured or assumed.
+	Type string `json:"type"`
 	URL  string `json:"url,omitempty"`
 	Date string `json:"date,omitempty"`
 }

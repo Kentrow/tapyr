@@ -429,11 +429,11 @@ components:
     Budget:
       type: object
       additionalProperties: false
-      required: [provider, limit, kind, scope, accounts]
+      required: [provider, limit, type, scope, accounts]
       properties:
         provider: { type: string }
         limit: { type: string }
-        kind: { type: string, enum: [quota, rate, concurrency] }
+        type: { type: string, enum: [quota, rate, concurrency] }
         scope: { type: string }
         accounts:
           type: array
@@ -462,9 +462,9 @@ components:
           type: object
           additionalProperties: false
           description: Where the values of the limit come from, as the provider definition says
-          required: [kind]
+          required: [type]
           properties:
-            kind: { type: string, enum: [vendor-docs, measured, assumed] }
+            type: { type: string, enum: [vendor-docs, measured, assumed] }
             url: { type: string }
             date: { type: string }
         period: { type: string, enum: [minute, hour, day, week, month], description: The calendar window of a quota, absent for a rolling one }
