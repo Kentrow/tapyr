@@ -45,10 +45,10 @@ func TestVersionJSON(t *testing.T) {
 	}
 	info := buildinfo.Get()
 	want := map[string]string{
-		"version":   info.Version,
-		"revision":  info.Revision,
-		"goVersion": info.GoVersion,
-		"platform":  info.Platform,
+		"version":    info.Version,
+		"revision":   info.Revision,
+		"go_version": info.GoVersion,
+		"platform":   info.Platform,
 	}
 	if diff := cmp.Diff(want, got); diff != "" {
 		t.Errorf("version --output json (-want +got):\n%s", diff)

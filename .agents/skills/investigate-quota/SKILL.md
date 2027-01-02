@@ -30,7 +30,7 @@ The UI shows the same data (Budgets, Plan, Jobs, Live debug). Ask the person for
 | `unexpected_429` grows, quota not exhausted for Tapyr | The provider enforces a limit the definition does not declare, or declares too high, or scopes differently (per IP or per organization instead of per account) | Vendor documentation; the debug headers; whether several accounts or tools share a token or an IP |
 | `external_usage` high, quota runs out early | Another client uses the same quota (the vendor UI, a script, another integration) | `external_usage` growing while Tapyr is idle; the timeline |
 | `limit_mismatch` is 1 | The headers announce another maximum than the definition (plan tier, account size) | `tapyr_budget_limit` vs the definition; use `max: auto` with `initialMax` |
-| Consumption above the plan | Fan-out larger than estimated, `pagesPerRun` too low, many retries | `tapyr plan` jobs (`calls_per_run`, `fanout`) vs the runs (`requests`, `pages`, `retries`) |
+| Consumption above the plan | Fan-out larger than estimated, `pagesPerRun` too low, many retries | `tapyr plan` jobs (`calls_per_run`, `instances`) vs the runs (`requests`, `pages`, `retries`) |
 | Low-priority jobs stretched to `maxStretch` | The quota is genuinely too small for the desired intervals | `tapyr plan` scope `budget` vs `projected` |
 | Plan infeasible | Critical jobs alone exceed the quota | `tapyr plan` exit code 3, the critical jobs of the scope |
 | `quota_exhausted` refusals right after a restart | The state store was lost (no volume), so consumption restarted at 0 while the provider remembered | `ledger_entries=0` in the startup log; the observed remaining |
