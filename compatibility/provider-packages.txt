@@ -1,0 +1,144 @@
+# The params, secrets, templates and metrics of the packages validated on a real
+# platform. They follow the API of the vendor: see "Collected metrics" in
+# docs/compatibility.md.
+#
+# Guaranteed from 1.0 until 2.0 (docs/compatibility.md). make compatibility adds
+# what is new. Removing or changing a line breaks what users rely on.
+
+aruba-central-classic
+aruba-central-classic metric aruba_ap_clients: gauge label=serial
+aruba-central-classic metric aruba_ap_info: gauge label=firmware label=group label=model label=name label=serial label=site
+aruba-central-classic metric aruba_ap_up: gauge label=serial
+aruba-central-classic metric aruba_aps: gauge
+aruba-central-classic metric aruba_gateway_info: gauge label=firmware label=group label=model label=name label=role label=serial label=site
+aruba-central-classic metric aruba_gateway_up: gauge label=serial
+aruba-central-classic metric aruba_site_info: gauge label=site label=site_id
+aruba-central-classic metric aruba_switch_info: gauge label=firmware label=group label=model label=name label=serial label=site label=switch_type
+aruba-central-classic metric aruba_switch_up: gauge label=serial
+aruba-central-classic param baseURL
+aruba-central-classic secret accessToken: optional
+aruba-central-classic secret clientId
+aruba-central-classic secret clientSecret
+aruba-central-classic secret refreshToken
+aruba-central-classic template aruba-aps: interval=5m
+aruba-central-classic template aruba-gateways: interval=15m
+aruba-central-classic template aruba-sites: interval=1h
+aruba-central-classic template aruba-switches: interval=15m
+meraki-dashboard
+meraki-dashboard metric meraki_appliance_uplink_active: gauge label=interface label=network_id label=organization_id label=serial
+meraki-dashboard metric meraki_appliance_uplink_up: gauge label=interface label=network_id label=organization_id label=serial
+meraki-dashboard metric meraki_device_alerting: gauge label=network_id label=organization_id label=product_type label=serial
+meraki-dashboard metric meraki_device_info: gauge label=firmware label=model label=name label=network_id label=organization_id label=product_type label=serial
+meraki-dashboard metric meraki_device_up: gauge label=network_id label=organization_id label=product_type label=serial
+meraki-dashboard metric meraki_network_info: gauge label=name label=network_id label=organization_id label=product_types label=time_zone
+meraki-dashboard metric meraki_organization_api_enabled: gauge label=organization_id
+meraki-dashboard metric meraki_organization_info: gauge label=licensing_model label=name label=organization_id label=region
+meraki-dashboard metric meraki_wireless_device_clients: gauge label=network_id label=organization_id label=serial
+meraki-dashboard param baseURL: default=https://api.meraki.com/api/v1 optional
+meraki-dashboard secret apiKey
+meraki-dashboard template meraki-appliance-uplink-statuses: interval=5m
+meraki-dashboard template meraki-device-availabilities: interval=5m
+meraki-dashboard template meraki-devices: interval=1h
+meraki-dashboard template meraki-networks: interval=1h
+meraki-dashboard template meraki-organizations: interval=1h
+meraki-dashboard template meraki-wireless-client-counts: interval=5m
+teltonika-rms
+teltonika-rms metric rms_device_info: gauge label=company label=device_id label=firmware label=model label=name label=serial
+teltonika-rms metric rms_device_last_connection_timestamp_seconds: gauge label=device_id unit=seconds
+teltonika-rms metric rms_device_last_update_timestamp_seconds: gauge label=device_id unit=seconds
+teltonika-rms metric rms_device_mobile_connected: gauge label=device_id
+teltonika-rms metric rms_device_mobile_info: gauge label=connection_type label=device_id label=operator
+teltonika-rms metric rms_device_mobile_received_bytes_today: gauge label=device_id label=modem label=sim unit=bytes
+teltonika-rms metric rms_device_mobile_roaming: gauge label=device_id
+teltonika-rms metric rms_device_mobile_rsrp_dbm: gauge label=device_id unit=dBm
+teltonika-rms metric rms_device_mobile_rsrq_db: gauge label=device_id unit=dB
+teltonika-rms metric rms_device_mobile_rssi_dbm: gauge label=device_id unit=dBm
+teltonika-rms metric rms_device_mobile_sinr_db: gauge label=device_id unit=dB
+teltonika-rms metric rms_device_mobile_transmitted_bytes_today: gauge label=device_id label=modem label=sim unit=bytes
+teltonika-rms metric rms_device_temperature_celsius: gauge label=device_id unit=celsius
+teltonika-rms metric rms_device_up: gauge label=device_id
+teltonika-rms metric rms_device_uptime_seconds: gauge label=device_id unit=seconds
+teltonika-rms metric rms_devices: gauge
+teltonika-rms param baseURL: default=https://api.rms.teltonika-networks.com optional
+teltonika-rms secret token
+teltonika-rms template rms-device-data-usage: interval=6h
+teltonika-rms template rms-devices: interval=5m
+teltonika-rutos
+teltonika-rutos metric rutos_device_info: gauge label=firmware label=hardware_revision label=hostname label=model label=product_code label=router label=serial
+teltonika-rutos metric rutos_failover_interface_enabled: gauge label=interface label=router
+teltonika-rutos metric rutos_failover_interface_lost_probes: gauge label=interface label=router
+teltonika-rutos metric rutos_failover_interface_online: gauge label=interface label=router
+teltonika-rutos metric rutos_failover_interface_score: gauge label=interface label=router
+teltonika-rutos metric rutos_flash_free_bytes: gauge label=router unit=bytes
+teltonika-rutos metric rutos_flash_total_bytes: gauge label=router unit=bytes
+teltonika-rutos metric rutos_interface_info: gauge label=area label=device label=interface label=network_type label=protocol label=router
+teltonika-rutos metric rutos_interface_received_bytes_total: counter label=interface label=router unit=bytes
+teltonika-rutos metric rutos_interface_received_packets_total: counter label=interface label=router
+teltonika-rutos metric rutos_interface_transmitted_bytes_total: counter label=interface label=router unit=bytes
+teltonika-rutos metric rutos_interface_transmitted_packets_total: counter label=interface label=router
+teltonika-rutos metric rutos_interface_up: gauge label=interface label=router
+teltonika-rutos metric rutos_interface_uptime_seconds: gauge label=interface label=router unit=seconds
+teltonika-rutos metric rutos_memory_free_bytes: gauge label=router unit=bytes
+teltonika-rutos metric rutos_memory_total_bytes: gauge label=router unit=bytes
+teltonika-rutos metric rutos_modem_active_sim: gauge label=modem label=router
+teltonika-rutos metric rutos_modem_connected: gauge label=modem label=router
+teltonika-rutos metric rutos_modem_info: gauge label=band label=model label=modem label=network_type label=operator label=router
+teltonika-rutos metric rutos_modem_received_bytes_total: counter label=modem label=router unit=bytes
+teltonika-rutos metric rutos_modem_registered: gauge label=modem label=router
+teltonika-rutos metric rutos_modem_roaming: gauge label=modem label=router
+teltonika-rutos metric rutos_modem_rsrp_dbm: gauge label=modem label=router unit=dBm
+teltonika-rutos metric rutos_modem_rsrq_db: gauge label=modem label=router unit=dB
+teltonika-rutos metric rutos_modem_rssi_dbm: gauge label=modem label=router unit=dBm
+teltonika-rutos metric rutos_modem_signal_quality_ratio: gauge label=modem label=router unit=ratio
+teltonika-rutos metric rutos_modem_sim_inserted: gauge label=modem label=router
+teltonika-rutos metric rutos_modem_sinr_db: gauge label=modem label=router unit=dB
+teltonika-rutos metric rutos_modem_temperature_celsius: gauge label=modem label=router unit=celsius
+teltonika-rutos metric rutos_modem_transmitted_bytes_total: counter label=modem label=router unit=bytes
+teltonika-rutos metric rutos_system_load1: gauge label=router
+teltonika-rutos metric rutos_system_load15: gauge label=router
+teltonika-rutos metric rutos_system_load5: gauge label=router
+teltonika-rutos metric rutos_system_uptime_seconds: gauge label=router unit=seconds
+teltonika-rutos param baseURL
+teltonika-rutos secret password
+teltonika-rutos secret username
+teltonika-rutos template rutos-device: interval=30m
+teltonika-rutos template rutos-failover: interval=1m
+teltonika-rutos template rutos-interfaces: interval=1m
+teltonika-rutos template rutos-modems: interval=1m
+teltonika-rutos template rutos-system: interval=1m
+unifi-site-manager
+unifi-site-manager metric unifi_device_boot_timestamp_seconds: gauge label=device_id label=host_id unit=seconds
+unifi-site-manager metric unifi_device_info: gauge label=console label=device_id label=firmware_status label=host_id label=model label=name label=product_line label=shortname label=version
+unifi-site-manager metric unifi_device_up: gauge label=device_id label=host_id
+unifi-site-manager metric unifi_device_update_available: gauge label=device_id label=host_id
+unifi-site-manager metric unifi_host_blocked: gauge label=host_id
+unifi-site-manager metric unifi_host_connected: gauge label=host_id
+unifi-site-manager metric unifi_host_info: gauge label=host_id label=model label=name label=release_channel label=type label=version
+unifi-site-manager metric unifi_host_last_backup_timestamp_seconds: gauge label=host_id unit=seconds
+unifi-site-manager metric unifi_host_state_change_timestamp_seconds: gauge label=host_id unit=seconds
+unifi-site-manager metric unifi_isp_expected_download_bits_per_second: gauge label=period label=site_id label=wan unit=bits_per_second
+unifi-site-manager metric unifi_isp_expected_upload_bits_per_second: gauge label=period label=site_id label=wan unit=bits_per_second
+unifi-site-manager metric unifi_isp_latency_avg_seconds: gauge label=period label=site_id label=wan unit=seconds
+unifi-site-manager metric unifi_isp_latency_max_seconds: gauge label=period label=site_id label=wan unit=seconds
+unifi-site-manager metric unifi_isp_packet_loss_ratio: gauge label=period label=site_id label=wan unit=ratio
+unifi-site-manager metric unifi_isp_uptime_ratio: gauge label=period label=site_id label=wan unit=ratio
+unifi-site-manager metric unifi_site_clients: gauge label=kind label=site_id
+unifi-site-manager metric unifi_site_critical_notifications: gauge label=site_id
+unifi-site-manager metric unifi_site_devices: gauge label=kind label=site_id
+unifi-site-manager metric unifi_site_devices_offline: gauge label=kind label=site_id
+unifi-site-manager metric unifi_site_devices_pending_update: gauge label=site_id
+unifi-site-manager metric unifi_site_guest_clients: gauge label=site_id
+unifi-site-manager metric unifi_site_info: gauge label=gateway_model label=host_id label=name label=site_id label=timezone
+unifi-site-manager metric unifi_site_internet_issues: gauge label=site_id
+unifi-site-manager metric unifi_site_internet_uptime_ratio: gauge label=site_id unit=ratio
+unifi-site-manager metric unifi_site_wan_info: gauge label=isp_asn label=isp_name label=site_id label=wan
+unifi-site-manager metric unifi_site_wan_up: gauge label=site_id label=wan
+unifi-site-manager metric unifi_site_wan_uptime_ratio: gauge label=site_id label=wan unit=ratio
+unifi-site-manager metric unifi_site_wifi_tx_retry_ratio: gauge label=site_id unit=ratio
+unifi-site-manager param baseURL: default=https://api.ui.com optional
+unifi-site-manager secret apiKey
+unifi-site-manager template unifi-devices: interval=5m
+unifi-site-manager template unifi-hosts: interval=15m
+unifi-site-manager template unifi-isp-metrics: interval=5m
+unifi-site-manager template unifi-isp-metrics-hourly: interval=1h
+unifi-site-manager template unifi-sites: interval=5m

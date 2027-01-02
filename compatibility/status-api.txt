@@ -1,0 +1,433 @@
+# The routes of the status API with their parameters and the fields of their
+# responses, except the routes made for the web UI.
+#
+# Guaranteed from 1.0 until 2.0 (docs/compatibility.md). make compatibility adds
+# what is new. Removing or changing a line breaks what users rely on.
+
+GET /api/v1/accounts
+GET /api/v1/accounts 200: application/json
+GET /api/v1/accounts 200 .items: always array
+GET /api/v1/accounts 200 .items[]: object
+GET /api/v1/accounts 200 .items[].auth: always object
+GET /api/v1/accounts 200 .items[].auth.reauth_required: always boolean
+GET /api/v1/accounts 200 .items[].auth.token_expiry: string
+GET /api/v1/accounts 200 .items[].auth.type: always string
+GET /api/v1/accounts 200 .items[].circuit: string value=closed value=half_open value=open
+GET /api/v1/accounts 200 .items[].health: always string value=degraded value=failing value=ok value=unknown
+GET /api/v1/accounts 200 .items[].health_reasons: always array
+GET /api/v1/accounts 200 .items[].health_reasons[]: string
+GET /api/v1/accounts 200 .items[].labels: always object
+GET /api/v1/accounts 200 .items[].labels.*: string
+GET /api/v1/accounts 200 .items[].name: always string
+GET /api/v1/accounts 200 .items[].problem: object
+GET /api/v1/accounts 200 .items[].problem.action: always string
+GET /api/v1/accounts 200 .items[].problem.class: always string value=auth value=circuit_open value=client value=deadline value=decode value=forbidden value=mapping value=penalized value=plan_infeasible value=quota_exhausted value=rate_limited value=reauth value=server_error value=unknown value=unreachable
+GET /api/v1/accounts 200 .items[].problem.docs_url: always string
+GET /api/v1/accounts 200 .items[].problem.title: always string
+GET /api/v1/accounts 200 .items[].problem.until: string
+GET /api/v1/accounts 200 .items[].provider: always string
+GET /api/v1/accounts 200 .items[].targets: always array
+GET /api/v1/accounts 200 .items[].targets[]: object
+GET /api/v1/accounts 200 .items[].targets[].circuit: always string value=closed value=half_open value=open
+GET /api/v1/accounts 200 .items[].targets[].labels: always object
+GET /api/v1/accounts 200 .items[].targets[].labels.*: string
+GET /api/v1/accounts 200 .items[].targets[].name: always string
+GET /api/v1/accounts 200 .next_cursor: string
+GET /api/v1/accounts 400: application/json
+GET /api/v1/accounts 400 .error: always object
+GET /api/v1/accounts 400 .error.code: always string
+GET /api/v1/accounts 400 .error.message: always string
+GET /api/v1/accounts query cursor: optional string
+GET /api/v1/accounts query limit: integer optional
+GET /api/v1/accounts/{name}
+GET /api/v1/accounts/{name} 200: application/json
+GET /api/v1/accounts/{name} 200 .auth: always object
+GET /api/v1/accounts/{name} 200 .auth.reauth_required: always boolean
+GET /api/v1/accounts/{name} 200 .auth.token_expiry: string
+GET /api/v1/accounts/{name} 200 .auth.type: always string
+GET /api/v1/accounts/{name} 200 .circuit: string value=closed value=half_open value=open
+GET /api/v1/accounts/{name} 200 .health: always string value=degraded value=failing value=ok value=unknown
+GET /api/v1/accounts/{name} 200 .health_reasons: always array
+GET /api/v1/accounts/{name} 200 .health_reasons[]: string
+GET /api/v1/accounts/{name} 200 .labels: always object
+GET /api/v1/accounts/{name} 200 .labels.*: string
+GET /api/v1/accounts/{name} 200 .name: always string
+GET /api/v1/accounts/{name} 200 .problem: object
+GET /api/v1/accounts/{name} 200 .problem.action: always string
+GET /api/v1/accounts/{name} 200 .problem.class: always string value=auth value=circuit_open value=client value=deadline value=decode value=forbidden value=mapping value=penalized value=plan_infeasible value=quota_exhausted value=rate_limited value=reauth value=server_error value=unknown value=unreachable
+GET /api/v1/accounts/{name} 200 .problem.docs_url: always string
+GET /api/v1/accounts/{name} 200 .problem.title: always string
+GET /api/v1/accounts/{name} 200 .problem.until: string
+GET /api/v1/accounts/{name} 200 .provider: always string
+GET /api/v1/accounts/{name} 200 .targets: always array
+GET /api/v1/accounts/{name} 200 .targets[]: object
+GET /api/v1/accounts/{name} 200 .targets[].circuit: always string value=closed value=half_open value=open
+GET /api/v1/accounts/{name} 200 .targets[].labels: always object
+GET /api/v1/accounts/{name} 200 .targets[].labels.*: string
+GET /api/v1/accounts/{name} 200 .targets[].name: always string
+GET /api/v1/accounts/{name} 404: application/json
+GET /api/v1/accounts/{name} 404 .error: always object
+GET /api/v1/accounts/{name} 404 .error.code: always string
+GET /api/v1/accounts/{name} 404 .error.message: always string
+GET /api/v1/accounts/{name} path name: string
+GET /api/v1/budgets
+GET /api/v1/budgets 200: application/json
+GET /api/v1/budgets 200 .items: always array
+GET /api/v1/budgets 200 .items[]: object
+GET /api/v1/budgets 200 .items[].accounts: always array
+GET /api/v1/budgets 200 .items[].accounts[]: string
+GET /api/v1/budgets 200 .items[].burst: number
+GET /api/v1/budgets 200 .items[].description: string
+GET /api/v1/budgets 200 .items[].exhaustion_eta_seconds: number
+GET /api/v1/budgets 200 .items[].external_usage: integer
+GET /api/v1/budgets 200 .items[].in_use: integer
+GET /api/v1/budgets 200 .items[].kind: always string value=concurrency value=quota value=rate
+GET /api/v1/budgets 200 .items[].limit: always string
+GET /api/v1/budgets 200 .items[].limit_mismatch: boolean
+GET /api/v1/budgets 200 .items[].max: integer
+GET /api/v1/budgets 200 .items[].penalty_until: string
+GET /api/v1/budgets 200 .items[].period: string value=day value=hour value=minute value=month value=week
+GET /api/v1/budgets 200 .items[].provider: always string
+GET /api/v1/budgets 200 .items[].rate_per_second: number
+GET /api/v1/budgets 200 .items[].remaining: integer
+GET /api/v1/budgets 200 .items[].remaining_observed: integer
+GET /api/v1/budgets 200 .items[].reserve: integer
+GET /api/v1/budgets 200 .items[].reserve_remaining: integer
+GET /api/v1/budgets 200 .items[].rolling: boolean
+GET /api/v1/budgets 200 .items[].scope: always string
+GET /api/v1/budgets 200 .items[].source: object
+GET /api/v1/budgets 200 .items[].source.date: string
+GET /api/v1/budgets 200 .items[].source.kind: always string value=assumed value=measured value=vendor-docs
+GET /api/v1/budgets 200 .items[].source.url: string
+GET /api/v1/budgets 200 .items[].tokens: number
+GET /api/v1/budgets 200 .items[].usable: integer
+GET /api/v1/budgets 200 .items[].used: integer
+GET /api/v1/budgets 200 .items[].window_end: string
+GET /api/v1/budgets 200 .items[].window_start: string
+GET /api/v1/budgets 200 .next_cursor: string
+GET /api/v1/budgets 400: application/json
+GET /api/v1/budgets 400 .error: always object
+GET /api/v1/budgets 400 .error.code: always string
+GET /api/v1/budgets 400 .error.message: always string
+GET /api/v1/budgets query cursor: optional string
+GET /api/v1/budgets query limit: integer optional
+GET /api/v1/budgets/{limit}/timeline
+GET /api/v1/budgets/{limit}/timeline 200: application/json
+GET /api/v1/budgets/{limit}/timeline 200 .bucket_seconds: always number
+GET /api/v1/budgets/{limit}/timeline 200 .current: always object
+GET /api/v1/budgets/{limit}/timeline 200 .current.buckets: always array
+GET /api/v1/budgets/{limit}/timeline 200 .current.buckets[]: object
+GET /api/v1/budgets/{limit}/timeline 200 .current.buckets[].count: always integer
+GET /api/v1/budgets/{limit}/timeline 200 .current.buckets[].start: always string
+GET /api/v1/budgets/{limit}/timeline 200 .current.end: always string
+GET /api/v1/budgets/{limit}/timeline 200 .current.start: always string
+GET /api/v1/budgets/{limit}/timeline 200 .limit: always string
+GET /api/v1/budgets/{limit}/timeline 200 .previous: object
+GET /api/v1/budgets/{limit}/timeline 200 .previous.buckets: always array
+GET /api/v1/budgets/{limit}/timeline 200 .previous.buckets[]: object
+GET /api/v1/budgets/{limit}/timeline 200 .previous.buckets[].count: always integer
+GET /api/v1/budgets/{limit}/timeline 200 .previous.buckets[].start: always string
+GET /api/v1/budgets/{limit}/timeline 200 .previous.end: always string
+GET /api/v1/budgets/{limit}/timeline 200 .previous.start: always string
+GET /api/v1/budgets/{limit}/timeline 200 .provider: always string
+GET /api/v1/budgets/{limit}/timeline 200 .scope: always string
+GET /api/v1/budgets/{limit}/timeline 404: application/json
+GET /api/v1/budgets/{limit}/timeline 404 .error: always object
+GET /api/v1/budgets/{limit}/timeline 404 .error.code: always string
+GET /api/v1/budgets/{limit}/timeline 404 .error.message: always string
+GET /api/v1/budgets/{limit}/timeline path limit: string
+GET /api/v1/budgets/{limit}/timeline query scope: string
+GET /api/v1/jobs
+GET /api/v1/jobs 200: application/json
+GET /api/v1/jobs 200 .items: always array
+GET /api/v1/jobs 200 .items[]: object
+GET /api/v1/jobs 200 .items[].account: always string
+GET /api/v1/jobs 200 .items[].collected: always boolean
+GET /api/v1/jobs 200 .items[].definition: object
+GET /api/v1/jobs 200 .items[].desired_interval_seconds: always number
+GET /api/v1/jobs 200 .items[].discovery_for: array
+GET /api/v1/jobs 200 .items[].discovery_for[]: string
+GET /api/v1/jobs 200 .items[].effective_interval_seconds: always number
+GET /api/v1/jobs 200 .items[].implicit: always boolean
+GET /api/v1/jobs 200 .items[].instances: always integer
+GET /api/v1/jobs 200 .items[].items: string
+GET /api/v1/jobs 200 .items[].labels: always object
+GET /api/v1/jobs 200 .items[].labels.*: string
+GET /api/v1/jobs 200 .items[].last_run: object
+GET /api/v1/jobs 200 .items[].last_run.ended_at: always string
+GET /api/v1/jobs 200 .items[].last_run.error: string
+GET /api/v1/jobs 200 .items[].last_run.instance: always string
+GET /api/v1/jobs 200 .items[].last_run.problem: object
+GET /api/v1/jobs 200 .items[].last_run.problem.action: always string
+GET /api/v1/jobs 200 .items[].last_run.problem.class: always string value=auth value=circuit_open value=client value=deadline value=decode value=forbidden value=mapping value=penalized value=plan_infeasible value=quota_exhausted value=rate_limited value=reauth value=server_error value=unknown value=unreachable
+GET /api/v1/jobs 200 .items[].last_run.problem.docs_url: always string
+GET /api/v1/jobs 200 .items[].last_run.problem.title: always string
+GET /api/v1/jobs 200 .items[].last_run.problem.until: string
+GET /api/v1/jobs 200 .items[].last_run.result: always string value=failed value=partial value=skipped_budget value=skipped_circuit value=skipped_overlap value=success
+GET /api/v1/jobs 200 .items[].last_run.run_id: always string
+GET /api/v1/jobs 200 .items[].last_run.started_at: always string
+GET /api/v1/jobs 200 .items[].name: always string
+GET /api/v1/jobs 200 .items[].next_run: string
+GET /api/v1/jobs 200 .items[].not_collected_reason: string
+GET /api/v1/jobs 200 .items[].outputs: always array
+GET /api/v1/jobs 200 .items[].outputs[]: string
+GET /api/v1/jobs 200 .items[].parent: string
+GET /api/v1/jobs 200 .items[].priority: always string value=critical value=high value=low value=normal
+GET /api/v1/jobs 200 .items[].provider: always string
+GET /api/v1/jobs 200 .items[].role: always string value=both value=inventory value=metrics
+GET /api/v1/jobs 200 .items[].stretch_reason: string
+GET /api/v1/jobs 200 .items[].template: string
+GET /api/v1/jobs 200 .items[].waiting: object
+GET /api/v1/jobs 200 .items[].waiting.error: string
+GET /api/v1/jobs 200 .items[].waiting.failed_at: string
+GET /api/v1/jobs 200 .items[].waiting.failing_job: string
+GET /api/v1/jobs 200 .items[].waiting.parent: string
+GET /api/v1/jobs 200 .items[].waiting.problem: object
+GET /api/v1/jobs 200 .items[].waiting.problem.action: always string
+GET /api/v1/jobs 200 .items[].waiting.problem.class: always string value=auth value=circuit_open value=client value=deadline value=decode value=forbidden value=mapping value=penalized value=plan_infeasible value=quota_exhausted value=rate_limited value=reauth value=server_error value=unknown value=unreachable
+GET /api/v1/jobs 200 .items[].waiting.problem.docs_url: always string
+GET /api/v1/jobs 200 .items[].waiting.problem.title: always string
+GET /api/v1/jobs 200 .items[].waiting.problem.until: string
+GET /api/v1/jobs 200 .items[].waiting.reason: always string value=first_run value=parent value=parent_failing
+GET /api/v1/jobs 200 .items[].waiting.until: string
+GET /api/v1/jobs 200 .next_cursor: string
+GET /api/v1/jobs 400: application/json
+GET /api/v1/jobs 400 .error: always object
+GET /api/v1/jobs 400 .error.code: always string
+GET /api/v1/jobs 400 .error.message: always string
+GET /api/v1/jobs query cursor: optional string
+GET /api/v1/jobs query limit: integer optional
+GET /api/v1/jobs/{name}
+GET /api/v1/jobs/{name} 200: application/json
+GET /api/v1/jobs/{name} 200 .account: always string
+GET /api/v1/jobs/{name} 200 .collected: always boolean
+GET /api/v1/jobs/{name} 200 .definition: object
+GET /api/v1/jobs/{name} 200 .desired_interval_seconds: always number
+GET /api/v1/jobs/{name} 200 .discovery_for: array
+GET /api/v1/jobs/{name} 200 .discovery_for[]: string
+GET /api/v1/jobs/{name} 200 .effective_interval_seconds: always number
+GET /api/v1/jobs/{name} 200 .implicit: always boolean
+GET /api/v1/jobs/{name} 200 .instances: always integer
+GET /api/v1/jobs/{name} 200 .items: string
+GET /api/v1/jobs/{name} 200 .labels: always object
+GET /api/v1/jobs/{name} 200 .labels.*: string
+GET /api/v1/jobs/{name} 200 .last_run: object
+GET /api/v1/jobs/{name} 200 .last_run.ended_at: always string
+GET /api/v1/jobs/{name} 200 .last_run.error: string
+GET /api/v1/jobs/{name} 200 .last_run.instance: always string
+GET /api/v1/jobs/{name} 200 .last_run.problem: object
+GET /api/v1/jobs/{name} 200 .last_run.problem.action: always string
+GET /api/v1/jobs/{name} 200 .last_run.problem.class: always string value=auth value=circuit_open value=client value=deadline value=decode value=forbidden value=mapping value=penalized value=plan_infeasible value=quota_exhausted value=rate_limited value=reauth value=server_error value=unknown value=unreachable
+GET /api/v1/jobs/{name} 200 .last_run.problem.docs_url: always string
+GET /api/v1/jobs/{name} 200 .last_run.problem.title: always string
+GET /api/v1/jobs/{name} 200 .last_run.problem.until: string
+GET /api/v1/jobs/{name} 200 .last_run.result: always string value=failed value=partial value=skipped_budget value=skipped_circuit value=skipped_overlap value=success
+GET /api/v1/jobs/{name} 200 .last_run.run_id: always string
+GET /api/v1/jobs/{name} 200 .last_run.started_at: always string
+GET /api/v1/jobs/{name} 200 .name: always string
+GET /api/v1/jobs/{name} 200 .next_run: string
+GET /api/v1/jobs/{name} 200 .not_collected_reason: string
+GET /api/v1/jobs/{name} 200 .outputs: always array
+GET /api/v1/jobs/{name} 200 .outputs[]: string
+GET /api/v1/jobs/{name} 200 .parent: string
+GET /api/v1/jobs/{name} 200 .priority: always string value=critical value=high value=low value=normal
+GET /api/v1/jobs/{name} 200 .provider: always string
+GET /api/v1/jobs/{name} 200 .role: always string value=both value=inventory value=metrics
+GET /api/v1/jobs/{name} 200 .stretch_reason: string
+GET /api/v1/jobs/{name} 200 .template: string
+GET /api/v1/jobs/{name} 200 .waiting: object
+GET /api/v1/jobs/{name} 200 .waiting.error: string
+GET /api/v1/jobs/{name} 200 .waiting.failed_at: string
+GET /api/v1/jobs/{name} 200 .waiting.failing_job: string
+GET /api/v1/jobs/{name} 200 .waiting.parent: string
+GET /api/v1/jobs/{name} 200 .waiting.problem: object
+GET /api/v1/jobs/{name} 200 .waiting.problem.action: always string
+GET /api/v1/jobs/{name} 200 .waiting.problem.class: always string value=auth value=circuit_open value=client value=deadline value=decode value=forbidden value=mapping value=penalized value=plan_infeasible value=quota_exhausted value=rate_limited value=reauth value=server_error value=unknown value=unreachable
+GET /api/v1/jobs/{name} 200 .waiting.problem.docs_url: always string
+GET /api/v1/jobs/{name} 200 .waiting.problem.title: always string
+GET /api/v1/jobs/{name} 200 .waiting.problem.until: string
+GET /api/v1/jobs/{name} 200 .waiting.reason: always string value=first_run value=parent value=parent_failing
+GET /api/v1/jobs/{name} 200 .waiting.until: string
+GET /api/v1/jobs/{name} 404: application/json
+GET /api/v1/jobs/{name} 404 .error: always object
+GET /api/v1/jobs/{name} 404 .error.code: always string
+GET /api/v1/jobs/{name} 404 .error.message: always string
+GET /api/v1/jobs/{name} path name: string
+GET /api/v1/jobs/{name}/instances
+GET /api/v1/jobs/{name}/instances 200: application/json
+GET /api/v1/jobs/{name}/instances 200 .items: always array
+GET /api/v1/jobs/{name}/instances 200 .items[]: object
+GET /api/v1/jobs/{name}/instances 200 .items[].key: always string
+GET /api/v1/jobs/{name}/instances 200 .items[].last_run: object
+GET /api/v1/jobs/{name}/instances 200 .items[].last_run.ended_at: always string
+GET /api/v1/jobs/{name}/instances 200 .items[].last_run.error: string
+GET /api/v1/jobs/{name}/instances 200 .items[].last_run.instance: always string
+GET /api/v1/jobs/{name}/instances 200 .items[].last_run.problem: object
+GET /api/v1/jobs/{name}/instances 200 .items[].last_run.problem.action: always string
+GET /api/v1/jobs/{name}/instances 200 .items[].last_run.problem.class: always string value=auth value=circuit_open value=client value=deadline value=decode value=forbidden value=mapping value=penalized value=plan_infeasible value=quota_exhausted value=rate_limited value=reauth value=server_error value=unknown value=unreachable
+GET /api/v1/jobs/{name}/instances 200 .items[].last_run.problem.docs_url: always string
+GET /api/v1/jobs/{name}/instances 200 .items[].last_run.problem.title: always string
+GET /api/v1/jobs/{name}/instances 200 .items[].last_run.problem.until: string
+GET /api/v1/jobs/{name}/instances 200 .items[].last_run.result: always string value=failed value=partial value=skipped_budget value=skipped_circuit value=skipped_overlap value=success
+GET /api/v1/jobs/{name}/instances 200 .items[].last_run.run_id: always string
+GET /api/v1/jobs/{name}/instances 200 .items[].last_run.started_at: always string
+GET /api/v1/jobs/{name}/instances 200 .items[].last_success: string
+GET /api/v1/jobs/{name}/instances 200 .items[].next_run: string
+GET /api/v1/jobs/{name}/instances 200 .items[].series: always integer
+GET /api/v1/jobs/{name}/instances 200 .items[].target: string
+GET /api/v1/jobs/{name}/instances 200 .items[].vars: always object
+GET /api/v1/jobs/{name}/instances 200 .items[].vars.*: string
+GET /api/v1/jobs/{name}/instances 200 .next_cursor: string
+GET /api/v1/jobs/{name}/instances 400: application/json
+GET /api/v1/jobs/{name}/instances 400 .error: always object
+GET /api/v1/jobs/{name}/instances 400 .error.code: always string
+GET /api/v1/jobs/{name}/instances 400 .error.message: always string
+GET /api/v1/jobs/{name}/instances 404: application/json
+GET /api/v1/jobs/{name}/instances 404 .error: always object
+GET /api/v1/jobs/{name}/instances 404 .error.code: always string
+GET /api/v1/jobs/{name}/instances 404 .error.message: always string
+GET /api/v1/jobs/{name}/instances path name: string
+GET /api/v1/jobs/{name}/instances query cursor: optional string
+GET /api/v1/jobs/{name}/instances query limit: integer optional
+GET /api/v1/jobs/{name}/runs
+GET /api/v1/jobs/{name}/runs 200: application/json
+GET /api/v1/jobs/{name}/runs 200 .items: always array
+GET /api/v1/jobs/{name}/runs 200 .items[]: object
+GET /api/v1/jobs/{name}/runs 200 .items[].duration_seconds: always number
+GET /api/v1/jobs/{name}/runs 200 .items[].ended_at: always string
+GET /api/v1/jobs/{name}/runs 200 .items[].error: string
+GET /api/v1/jobs/{name}/runs 200 .items[].instance: always string
+GET /api/v1/jobs/{name}/runs 200 .items[].items: always integer
+GET /api/v1/jobs/{name}/runs 200 .items[].pages: always integer
+GET /api/v1/jobs/{name}/runs 200 .items[].problem: object
+GET /api/v1/jobs/{name}/runs 200 .items[].problem.action: always string
+GET /api/v1/jobs/{name}/runs 200 .items[].problem.class: always string value=auth value=circuit_open value=client value=deadline value=decode value=forbidden value=mapping value=penalized value=plan_infeasible value=quota_exhausted value=rate_limited value=reauth value=server_error value=unknown value=unreachable
+GET /api/v1/jobs/{name}/runs 200 .items[].problem.docs_url: always string
+GET /api/v1/jobs/{name}/runs 200 .items[].problem.title: always string
+GET /api/v1/jobs/{name}/runs 200 .items[].problem.until: string
+GET /api/v1/jobs/{name}/runs 200 .items[].requests: always integer
+GET /api/v1/jobs/{name}/runs 200 .items[].result: always string value=failed value=partial value=skipped_budget value=skipped_circuit value=skipped_overlap value=success
+GET /api/v1/jobs/{name}/runs 200 .items[].retries: always integer
+GET /api/v1/jobs/{name}/runs 200 .items[].run_id: always string
+GET /api/v1/jobs/{name}/runs 200 .items[].samples: always integer
+GET /api/v1/jobs/{name}/runs 200 .items[].started_at: always string
+GET /api/v1/jobs/{name}/runs 200 .next_cursor: string
+GET /api/v1/jobs/{name}/runs 400: application/json
+GET /api/v1/jobs/{name}/runs 400 .error: always object
+GET /api/v1/jobs/{name}/runs 400 .error.code: always string
+GET /api/v1/jobs/{name}/runs 400 .error.message: always string
+GET /api/v1/jobs/{name}/runs 404: application/json
+GET /api/v1/jobs/{name}/runs 404 .error: always object
+GET /api/v1/jobs/{name}/runs 404 .error.code: always string
+GET /api/v1/jobs/{name}/runs 404 .error.message: always string
+GET /api/v1/jobs/{name}/runs path name: string
+GET /api/v1/jobs/{name}/runs query instance: optional string
+GET /api/v1/jobs/{name}/runs query limit: integer optional
+GET /api/v1/openapi.yaml
+GET /api/v1/openapi.yaml 200: application/yaml
+GET /api/v1/outputs
+GET /api/v1/outputs 200: application/json
+GET /api/v1/outputs 200 .items: always array
+GET /api/v1/outputs 200 .items[]: object
+GET /api/v1/outputs 200 .items[].buffer: object
+GET /api/v1/outputs 200 .items[].buffer.bytes: always integer
+GET /api/v1/outputs 200 .items[].buffer.max_age_seconds: always number
+GET /api/v1/outputs 200 .items[].buffer.max_bytes: always integer
+GET /api/v1/outputs 200 .items[].buffer.oldest: string
+GET /api/v1/outputs 200 .items[].buffer.samples: always integer
+GET /api/v1/outputs 200 .items[].buffer.writable: always boolean
+GET /api/v1/outputs 200 .items[].capacity: always integer
+GET /api/v1/outputs 200 .items[].dropped: always integer
+GET /api/v1/outputs 200 .items[].last_error: string
+GET /api/v1/outputs 200 .items[].last_error_at: string
+GET /api/v1/outputs 200 .items[].last_success: string
+GET /api/v1/outputs 200 .items[].max_series: integer
+GET /api/v1/outputs 200 .items[].name: always string
+GET /api/v1/outputs 200 .items[].queue: always integer
+GET /api/v1/outputs 200 .items[].samples_refused: always integer
+GET /api/v1/outputs 200 .items[].sent: always integer
+GET /api/v1/outputs 200 .items[].series: always integer
+GET /api/v1/outputs 200 .items[].series_refused: always integer
+GET /api/v1/outputs 200 .items[].type: always string value=otlp value=prometheus value=remoteWrite
+GET /api/v1/outputs 200 .items[].unmeasured_jobs: always array
+GET /api/v1/outputs 200 .items[].unmeasured_jobs[]: string
+GET /api/v1/outputs 200 .next_cursor: string
+GET /api/v1/outputs 400: application/json
+GET /api/v1/outputs 400 .error: always object
+GET /api/v1/outputs 400 .error.code: always string
+GET /api/v1/outputs 400 .error.message: always string
+GET /api/v1/outputs query cursor: optional string
+GET /api/v1/outputs query limit: integer optional
+GET /api/v1/plan
+GET /api/v1/plan 200: application/json
+GET /api/v1/plan 200 .at: always string
+GET /api/v1/plan 200 .feasible: always boolean
+GET /api/v1/plan 200 .jobs: always array
+GET /api/v1/plan 200 .jobs[]: object
+GET /api/v1/plan 200 .jobs[].account: always string
+GET /api/v1/plan 200 .jobs[].desired_interval_seconds: always number
+GET /api/v1/plan 200 .jobs[].effective_interval_seconds: always number
+GET /api/v1/plan 200 .jobs[].instances: always integer
+GET /api/v1/plan 200 .jobs[].name: always string
+GET /api/v1/plan 200 .jobs[].pages_per_run: always number
+GET /api/v1/plan 200 .jobs[].priority: always string
+GET /api/v1/plan 200 .jobs[].provider: always string
+GET /api/v1/plan 200 .jobs[].reason: string
+GET /api/v1/plan 200 .jobs[].stretch: always number
+GET /api/v1/plan 200 .scopes: always array
+GET /api/v1/plan 200 .scopes[]: object
+GET /api/v1/plan 200 .scopes[].budget: always number
+GET /api/v1/plan 200 .scopes[].exhaustion_at: string
+GET /api/v1/plan 200 .scopes[].feasible: always boolean
+GET /api/v1/plan 200 .scopes[].jobs: always array
+GET /api/v1/plan 200 .scopes[].jobs[]: string
+GET /api/v1/plan 200 .scopes[].limit: always string
+GET /api/v1/plan 200 .scopes[].period_seconds: always number
+GET /api/v1/plan 200 .scopes[].problem: object
+GET /api/v1/plan 200 .scopes[].problem.action: always string
+GET /api/v1/plan 200 .scopes[].problem.class: always string value=auth value=circuit_open value=client value=deadline value=decode value=forbidden value=mapping value=penalized value=plan_infeasible value=quota_exhausted value=rate_limited value=reauth value=server_error value=unknown value=unreachable
+GET /api/v1/plan 200 .scopes[].problem.docs_url: always string
+GET /api/v1/plan 200 .scopes[].problem.title: always string
+GET /api/v1/plan 200 .scopes[].problem.until: string
+GET /api/v1/plan 200 .scopes[].projected: always number
+GET /api/v1/plan 200 .scopes[].reserve: always number
+GET /api/v1/plan 200 .scopes[].scope: always string
+GET /api/v1/plan 404: application/json
+GET /api/v1/plan 404 .error: always object
+GET /api/v1/plan 404 .error.code: always string
+GET /api/v1/plan 404 .error.message: always string
+GET /api/v1/providers
+GET /api/v1/providers 200: application/json
+GET /api/v1/providers 200 .items: always array
+GET /api/v1/providers 200 .items[]: object
+GET /api/v1/providers 200 .items[].accounts: always integer
+GET /api/v1/providers 200 .items[].description: string
+GET /api/v1/providers 200 .items[].health: always string value=degraded value=failing value=ok value=unknown
+GET /api/v1/providers 200 .items[].jobs: always integer
+GET /api/v1/providers 200 .items[].name: always string
+GET /api/v1/providers 200 .items[].version: always string
+GET /api/v1/providers 200 .next_cursor: string
+GET /api/v1/providers 400: application/json
+GET /api/v1/providers 400 .error: always object
+GET /api/v1/providers 400 .error.code: always string
+GET /api/v1/providers 400 .error.message: always string
+GET /api/v1/providers query cursor: optional string
+GET /api/v1/providers query limit: integer optional
+GET /api/v1/status
+GET /api/v1/status 200: application/json
+GET /api/v1/status 200 .config_hash: always string
+GET /api/v1/status 200 .debug_enabled: always boolean
+GET /api/v1/status 200 .go_version: always string
+GET /api/v1/status 200 .instances: always integer
+GET /api/v1/status 200 .last_reload: always object
+GET /api/v1/status 200 .last_reload.at: always string
+GET /api/v1/status 200 .last_reload.error: string
+GET /api/v1/status 200 .last_reload.success: always boolean
+GET /api/v1/status 200 .plan_feasible: always boolean
+GET /api/v1/status 200 .readiness_reasons: always array
+GET /api/v1/status 200 .readiness_reasons[]: string
+GET /api/v1/status 200 .ready: always boolean
+GET /api/v1/status 200 .revision: always string
+GET /api/v1/status 200 .started_at: always string
+GET /api/v1/status 200 .uptime_seconds: always number
+GET /api/v1/status 200 .version: always string

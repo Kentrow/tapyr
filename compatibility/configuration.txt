@@ -1,0 +1,665 @@
+# The fields of the configuration, by kind (field[]: a list, field.*: a map).
+#
+# Guaranteed from 1.0 until 2.0 (docs/compatibility.md). make compatibility adds
+# what is new. Removing or changing a line breaks what users rely on.
+
+Account: object
+Account.apiVersion
+Account.kind
+Account.metadata: object
+Account.metadata.description: optional string
+Account.metadata.name: string
+Account.spec: object
+Account.spec.budget: object optional
+Account.spec.budget.scaleRates: boolean optional
+Account.spec.budget.share: default=100% optional string
+Account.spec.labels: object optional
+Account.spec.labels.*: string
+Account.spec.params: object optional
+Account.spec.params.*: string
+Account.spec.provider: string
+Account.spec.secrets: object optional
+Account.spec.secrets.*: object
+Account.spec.secrets.*.env: optional string
+Account.spec.secrets.*.file: optional string
+Account.spec.targets: array optional
+Account.spec.targets[]: object
+Account.spec.targets[].labels: object optional
+Account.spec.targets[].labels.*: string
+Account.spec.targets[].name: string
+Account.spec.targets[].params: object optional
+Account.spec.targets[].params.*: string
+Account.spec.targets[].secrets: object optional
+Account.spec.targets[].secrets.*: object
+Account.spec.targets[].secrets.*.env: optional string
+Account.spec.targets[].secrets.*.file: optional string
+Account.spec.templates: array optional
+Account.spec.templates[]: string
+Account.spec.tls: object optional
+Account.spec.tls.caFile: optional string
+Account.spec.tls.insecureSkipVerify: boolean optional
+Job: object
+Job.apiVersion
+Job.kind
+Job.metadata: object
+Job.metadata.description: optional string
+Job.metadata.name: string
+Job.spec: object
+Job.spec.account: string
+Job.spec.estimate: object optional
+Job.spec.estimate.pagesPerRun: integer optional
+Job.spec.extract: object optional
+Job.spec.extract.filter: optional string
+Job.spec.extract.info: array optional
+Job.spec.extract.info[]: object
+Job.spec.extract.info[].help: optional string
+Job.spec.extract.info[].labels: object
+Job.spec.extract.info[].labels.*: string
+Job.spec.extract.info[].name: string
+Job.spec.extract.info[].skipIf: optional string
+Job.spec.extract.inventory: object optional
+Job.spec.extract.inventory.fields: object optional
+Job.spec.extract.inventory.fields.*: string
+Job.spec.extract.inventory.key: string
+Job.spec.extract.inventory.ttl: optional string
+Job.spec.extract.items: optional string
+Job.spec.extract.metrics: array optional
+Job.spec.extract.metrics[]: object
+Job.spec.extract.metrics[].accumulate: boolean optional
+Job.spec.extract.metrics[].help: optional string
+Job.spec.extract.metrics[].labels: object optional
+Job.spec.extract.metrics[].labels.*: string
+Job.spec.extract.metrics[].name: string
+Job.spec.extract.metrics[].skipIf: optional string
+Job.spec.extract.metrics[].timestamp: optional string
+Job.spec.extract.metrics[].type: default=gauge optional string value=counter value=gauge
+Job.spec.extract.metrics[].unit: optional string
+Job.spec.extract.metrics[].value: string
+Job.spec.extract.metrics[].window: optional string
+Job.spec.extract.partial: boolean optional
+Job.spec.extract.runMetrics: array optional
+Job.spec.extract.runMetrics[]: object
+Job.spec.extract.runMetrics[].accumulate: boolean optional
+Job.spec.extract.runMetrics[].help: optional string
+Job.spec.extract.runMetrics[].labels: object optional
+Job.spec.extract.runMetrics[].labels.*: string
+Job.spec.extract.runMetrics[].name: string
+Job.spec.extract.runMetrics[].skipIf: optional string
+Job.spec.extract.runMetrics[].timestamp: optional string
+Job.spec.extract.runMetrics[].type: default=gauge optional string value=counter value=gauge
+Job.spec.extract.runMetrics[].unit: optional string
+Job.spec.extract.runMetrics[].value: string
+Job.spec.extract.runMetrics[].window: optional string
+Job.spec.forEach: object optional
+Job.spec.forEach.filter: optional string
+Job.spec.forEach.job: optional string
+Job.spec.forEach.maxInstances: default=10000 integer optional
+Job.spec.forEach.template: optional string
+Job.spec.forEach.vars: object optional
+Job.spec.forEach.vars.*: string
+Job.spec.interval: optional string
+Job.spec.labels: object optional
+Job.spec.labels.*: string
+Job.spec.outputs: array optional
+Job.spec.outputs[]: string
+Job.spec.pagination: object optional
+Job.spec.pagination.cursor: object optional
+Job.spec.pagination.cursor.cursor: string
+Job.spec.pagination.cursor.header: optional string
+Job.spec.pagination.cursor.pageSize: integer optional
+Job.spec.pagination.cursor.pageSizeParam: optional string
+Job.spec.pagination.cursor.param: optional string
+Job.spec.pagination.expression: object optional
+Job.spec.pagination.expression.next: string
+Job.spec.pagination.linkHeader: object optional
+Job.spec.pagination.linkHeader.pageSize: integer optional
+Job.spec.pagination.linkHeader.pageSizeParam: optional string
+Job.spec.pagination.linkHeader.rel: default=next optional string
+Job.spec.pagination.maxPages: default=100 integer optional
+Job.spec.pagination.offset: object optional
+Job.spec.pagination.offset.offsetParam: string
+Job.spec.pagination.offset.pageSize: integer
+Job.spec.pagination.offset.pageSizeParam: string
+Job.spec.pagination.offset.start: default=0 integer optional
+Job.spec.pagination.offset.stop: optional string
+Job.spec.pagination.offset.total: optional string
+Job.spec.pagination.page: object optional
+Job.spec.pagination.page.pageParam: string
+Job.spec.pagination.page.pageSize: integer optional
+Job.spec.pagination.page.pageSizeParam: optional string
+Job.spec.pagination.page.start: default=1 integer optional
+Job.spec.pagination.page.stop: optional string
+Job.spec.pagination.page.total: optional string
+Job.spec.pagination.type: string value=cursor value=expression value=linkHeader value=none value=offset value=page
+Job.spec.priority: optional string value=critical value=high value=low value=normal
+Job.spec.request: object optional
+Job.spec.request.body: object optional
+Job.spec.request.body.*: object string
+Job.spec.request.body.*.expr: optional string
+Job.spec.request.body.*.secret: optional string
+Job.spec.request.headers: object optional
+Job.spec.request.headers.*: string
+Job.spec.request.idempotent: boolean optional
+Job.spec.request.method: default=GET optional string value=GET value=HEAD value=POST
+Job.spec.request.path: string
+Job.spec.request.query: object optional
+Job.spec.request.query.*: object string
+Job.spec.request.query.*.expr: optional string
+Job.spec.request.query.*.secret: optional string
+Job.spec.request.readOnly: boolean optional
+Job.spec.request.timeout: optional string
+Job.spec.staleAfter: optional string
+Job.spec.template: optional string
+JobTemplate: object
+JobTemplate.apiVersion
+JobTemplate.kind
+JobTemplate.metadata: object
+JobTemplate.metadata.description: optional string
+JobTemplate.metadata.name: string
+JobTemplate.spec: object
+JobTemplate.spec.defaultInterval: string
+JobTemplate.spec.defaultPriority: optional string value=critical value=high value=low value=normal
+JobTemplate.spec.estimate: object optional
+JobTemplate.spec.estimate.pagesPerRun: integer optional
+JobTemplate.spec.extract: object optional
+JobTemplate.spec.extract.filter: optional string
+JobTemplate.spec.extract.info: array optional
+JobTemplate.spec.extract.info[]: object
+JobTemplate.spec.extract.info[].help: optional string
+JobTemplate.spec.extract.info[].labels: object
+JobTemplate.spec.extract.info[].labels.*: string
+JobTemplate.spec.extract.info[].name: string
+JobTemplate.spec.extract.info[].skipIf: optional string
+JobTemplate.spec.extract.inventory: object optional
+JobTemplate.spec.extract.inventory.fields: object optional
+JobTemplate.spec.extract.inventory.fields.*: string
+JobTemplate.spec.extract.inventory.key: string
+JobTemplate.spec.extract.inventory.ttl: optional string
+JobTemplate.spec.extract.items: optional string
+JobTemplate.spec.extract.metrics: array optional
+JobTemplate.spec.extract.metrics[]: object
+JobTemplate.spec.extract.metrics[].accumulate: boolean optional
+JobTemplate.spec.extract.metrics[].help: optional string
+JobTemplate.spec.extract.metrics[].labels: object optional
+JobTemplate.spec.extract.metrics[].labels.*: string
+JobTemplate.spec.extract.metrics[].name: string
+JobTemplate.spec.extract.metrics[].skipIf: optional string
+JobTemplate.spec.extract.metrics[].timestamp: optional string
+JobTemplate.spec.extract.metrics[].type: default=gauge optional string value=counter value=gauge
+JobTemplate.spec.extract.metrics[].unit: optional string
+JobTemplate.spec.extract.metrics[].value: string
+JobTemplate.spec.extract.metrics[].window: optional string
+JobTemplate.spec.extract.partial: boolean optional
+JobTemplate.spec.extract.runMetrics: array optional
+JobTemplate.spec.extract.runMetrics[]: object
+JobTemplate.spec.extract.runMetrics[].accumulate: boolean optional
+JobTemplate.spec.extract.runMetrics[].help: optional string
+JobTemplate.spec.extract.runMetrics[].labels: object optional
+JobTemplate.spec.extract.runMetrics[].labels.*: string
+JobTemplate.spec.extract.runMetrics[].name: string
+JobTemplate.spec.extract.runMetrics[].skipIf: optional string
+JobTemplate.spec.extract.runMetrics[].timestamp: optional string
+JobTemplate.spec.extract.runMetrics[].type: default=gauge optional string value=counter value=gauge
+JobTemplate.spec.extract.runMetrics[].unit: optional string
+JobTemplate.spec.extract.runMetrics[].value: string
+JobTemplate.spec.extract.runMetrics[].window: optional string
+JobTemplate.spec.forEach: object optional
+JobTemplate.spec.forEach.filter: optional string
+JobTemplate.spec.forEach.job: optional string
+JobTemplate.spec.forEach.maxInstances: default=10000 integer optional
+JobTemplate.spec.forEach.template: optional string
+JobTemplate.spec.forEach.vars: object optional
+JobTemplate.spec.forEach.vars.*: string
+JobTemplate.spec.pagination: object optional
+JobTemplate.spec.pagination.cursor: object optional
+JobTemplate.spec.pagination.cursor.cursor: string
+JobTemplate.spec.pagination.cursor.header: optional string
+JobTemplate.spec.pagination.cursor.pageSize: integer optional
+JobTemplate.spec.pagination.cursor.pageSizeParam: optional string
+JobTemplate.spec.pagination.cursor.param: optional string
+JobTemplate.spec.pagination.expression: object optional
+JobTemplate.spec.pagination.expression.next: string
+JobTemplate.spec.pagination.linkHeader: object optional
+JobTemplate.spec.pagination.linkHeader.pageSize: integer optional
+JobTemplate.spec.pagination.linkHeader.pageSizeParam: optional string
+JobTemplate.spec.pagination.linkHeader.rel: default=next optional string
+JobTemplate.spec.pagination.maxPages: default=100 integer optional
+JobTemplate.spec.pagination.offset: object optional
+JobTemplate.spec.pagination.offset.offsetParam: string
+JobTemplate.spec.pagination.offset.pageSize: integer
+JobTemplate.spec.pagination.offset.pageSizeParam: string
+JobTemplate.spec.pagination.offset.start: default=0 integer optional
+JobTemplate.spec.pagination.offset.stop: optional string
+JobTemplate.spec.pagination.offset.total: optional string
+JobTemplate.spec.pagination.page: object optional
+JobTemplate.spec.pagination.page.pageParam: string
+JobTemplate.spec.pagination.page.pageSize: integer optional
+JobTemplate.spec.pagination.page.pageSizeParam: optional string
+JobTemplate.spec.pagination.page.start: default=1 integer optional
+JobTemplate.spec.pagination.page.stop: optional string
+JobTemplate.spec.pagination.page.total: optional string
+JobTemplate.spec.pagination.type: string value=cursor value=expression value=linkHeader value=none value=offset value=page
+JobTemplate.spec.provider: string
+JobTemplate.spec.request: object
+JobTemplate.spec.request.body: object optional
+JobTemplate.spec.request.body.*: object string
+JobTemplate.spec.request.body.*.expr: optional string
+JobTemplate.spec.request.body.*.secret: optional string
+JobTemplate.spec.request.headers: object optional
+JobTemplate.spec.request.headers.*: string
+JobTemplate.spec.request.idempotent: boolean optional
+JobTemplate.spec.request.method: default=GET optional string value=GET value=HEAD value=POST
+JobTemplate.spec.request.path: string
+JobTemplate.spec.request.query: object optional
+JobTemplate.spec.request.query.*: object string
+JobTemplate.spec.request.query.*.expr: optional string
+JobTemplate.spec.request.query.*.secret: optional string
+JobTemplate.spec.request.readOnly: boolean optional
+JobTemplate.spec.request.timeout: optional string
+Output: object
+Output.apiVersion
+Output.kind
+Output.metadata: object
+Output.metadata.description: optional string
+Output.metadata.name: string
+Output.spec: object
+Output.spec.externalLabels: object optional
+Output.spec.externalLabels.*: string
+Output.spec.limits: object optional
+Output.spec.limits.maxSeries: integer optional
+Output.spec.otlp: object optional
+Output.spec.otlp.endpoint: string
+Output.spec.otlp.headers: object optional
+Output.spec.otlp.headers.*: object string
+Output.spec.otlp.headers.*.env: optional string
+Output.spec.otlp.headers.*.file: optional string
+Output.spec.otlp.protocol: default=http/protobuf optional string value=grpc value=http/protobuf
+Output.spec.otlp.resourceAttributes: object optional
+Output.spec.otlp.resourceAttributes.*: string
+Output.spec.otlp.timeout: default=10s optional string
+Output.spec.processing: array optional
+Output.spec.processing[]: object
+Output.spec.processing[].action: string value=drop value=keep value=labeldrop value=labelkeep
+Output.spec.processing[].regex: optional string
+Output.spec.processing[].separator: default=; optional string
+Output.spec.processing[].sourceLabels: array optional
+Output.spec.processing[].sourceLabels[]: string
+Output.spec.prometheus: object optional
+Output.spec.prometheus.exposeTimestamps: boolean optional
+Output.spec.queue: object optional
+Output.spec.queue.capacity: default=50000 integer optional
+Output.spec.queue.disk: object optional
+Output.spec.queue.disk.maxAge: default=2h optional string
+Output.spec.queue.disk.maxSize: default=512MiB optional string
+Output.spec.queue.disk.path: optional string
+Output.spec.queue.flushInterval: default=5s optional string
+Output.spec.queue.maxBatch: default=5000 integer optional
+Output.spec.remoteWrite: object optional
+Output.spec.remoteWrite.basicAuth: object optional
+Output.spec.remoteWrite.basicAuth.password: object
+Output.spec.remoteWrite.basicAuth.password.env: optional string
+Output.spec.remoteWrite.basicAuth.password.file: optional string
+Output.spec.remoteWrite.basicAuth.username: object
+Output.spec.remoteWrite.basicAuth.username.env: optional string
+Output.spec.remoteWrite.basicAuth.username.file: optional string
+Output.spec.remoteWrite.headers: object optional
+Output.spec.remoteWrite.headers.*: object string
+Output.spec.remoteWrite.headers.*.env: optional string
+Output.spec.remoteWrite.headers.*.file: optional string
+Output.spec.remoteWrite.timeout: default=10s optional string
+Output.spec.remoteWrite.url: string
+Output.spec.type: string value=otlp value=prometheus value=remoteWrite
+Provider: object
+Provider.apiVersion
+Provider.kind
+Provider.metadata: object
+Provider.metadata.categories: array optional
+Provider.metadata.categories[]: string
+Provider.metadata.description: optional string
+Provider.metadata.displayName: optional string
+Provider.metadata.docs: optional string
+Provider.metadata.maintainers: array optional
+Provider.metadata.maintainers[]: string
+Provider.metadata.name: string
+Provider.metadata.tier: optional string value=community value=official
+Provider.metadata.validation: object optional
+Provider.metadata.validation.date: optional string
+Provider.metadata.validation.notes: optional string
+Provider.metadata.validation.platformVersion: optional string
+Provider.metadata.validation.status: string value=real-platform value=simulator
+Provider.metadata.version: string
+Provider.spec: object
+Provider.spec.auth: object optional
+Provider.spec.auth.basic: object optional
+Provider.spec.auth.basic.password: object string
+Provider.spec.auth.basic.password.expr: optional string
+Provider.spec.auth.basic.password.secret: optional string
+Provider.spec.auth.basic.username: object string
+Provider.spec.auth.basic.username.expr: optional string
+Provider.spec.auth.basic.username.secret: optional string
+Provider.spec.auth.bearer: object optional
+Provider.spec.auth.bearer.token: object string
+Provider.spec.auth.bearer.token.expr: optional string
+Provider.spec.auth.bearer.token.secret: optional string
+Provider.spec.auth.header: object optional
+Provider.spec.auth.header.format: default={value} optional string
+Provider.spec.auth.header.name: string
+Provider.spec.auth.header.value: object string
+Provider.spec.auth.header.value.expr: optional string
+Provider.spec.auth.header.value.secret: optional string
+Provider.spec.auth.oauth2AuthorizationCode: object optional
+Provider.spec.auth.oauth2AuthorizationCode.apply: object optional
+Provider.spec.auth.oauth2AuthorizationCode.apply.cookie: optional string
+Provider.spec.auth.oauth2AuthorizationCode.apply.format: default={token} optional string
+Provider.spec.auth.oauth2AuthorizationCode.apply.header: optional string
+Provider.spec.auth.oauth2AuthorizationCode.authStyle: default=header optional string value=body value=header
+Provider.spec.auth.oauth2AuthorizationCode.authorizeParams: object optional
+Provider.spec.auth.oauth2AuthorizationCode.authorizeParams.*: string
+Provider.spec.auth.oauth2AuthorizationCode.authorizeURL: string
+Provider.spec.auth.oauth2AuthorizationCode.clientId: object string
+Provider.spec.auth.oauth2AuthorizationCode.clientId.expr: optional string
+Provider.spec.auth.oauth2AuthorizationCode.clientId.secret: optional string
+Provider.spec.auth.oauth2AuthorizationCode.clientSecret: object optional string
+Provider.spec.auth.oauth2AuthorizationCode.clientSecret.expr: optional string
+Provider.spec.auth.oauth2AuthorizationCode.clientSecret.secret: optional string
+Provider.spec.auth.oauth2AuthorizationCode.deviceAuthorizationURL: optional string
+Provider.spec.auth.oauth2AuthorizationCode.pkce: default=S256 optional string value=S256 value=none
+Provider.spec.auth.oauth2AuthorizationCode.redirectURL: default=http://127.0.0.1:8085/callback optional string
+Provider.spec.auth.oauth2AuthorizationCode.refreshBefore: default=5m optional string
+Provider.spec.auth.oauth2AuthorizationCode.refreshToken: object string
+Provider.spec.auth.oauth2AuthorizationCode.refreshToken.expr: optional string
+Provider.spec.auth.oauth2AuthorizationCode.refreshToken.secret: optional string
+Provider.spec.auth.oauth2AuthorizationCode.scopeSeparator: optional string
+Provider.spec.auth.oauth2AuthorizationCode.scopes: array optional
+Provider.spec.auth.oauth2AuthorizationCode.scopes[]: string
+Provider.spec.auth.oauth2AuthorizationCode.tokenParams: object optional
+Provider.spec.auth.oauth2AuthorizationCode.tokenParams.*: string
+Provider.spec.auth.oauth2AuthorizationCode.tokenURL: string
+Provider.spec.auth.oauth2ClientCredentials: object optional
+Provider.spec.auth.oauth2ClientCredentials.audience: optional string
+Provider.spec.auth.oauth2ClientCredentials.authStyle: default=header optional string value=body value=header
+Provider.spec.auth.oauth2ClientCredentials.clientId: object string
+Provider.spec.auth.oauth2ClientCredentials.clientId.expr: optional string
+Provider.spec.auth.oauth2ClientCredentials.clientId.secret: optional string
+Provider.spec.auth.oauth2ClientCredentials.clientSecret: object string
+Provider.spec.auth.oauth2ClientCredentials.clientSecret.expr: optional string
+Provider.spec.auth.oauth2ClientCredentials.clientSecret.secret: optional string
+Provider.spec.auth.oauth2ClientCredentials.extraParams: object optional
+Provider.spec.auth.oauth2ClientCredentials.extraParams.*: string
+Provider.spec.auth.oauth2ClientCredentials.scopes: array optional
+Provider.spec.auth.oauth2ClientCredentials.scopes[]: string
+Provider.spec.auth.oauth2ClientCredentials.tokenURL: string
+Provider.spec.auth.plugin: object optional
+Provider.spec.auth.plugin.config: object optional
+Provider.spec.auth.plugin.name: string
+Provider.spec.auth.sessionLogin: object optional
+Provider.spec.auth.sessionLogin.apply: object
+Provider.spec.auth.sessionLogin.apply.cookie: optional string
+Provider.spec.auth.sessionLogin.apply.format: default={token} optional string
+Provider.spec.auth.sessionLogin.apply.header: optional string
+Provider.spec.auth.sessionLogin.expiresIn: optional string
+Provider.spec.auth.sessionLogin.logout: object optional
+Provider.spec.auth.sessionLogin.logout.method: default=POST optional string value=DELETE value=GET value=POST
+Provider.spec.auth.sessionLogin.logout.path: string
+Provider.spec.auth.sessionLogin.perTarget: boolean optional
+Provider.spec.auth.sessionLogin.refreshBefore: default=30s optional string
+Provider.spec.auth.sessionLogin.request: object
+Provider.spec.auth.sessionLogin.request.body: object optional
+Provider.spec.auth.sessionLogin.request.body.*: object string
+Provider.spec.auth.sessionLogin.request.body.*.expr: optional string
+Provider.spec.auth.sessionLogin.request.body.*.secret: optional string
+Provider.spec.auth.sessionLogin.request.headers: object optional
+Provider.spec.auth.sessionLogin.request.headers.*: string
+Provider.spec.auth.sessionLogin.request.method: default=POST optional string value=GET value=POST
+Provider.spec.auth.sessionLogin.request.path: string
+Provider.spec.auth.sessionLogin.token: string
+Provider.spec.auth.type: string value=basic value=bearer value=header value=none value=oauth2AuthorizationCode value=oauth2ClientCredentials value=plugin value=sessionLogin
+Provider.spec.baseURL: string
+Provider.spec.defaults: object optional
+Provider.spec.defaults.headers: object optional
+Provider.spec.defaults.headers.*: string
+Provider.spec.defaults.timeout: optional string
+Provider.spec.errors: object optional
+Provider.spec.errors.authFailed: object optional
+Provider.spec.errors.authFailed.statuses: array optional
+Provider.spec.errors.authFailed.statuses[]: integer
+Provider.spec.errors.rateLimited: object optional
+Provider.spec.errors.rateLimited.defaultPenalty: default=2s optional string
+Provider.spec.errors.rateLimited.penalize: default=narrowest optional string value=all value=narrowest
+Provider.spec.errors.rateLimited.retryAfterHeader: default=Retry-After optional string
+Provider.spec.errors.rateLimited.statuses: array optional
+Provider.spec.errors.rateLimited.statuses[]: integer
+Provider.spec.errors.rateLimited.when: optional string
+Provider.spec.errors.retryable: object optional
+Provider.spec.errors.retryable.statuses: array optional
+Provider.spec.errors.retryable.statuses[]: integer
+Provider.spec.limits: array optional
+Provider.spec.limits[]: object
+Provider.spec.limits[].appliesTo: object optional
+Provider.spec.limits[].appliesTo.authRequests: default=include optional string value=exclude value=include value=only
+Provider.spec.limits[].appliesTo.endpoints: array optional
+Provider.spec.limits[].appliesTo.endpoints[]: string
+Provider.spec.limits[].appliesTo.methods: array optional
+Provider.spec.limits[].appliesTo.methods[]: string value=GET value=HEAD value=POST
+Provider.spec.limits[].appliesTo.requestsWithVar: optional string
+Provider.spec.limits[].burst: integer optional
+Provider.spec.limits[].description: optional string
+Provider.spec.limits[].initialMax: integer optional
+Provider.spec.limits[].max: integer optional string
+Provider.spec.limits[].name: string
+Provider.spec.limits[].rate: optional string
+Provider.spec.limits[].scope: object optional
+Provider.spec.limits[].scope.by: array optional
+Provider.spec.limits[].scope.by[]: string
+Provider.spec.limits[].source: object optional
+Provider.spec.limits[].source.date: optional string
+Provider.spec.limits[].source.type: string value=assumed value=measured value=vendor-docs
+Provider.spec.limits[].source.url: optional string
+Provider.spec.limits[].sync: object optional
+Provider.spec.limits[].sync.limitHeader: optional string
+Provider.spec.limits[].sync.remainingHeader: optional string
+Provider.spec.limits[].sync.resetHeader: optional string
+Provider.spec.limits[].type: string value=concurrency value=quota value=rate
+Provider.spec.limits[].window: object optional
+Provider.spec.limits[].window.monthDay: default=1 integer optional
+Provider.spec.limits[].window.period: optional string value=day value=hour value=minute value=month value=week
+Provider.spec.limits[].window.resetAt: default=00:00 optional string
+Provider.spec.limits[].window.rolling: optional string
+Provider.spec.limits[].window.timezone: default=UTC optional string
+Provider.spec.limits[].window.weekStart: default=monday optional string value=friday value=monday value=saturday value=sunday value=thursday value=tuesday value=wednesday
+Provider.spec.pagination: object optional
+Provider.spec.pagination.cursor: object optional
+Provider.spec.pagination.cursor.cursor: string
+Provider.spec.pagination.cursor.header: optional string
+Provider.spec.pagination.cursor.pageSize: integer optional
+Provider.spec.pagination.cursor.pageSizeParam: optional string
+Provider.spec.pagination.cursor.param: optional string
+Provider.spec.pagination.expression: object optional
+Provider.spec.pagination.expression.next: string
+Provider.spec.pagination.linkHeader: object optional
+Provider.spec.pagination.linkHeader.pageSize: integer optional
+Provider.spec.pagination.linkHeader.pageSizeParam: optional string
+Provider.spec.pagination.linkHeader.rel: default=next optional string
+Provider.spec.pagination.maxPages: default=100 integer optional
+Provider.spec.pagination.offset: object optional
+Provider.spec.pagination.offset.offsetParam: string
+Provider.spec.pagination.offset.pageSize: integer
+Provider.spec.pagination.offset.pageSizeParam: string
+Provider.spec.pagination.offset.start: default=0 integer optional
+Provider.spec.pagination.offset.stop: optional string
+Provider.spec.pagination.offset.total: optional string
+Provider.spec.pagination.page: object optional
+Provider.spec.pagination.page.pageParam: string
+Provider.spec.pagination.page.pageSize: integer optional
+Provider.spec.pagination.page.pageSizeParam: optional string
+Provider.spec.pagination.page.start: default=1 integer optional
+Provider.spec.pagination.page.stop: optional string
+Provider.spec.pagination.page.total: optional string
+Provider.spec.pagination.type: string value=cursor value=expression value=linkHeader value=none value=offset value=page
+Provider.spec.params: array optional
+Provider.spec.params[]: object
+Provider.spec.params[].default: optional string
+Provider.spec.params[].description: optional string
+Provider.spec.params[].name: string
+Provider.spec.params[].required: boolean optional
+Provider.spec.redirects: object optional
+Provider.spec.redirects.hosts: array
+Provider.spec.redirects.hosts[]: string
+Provider.spec.secrets: array optional
+Provider.spec.secrets[]: object
+Provider.spec.secrets[].description: optional string
+Provider.spec.secrets[].name: string
+Provider.spec.secrets[].required: boolean optional
+Scenario: object
+Scenario.apiVersion
+Scenario.kind
+Scenario.metadata: object
+Scenario.metadata.description: optional string
+Scenario.metadata.name: string
+Scenario.spec: object
+Scenario.spec.steps: array optional
+Scenario.spec.steps[]: object
+Scenario.spec.steps[].at: optional string
+Scenario.spec.steps[].errors: object optional
+Scenario.spec.steps[].errors.ratio: string
+Scenario.spec.steps[].errors.routes: array optional
+Scenario.spec.steps[].errors.routes[]: string
+Scenario.spec.steps[].errors.status: integer
+Scenario.spec.steps[].externalConsumption: object optional
+Scenario.spec.steps[].externalConsumption.limit: string
+Scenario.spec.steps[].externalConsumption.rate: string
+Scenario.spec.steps[].fixtures: object optional
+Scenario.spec.steps[].fixtures.*: string
+Scenario.spec.steps[].for: optional string
+Scenario.spec.steps[].latency: object optional
+Scenario.spec.steps[].latency.p50: string
+Scenario.spec.steps[].latency.p99: optional string
+Scenario.spec.steps[].limits: object optional
+Scenario.spec.steps[].limits.*: object
+Scenario.spec.steps[].limits.*.max: integer
+Scenario.spec.steps[].outage: boolean optional
+Scenario.spec.steps[].tokenExpiry: boolean optional
+Settings: object
+Settings.apiVersion
+Settings.kind
+Settings.metadata: object
+Settings.metadata.description: optional string
+Settings.metadata.name: string
+Settings.spec: object
+Settings.spec.budget: object optional
+Settings.spec.budget.maxStretch: default=12 number optional
+Settings.spec.budget.replanInterval: default=15m optional string
+Settings.spec.budget.replanOnProjection: boolean default=true optional
+Settings.spec.budget.retryReserve: default=10% optional string
+Settings.spec.circuitBreaker: object optional
+Settings.spec.circuitBreaker.cooldown: default=2m optional string
+Settings.spec.circuitBreaker.failureThreshold: default=5 integer optional
+Settings.spec.circuitBreaker.maxCooldown: default=30m optional string
+Settings.spec.collection: object optional
+Settings.spec.collection.defaultTimeout: default=30s optional string
+Settings.spec.collection.jitter: default=10% optional string
+Settings.spec.collection.maxConcurrentRequests: default=32 integer optional
+Settings.spec.collection.skipUnconsumed: boolean default=true optional
+Settings.spec.log: object optional
+Settings.spec.log.format: default=json optional string value=json value=text
+Settings.spec.log.level: default=info optional string value=debug value=error value=info value=warn
+Settings.spec.mapping: object optional
+Settings.spec.mapping.labelConflict: default=override optional string value=error value=override
+Settings.spec.mapping.maxCost: default=1000000 integer optional
+Settings.spec.mapping.maxItemsPerRun: default=100000 integer optional
+Settings.spec.mapping.maxSamplesPerRun: default=200000 integer optional
+Settings.spec.providerPaths: array optional
+Settings.spec.providerPaths[]: string
+Settings.spec.retry: object optional
+Settings.spec.retry.initialBackoff: default=1s optional string
+Settings.spec.retry.maxAttempts: default=4 integer optional
+Settings.spec.retry.maxBackoff: default=60s optional string
+Settings.spec.retry.multiplier: default=2 number optional
+Settings.spec.selfMetrics: object optional
+Settings.spec.selfMetrics.interval: default=30s optional string
+Settings.spec.selfMetrics.outputs: array optional
+Settings.spec.selfMetrics.outputs[]: string
+Settings.spec.server: object optional
+Settings.spec.server.basicAuth: object optional
+Settings.spec.server.basicAuth.password: object
+Settings.spec.server.basicAuth.password.env: optional string
+Settings.spec.server.basicAuth.password.file: optional string
+Settings.spec.server.basicAuth.protectMetrics: boolean optional
+Settings.spec.server.basicAuth.username: object
+Settings.spec.server.basicAuth.username.env: optional string
+Settings.spec.server.basicAuth.username.file: optional string
+Settings.spec.server.debug: object optional
+Settings.spec.server.debug.enabled: boolean optional
+Settings.spec.server.debug.maxBodySize: default=1MiB optional string
+Settings.spec.server.listen: default=127.0.0.1:9790 optional string
+Settings.spec.server.tls: object optional
+Settings.spec.server.tls.certFile: string
+Settings.spec.server.tls.keyFile: string
+Settings.spec.server.ui: object optional
+Settings.spec.server.ui.enabled: boolean default=true optional
+Settings.spec.state: object optional
+Settings.spec.state.path: default=./data/tapyr.db optional string
+Simulation: object
+Simulation.apiVersion
+Simulation.kind
+Simulation.metadata: object
+Simulation.metadata.description: optional string
+Simulation.metadata.name: string
+Simulation.spec: object
+Simulation.spec.auth: object optional
+Simulation.spec.auth.accept: object optional
+Simulation.spec.auth.accept.authorizationCode: array optional
+Simulation.spec.auth.accept.authorizationCode[]: object
+Simulation.spec.auth.accept.authorizationCode[].clientId: string
+Simulation.spec.auth.accept.authorizationCode[].clientSecret: optional string
+Simulation.spec.auth.accept.authorizationCode[].redirectURLs: array optional
+Simulation.spec.auth.accept.authorizationCode[].redirectURLs[]: string
+Simulation.spec.auth.accept.authorizationCode[].refreshTokens: array optional
+Simulation.spec.auth.accept.authorizationCode[].refreshTokens[]: string
+Simulation.spec.auth.accept.authorizationCode[].rotate: boolean optional
+Simulation.spec.auth.accept.basic: array optional
+Simulation.spec.auth.accept.basic[]: object
+Simulation.spec.auth.accept.basic[].password: string
+Simulation.spec.auth.accept.basic[].username: string
+Simulation.spec.auth.accept.bearer: array optional
+Simulation.spec.auth.accept.bearer[]: string
+Simulation.spec.auth.accept.clients: array optional
+Simulation.spec.auth.accept.clients[]: object
+Simulation.spec.auth.accept.clients[].clientId: string
+Simulation.spec.auth.accept.clients[].clientSecret: string
+Simulation.spec.auth.accept.header: array optional
+Simulation.spec.auth.accept.header[]: string
+Simulation.spec.auth.accept.logins: array optional
+Simulation.spec.auth.accept.logins[]: object
+Simulation.spec.auth.accept.logins[].password: string
+Simulation.spec.auth.accept.logins[].username: string
+Simulation.spec.auth.accept.plugin: object optional
+Simulation.spec.auth.loginResponse: optional string
+Simulation.spec.auth.tokenLifetime: default=10m optional string
+Simulation.spec.basePath: default=/ optional string
+Simulation.spec.headers: object optional
+Simulation.spec.headers.*: string
+Simulation.spec.inventory: object optional
+Simulation.spec.inventory.seed: default=42 integer optional
+Simulation.spec.inventory.sets: array
+Simulation.spec.inventory.sets[]: object
+Simulation.spec.inventory.sets[].count: integer
+Simulation.spec.inventory.sets[].name: string
+Simulation.spec.inventory.sets[].parent: optional string
+Simulation.spec.portOffset: integer optional
+Simulation.spec.rateLimited: object optional
+Simulation.spec.rateLimited.body: object optional
+Simulation.spec.rateLimited.retryAfter: boolean default=true optional
+Simulation.spec.rateLimited.status: default=429 integer optional
+Simulation.spec.routes: array
+Simulation.spec.routes[]: object
+Simulation.spec.routes[].method: default=GET optional string value=GET value=HEAD value=POST
+Simulation.spec.routes[].pagination: default=none optional string value=cursor value=expression value=linkHeader value=none value=offset value=page
+Simulation.spec.routes[].path: string
+Simulation.spec.routes[].response: object
+Simulation.spec.routes[].response.file: optional string
+Simulation.spec.routes[].response.headers: object optional
+Simulation.spec.routes[].response.headers.*: string
+Simulation.spec.routes[].response.itemsField: optional string
+Simulation.spec.routes[].response.status: default=200 integer optional
+Simulation.spec.routes[].response.template: optional string

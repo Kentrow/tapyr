@@ -1,0 +1,63 @@
+# The metrics of Tapyr itself, with their types and labels.
+#
+# Guaranteed from 1.0 until 2.0 (docs/compatibility.md). make compatibility adds
+# what is new. Removing or changing a line breaks what users rely on.
+
+tapyr_auth_reauth_required: gauge label=account label=provider
+tapyr_auth_token_expiry_timestamp_seconds: gauge label=account label=provider
+tapyr_auth_token_requests_total: counter label=account label=provider label=result
+tapyr_budget_exhaustion_eta_seconds: gauge label=limit label=provider label=scope
+tapyr_budget_external_usage: gauge label=limit label=provider label=scope
+tapyr_budget_limit: gauge label=limit label=provider label=scope
+tapyr_budget_limit_mismatch: gauge label=limit label=provider
+tapyr_budget_rate_limited_total: counter label=account label=limit label=provider
+tapyr_budget_refusals_total: counter label=account label=job label=provider label=reason
+tapyr_budget_remaining: gauge label=limit label=provider label=scope
+tapyr_budget_remaining_observed: gauge label=limit label=provider label=scope
+tapyr_budget_reserve_remaining: gauge label=limit label=provider label=scope
+tapyr_budget_scope_info: gauge label=accounts label=limit label=provider label=scope
+tapyr_budget_unexpected_429_total: counter label=account label=provider
+tapyr_budget_used: gauge label=limit label=provider label=scope
+tapyr_budget_wait_seconds: histogram label=limit label=provider
+tapyr_budget_window_end_timestamp_seconds: gauge label=limit label=provider label=scope
+tapyr_build_info: gauge label=goversion label=revision label=version
+tapyr_circuit_state: gauge label=account label=provider label=target
+tapyr_config_last_reload_success: gauge
+tapyr_config_last_reload_timestamp_seconds: gauge
+tapyr_http_in_flight: gauge label=account label=provider
+tapyr_http_request_duration_seconds: histogram label=account label=endpoint label=provider
+tapyr_http_requests_total: counter label=account label=class label=code label=endpoint label=job label=provider
+tapyr_http_response_size_bytes: histogram label=endpoint label=provider
+tapyr_http_retries_total: counter label=account label=job label=provider label=reason
+tapyr_job_collected: gauge label=account label=job label=provider
+tapyr_job_desired_interval_seconds: gauge label=account label=job label=provider
+tapyr_job_effective_interval_seconds: gauge label=account label=job label=provider
+tapyr_job_instances: gauge label=account label=job label=provider
+tapyr_job_lag_seconds: gauge label=account label=job label=provider
+tapyr_job_last_success_timestamp_seconds: gauge label=account label=job label=provider
+tapyr_job_pages_per_run: histogram label=job label=provider
+tapyr_job_partial_runs_total: counter label=account label=job label=provider
+tapyr_job_run_duration_seconds: histogram label=job label=provider
+tapyr_job_runs_total: counter label=account label=job label=provider label=result
+tapyr_job_series: gauge label=account label=job label=provider
+tapyr_mapping_errors_total: counter label=job label=metric label=provider
+tapyr_output_buffer_bytes: gauge label=output
+tapyr_output_buffer_errors_total: counter label=kind label=output
+tapyr_output_buffer_limit_bytes: gauge label=output
+tapyr_output_buffer_max_age_seconds: gauge label=output
+tapyr_output_buffer_oldest_seconds: gauge label=output
+tapyr_output_buffer_writable: gauge label=output
+tapyr_output_last_success_timestamp_seconds: gauge label=output
+tapyr_output_queue_samples: gauge label=output
+tapyr_output_samples_dropped_total: counter label=output label=reason
+tapyr_output_samples_filtered_total: counter label=output
+tapyr_output_samples_sent_total: counter label=output
+tapyr_output_send_duration_seconds: histogram label=output
+tapyr_output_send_failures_total: counter label=class label=output
+tapyr_output_series: gauge label=output
+tapyr_output_series_limit: gauge label=output
+tapyr_plan_feasible: gauge label=limit label=provider label=scope
+tapyr_plan_recomputations_total: counter label=reason
+tapyr_samples_deduplicated_total: counter label=job label=provider
+tapyr_state_flush_duration_seconds: histogram
+tapyr_state_flush_failures_total: counter
