@@ -62,7 +62,11 @@ type LedgerEntry struct {
 	Limit string
 	Scope string
 	// WindowStart identifies the fixed window; zero for rolling windows.
-	WindowStart       time.Time
+	WindowStart time.Time
+	// WindowEnd is the end of the fixed window, which the reset header of a
+	// provider can put after the calendar one; zero for rolling windows and
+	// in the entries of Tapyr 0.10.2 and earlier.
+	WindowEnd         time.Time
 	Used              int64
 	Observed          bool
 	ObservedRemaining int64

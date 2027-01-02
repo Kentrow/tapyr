@@ -50,7 +50,7 @@ func TestLedgerRoundTrip(t *testing.T) {
 	at := time.Date(2026, 11, 2, 0, 0, 0, 0, time.UTC)
 	entries := []LedgerEntry{
 		{
-			Limit: "p/daily", Scope: "account=a", WindowStart: at, Used: 42, Observed: true, ObservedRemaining: 900,
+			Limit: "p/daily", Scope: "account=a", WindowStart: at, WindowEnd: at.Add(30 * time.Hour), Used: 42, Observed: true, ObservedRemaining: 900,
 			ObservedMax: 1000, UsedAtObservation: 40, ExhaustedUntil: at.Add(time.Hour), Accounts: []string{"a"}, UpdatedAt: at,
 		},
 		{Limit: "p/rolling", Scope: "instance", Used: 0, Accounts: []string{"a", "b"}, Minutes: map[int64]int64{100: 3, 101: 1}, UpdatedAt: at},
@@ -482,4 +482,59 @@ func TestFileMode(t *testing.T) {
 		t.Fatalf("Meta() = %q, %v, %v", v, ok, err)
 	}
 	check("restricted")
+}
+
+// TestLedgerWindowEnd checks the store of an earlier Tapyr, whose ledger has
+// no window end: read-only it reads as unknown, and the column is added in
+// place without a new schema version, so that the earlier Tapyr still writes
+// its own columns.
+func TestLedgerWindowEnd(t *testing.T) {
+	ctx := context.Background()
+	at := time.Date(2026, time.December, 1, 0, 0, 0, 0, time.UTC)
+	entry := LedgerEntry{Limit: "p/monthly", Scope: "instance", WindowStart: at, Used: 7, Accounts: []string{"a"}, UpdatedAt: at}
+	path := filepath.Join(t.TempDir(), "tapyr.db")
+	s := open(t, path)
+	if err := s.SaveLedger(ctx, []LedgerEntry{entry}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.db.ExecContext(ctx, `ALTER TABLE ledger DROP COLUMN window_end`); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.Close(); err != nil {
+		t.Fatal(err)
+	}
+
+	ro, err := OpenSQLite(ctx, path, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, err := ro.LoadLedger(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if diff := cmp.Diff([]LedgerEntry{entry}, got); diff != "" {
+		t.Errorf("read-only, before the new column (-want +got):\n%s", diff)
+	}
+	_ = ro.Close()
+
+	s = open(t, path)
+	entry.WindowEnd = at.AddDate(0, 1, 16)
+	if err := s.SaveLedger(ctx, []LedgerEntry{entry}); err != nil {
+		t.Fatal(err)
+	}
+	if got, err = s.LoadLedger(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if diff := cmp.Diff([]LedgerEntry{entry}, got); diff != "" {
+		t.Errorf("after the new column (-want +got):\n%s", diff)
+	}
+	if v, _, _ := s.Meta(ctx, "schema_version"); v != schemaVersion {
+		t.Errorf("schema_version = %q", v)
+	}
+	// What Tapyr 0.10.2 writes: every column but the new one.
+	if _, err := s.db.ExecContext(ctx, `INSERT INTO ledger (limit_id, scope, window_start, used, observed,
+		observed_remaining, observed_max, used_at_observation, exhausted_until, accounts, updated_at)
+		VALUES ('p/other', 'instance', 0, 1, 0, 0, 0, 0, 0, '[]', 0)`); err != nil {
+		t.Errorf("an earlier Tapyr no longer writes the ledger: %v", err)
+	}
 }

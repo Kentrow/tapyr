@@ -129,3 +129,98 @@ func TestRestoreExhaustion(t *testing.T) {
 		})
 	}
 }
+
+// A provider window that does not follow the calendar (first-request
+// windows, reset header) ends after the calendar boundary: a restart between
+// the two keeps its consumption, its end and the block of an exhausted
+// quota. The month of Teltonika RMS starts at the first request: after a
+// restart past the 1st, Tapyr forgot an exhausted quota and took its own
+// calls for external usage.
+func TestRestoreWindowAcrossCalendar(t *testing.T) {
+	limits := `    - name: daily
+      type: quota
+      max: 100
+      window: { period: day }
+      sync: { remainingHeader: X-Remaining, resetHeader: X-Reset }`
+	// At 12:00, the window ends in 18 hours: at 06:00 the next day.
+	end := epoch.Add(18 * time.Hour)
+	for _, tt := range []struct {
+		name      string
+		remaining string
+		restart   time.Duration // after epoch
+		restored  int
+		blocked   bool
+	}{
+		{"past midnight", "97", 15 * time.Hour, 1, false},
+		{"past midnight, exhausted", "0", 15 * time.Hour, 1, true},
+		{"past the reset", "0", 19 * time.Hour, 0, false},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			clk := clock.NewFake(epoch)
+			before := newEngine(t, clk, limits, "")
+			for range 3 {
+				reserve(t, before, desc("a")).Done(Outcome{Status: 200})
+			}
+			reserve(t, before, desc("a")).Done(Outcome{Status: 200, Header: http.Header{"X-Remaining": {tt.remaining}, "X-Reset": {"64800"}}})
+			entries := before.Export()
+
+			clk.Set(epoch.Add(tt.restart))
+			after := newEngine(t, clk, limits, "")
+			if n := after.Restore(entries); n != tt.restored {
+				t.Fatalf("restored %d entries, want %d", n, tt.restored)
+			}
+			if tt.restored == 1 {
+				if q := after.Quotas(); len(q) != 1 || q[0].Used != 4 || !q[0].WindowEnd.Equal(end) {
+					t.Errorf("quota after restore = %+v, want 4 used until %s", q, end)
+				}
+			}
+			if tt.blocked {
+				refusal(t, after, desc("a"), ReasonQuotaExhausted)
+				clk.Set(end)
+			}
+			reserve(t, after, desc("a")).Done(Outcome{})
+		})
+	}
+}
+
+// The window end is missing in the state of Tapyr 0.10.2 and earlier, and
+// stale when such a version ran again in between: the calendar decides, as
+// it does for a limit without a reset header.
+func TestRestoreWindowEndUnknown(t *testing.T) {
+	const reset = `      sync: { resetHeader: X-Reset }`
+	midnight := epoch.Add(12 * time.Hour)
+	for _, tt := range []struct {
+		name       string
+		sync       string
+		start, end time.Time
+		restored   int
+	}{
+		{"missing, current", reset, midnight, time.Time{}, 1},
+		{"missing, ended", reset, epoch, time.Time{}, 0},
+		{"stale, current", reset, midnight.Add(time.Hour), midnight.Add(time.Hour), 1},
+		{"no reset header, ended", "", epoch, midnight.Add(6 * time.Hour), 0},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			clk := clock.NewFake(midnight.Add(3 * time.Hour))
+			e := newEngine(t, clk, `    - name: daily
+      type: quota
+      max: 10
+      window: { period: day }
+`+tt.sync, "")
+			reserve(t, e, desc("a")).Done(Outcome{})
+			entries := e.Export()
+			entries[0].WindowStart, entries[0].WindowEnd = tt.start, tt.end
+			after := newEngine(t, clk, `    - name: daily
+      type: quota
+      max: 10
+      window: { period: day }
+`+tt.sync, "")
+			if n := after.Restore(entries); n != tt.restored {
+				t.Fatalf("restored %d entries, want %d", n, tt.restored)
+			}
+			if q := after.Quotas(); tt.restored == 1 && !q[0].WindowEnd.Equal(midnight.Add(24*time.Hour)) {
+				t.Errorf("window end = %s, want the calendar one", q[0].WindowEnd)
+			}
+		})
+	}
+}

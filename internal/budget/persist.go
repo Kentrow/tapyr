@@ -21,7 +21,7 @@ func (e *Engine) Export() []store.LedgerEntry {
 			continue
 		}
 		entry := store.LedgerEntry{
-			Limit: s.l.id, Scope: s.key, WindowStart: s.windowStart, Used: s.used,
+			Limit: s.l.id, Scope: s.key, WindowStart: s.windowStart, WindowEnd: s.windowEnd, Used: s.used,
 			Observed: s.observed, ObservedRemaining: s.observedRemaining, ObservedMax: s.observedMax,
 			UsedAtObservation: s.usedAtObservation, ExhaustedUntil: s.exhaustedUntil,
 			Accounts: slices.Sorted(maps.Keys(s.accounts)), UpdatedAt: now,
@@ -78,11 +78,8 @@ func (e *Engine) Restore(entries []store.LedgerEntry) int {
 		}
 		switch {
 		case l.fixed != nil:
-			// A window rolled at a provider reset starts at that reset, at
-			// or after the calendar start (roll): it is the current window
-			// as long as it started within the calendar one.
-			start, end := l.fixed.bounds(now)
-			if entry.WindowStart.Before(start) || !entry.WindowStart.Before(end) {
+			end, ok := windowEnd(l, entry, now)
+			if !ok {
 				continue // the window has ended
 			}
 			s.windowStart, s.windowEnd = entry.WindowStart, end
@@ -104,6 +101,22 @@ func (e *Engine) Restore(entries []store.LedgerEntry) int {
 		restored++
 	}
 	return restored
+}
+
+// windowEnd returns the end of the fixed window of a ledger entry, and
+// whether the window is still current.
+func windowEnd(l *limit, entry store.LedgerEntry, now time.Time) (time.Time, bool) {
+	// The reset header of the provider decides when the window ends, before
+	// or after the calendar. An end at or before the start is the one of a
+	// previous window, left by an earlier Tapyr that does not write it.
+	if l.sync != nil && l.sync.ResetHeader != "" && entry.WindowEnd.After(entry.WindowStart) {
+		return entry.WindowEnd, now.Before(entry.WindowEnd)
+	}
+	// A window rolled at a provider reset starts at that reset, at or after
+	// the calendar start (roll): it is the current window as long as it
+	// started within the calendar one.
+	start, end := l.fixed.bounds(now)
+	return end, !entry.WindowStart.Before(start) && entry.WindowStart.Before(end)
 }
 
 // FlushInterval is the cadence at which the ledger is persisted.
