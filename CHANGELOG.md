@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.10.3] - 2027-01-02
+
 ### Fixed
 
 - A restart no longer forgets a quota whose window does not follow the calendar, such as the month of Teltonika RMS: its count, its reset time and its exhaustion are kept until the provider resets it.
@@ -272,7 +274,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Deployment examples: a hardened systemd unit (`examples/systemd`) and Kustomize manifests for Kubernetes (`examples/kubernetes`).
 - Releases: static binaries for Linux, macOS and Windows (amd64, arm64) with SBOMs and checksums, and the multi-arch image `ghcr.io/kentrow/tapyr` (distroless, non-root), signed with cosign; the archives and the image carry the licenses and notices of the third-party software they include.
 
-[Unreleased]: https://github.com/kentrow/tapyr/compare/v0.10.2...HEAD
+[Unreleased]: https://github.com/kentrow/tapyr/compare/v0.10.3...HEAD
+[0.10.3]: https://github.com/kentrow/tapyr/compare/v0.10.2...v0.10.3
 [0.10.2]: https://github.com/kentrow/tapyr/compare/v0.10.1...v0.10.2
 [0.10.1]: https://github.com/kentrow/tapyr/compare/v0.10.0...v0.10.1
 [0.10.0]: https://github.com/kentrow/tapyr/compare/v0.9.1...v0.10.0
