@@ -81,7 +81,6 @@ GET /api/v1/budgets 200 .items[].description: string
 GET /api/v1/budgets 200 .items[].exhaustion_eta_seconds: number
 GET /api/v1/budgets 200 .items[].external_usage: integer
 GET /api/v1/budgets 200 .items[].in_use: integer
-GET /api/v1/budgets 200 .items[].kind: always string value=concurrency value=quota value=rate
 GET /api/v1/budgets 200 .items[].limit: always string
 GET /api/v1/budgets 200 .items[].limit_mismatch: boolean
 GET /api/v1/budgets 200 .items[].max: integer
@@ -97,9 +96,10 @@ GET /api/v1/budgets 200 .items[].rolling: boolean
 GET /api/v1/budgets 200 .items[].scope: always string
 GET /api/v1/budgets 200 .items[].source: object
 GET /api/v1/budgets 200 .items[].source.date: string
-GET /api/v1/budgets 200 .items[].source.kind: always string value=assumed value=measured value=vendor-docs
+GET /api/v1/budgets 200 .items[].source.type: always string value=assumed value=measured value=vendor-docs
 GET /api/v1/budgets 200 .items[].source.url: string
 GET /api/v1/budgets 200 .items[].tokens: number
+GET /api/v1/budgets 200 .items[].type: always string value=concurrency value=quota value=rate
 GET /api/v1/budgets 200 .items[].usable: integer
 GET /api/v1/budgets 200 .items[].used: integer
 GET /api/v1/budgets 200 .items[].window_end: string
@@ -145,12 +145,12 @@ GET /api/v1/jobs 200 .items[].account: always string
 GET /api/v1/jobs 200 .items[].collected: always boolean
 GET /api/v1/jobs 200 .items[].definition: object
 GET /api/v1/jobs 200 .items[].desired_interval_seconds: always number
+GET /api/v1/jobs 200 .items[].discovers: string
 GET /api/v1/jobs 200 .items[].discovery_for: array
 GET /api/v1/jobs 200 .items[].discovery_for[]: string
 GET /api/v1/jobs 200 .items[].effective_interval_seconds: always number
 GET /api/v1/jobs 200 .items[].implicit: always boolean
 GET /api/v1/jobs 200 .items[].instances: always integer
-GET /api/v1/jobs 200 .items[].items: string
 GET /api/v1/jobs 200 .items[].labels: always object
 GET /api/v1/jobs 200 .items[].labels.*: string
 GET /api/v1/jobs 200 .items[].last_run: object
@@ -167,7 +167,7 @@ GET /api/v1/jobs 200 .items[].last_run.result: always string value=failed value=
 GET /api/v1/jobs 200 .items[].last_run.run_id: always string
 GET /api/v1/jobs 200 .items[].last_run.started_at: always string
 GET /api/v1/jobs 200 .items[].name: always string
-GET /api/v1/jobs 200 .items[].next_run: string
+GET /api/v1/jobs 200 .items[].next_run_at: string
 GET /api/v1/jobs 200 .items[].not_collected_reason: string
 GET /api/v1/jobs 200 .items[].outputs: always array
 GET /api/v1/jobs 200 .items[].outputs[]: string
@@ -203,12 +203,12 @@ GET /api/v1/jobs/{name} 200 .account: always string
 GET /api/v1/jobs/{name} 200 .collected: always boolean
 GET /api/v1/jobs/{name} 200 .definition: object
 GET /api/v1/jobs/{name} 200 .desired_interval_seconds: always number
+GET /api/v1/jobs/{name} 200 .discovers: string
 GET /api/v1/jobs/{name} 200 .discovery_for: array
 GET /api/v1/jobs/{name} 200 .discovery_for[]: string
 GET /api/v1/jobs/{name} 200 .effective_interval_seconds: always number
 GET /api/v1/jobs/{name} 200 .implicit: always boolean
 GET /api/v1/jobs/{name} 200 .instances: always integer
-GET /api/v1/jobs/{name} 200 .items: string
 GET /api/v1/jobs/{name} 200 .labels: always object
 GET /api/v1/jobs/{name} 200 .labels.*: string
 GET /api/v1/jobs/{name} 200 .last_run: object
@@ -225,7 +225,7 @@ GET /api/v1/jobs/{name} 200 .last_run.result: always string value=failed value=p
 GET /api/v1/jobs/{name} 200 .last_run.run_id: always string
 GET /api/v1/jobs/{name} 200 .last_run.started_at: always string
 GET /api/v1/jobs/{name} 200 .name: always string
-GET /api/v1/jobs/{name} 200 .next_run: string
+GET /api/v1/jobs/{name} 200 .next_run_at: string
 GET /api/v1/jobs/{name} 200 .not_collected_reason: string
 GET /api/v1/jobs/{name} 200 .outputs: always array
 GET /api/v1/jobs/{name} 200 .outputs[]: string
@@ -271,8 +271,8 @@ GET /api/v1/jobs/{name}/instances 200 .items[].last_run.problem.until: string
 GET /api/v1/jobs/{name}/instances 200 .items[].last_run.result: always string value=failed value=partial value=skipped_budget value=skipped_circuit value=skipped_overlap value=success
 GET /api/v1/jobs/{name}/instances 200 .items[].last_run.run_id: always string
 GET /api/v1/jobs/{name}/instances 200 .items[].last_run.started_at: always string
-GET /api/v1/jobs/{name}/instances 200 .items[].last_success: string
-GET /api/v1/jobs/{name}/instances 200 .items[].next_run: string
+GET /api/v1/jobs/{name}/instances 200 .items[].last_success_at: string
+GET /api/v1/jobs/{name}/instances 200 .items[].next_run_at: string
 GET /api/v1/jobs/{name}/instances 200 .items[].series: always integer
 GET /api/v1/jobs/{name}/instances 200 .items[].target: string
 GET /api/v1/jobs/{name}/instances 200 .items[].vars: always object
@@ -333,19 +333,19 @@ GET /api/v1/outputs 200 .items[].buffer: object
 GET /api/v1/outputs 200 .items[].buffer.bytes: always integer
 GET /api/v1/outputs 200 .items[].buffer.max_age_seconds: always number
 GET /api/v1/outputs 200 .items[].buffer.max_bytes: always integer
-GET /api/v1/outputs 200 .items[].buffer.oldest: string
+GET /api/v1/outputs 200 .items[].buffer.oldest_at: string
 GET /api/v1/outputs 200 .items[].buffer.samples: always integer
 GET /api/v1/outputs 200 .items[].buffer.writable: always boolean
-GET /api/v1/outputs 200 .items[].capacity: always integer
-GET /api/v1/outputs 200 .items[].dropped: always integer
 GET /api/v1/outputs 200 .items[].last_error: string
 GET /api/v1/outputs 200 .items[].last_error_at: string
-GET /api/v1/outputs 200 .items[].last_success: string
+GET /api/v1/outputs 200 .items[].last_success_at: string
 GET /api/v1/outputs 200 .items[].max_series: integer
 GET /api/v1/outputs 200 .items[].name: always string
-GET /api/v1/outputs 200 .items[].queue: always integer
+GET /api/v1/outputs 200 .items[].queue_capacity: always integer
+GET /api/v1/outputs 200 .items[].queue_samples: always integer
+GET /api/v1/outputs 200 .items[].samples_dropped: always integer
 GET /api/v1/outputs 200 .items[].samples_refused: always integer
-GET /api/v1/outputs 200 .items[].sent: always integer
+GET /api/v1/outputs 200 .items[].samples_sent: always integer
 GET /api/v1/outputs 200 .items[].series: always integer
 GET /api/v1/outputs 200 .items[].series_refused: always integer
 GET /api/v1/outputs 200 .items[].type: always string value=otlp value=prometheus value=remoteWrite

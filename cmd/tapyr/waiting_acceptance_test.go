@@ -46,8 +46,8 @@ func TestWaiting(t *testing.T) {
 				t.Errorf("%s: waiting until %v", name, j.Waiting.Until)
 			}
 		}
-		if until := jobs["network-devices"].Waiting.Until; until == nil || !until.Equal(*jobs["fleet.example-sim-sites"].NextRun) {
-			t.Errorf("network-devices: until %v, the sites run next at %v", until, jobs["fleet.example-sim-sites"].NextRun)
+		if until := jobs["network-devices"].Waiting.Until; until == nil || !until.Equal(*jobs["fleet.example-sim-sites"].NextRunAt) {
+			t.Errorf("network-devices: until %v, the sites run next at %v", until, jobs["fleet.example-sim-sites"].NextRunAt)
 		}
 		if nodes := waitingNodes(t, addr); nodes["network-devices"] != "parent" || nodes["devices"] != "first_run" {
 			t.Errorf("graph: waiting %v", nodes)

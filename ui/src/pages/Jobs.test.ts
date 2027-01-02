@@ -36,7 +36,7 @@ describe("jobs without instances", () => {
     ]);
     // An implicit parent is named by what it lists.
     const implicit = [
-      job("a.p-sites", { implicit: true, items: "sites", discovery_for: ["clients"], instances: 1 }),
+      job("a.p-sites", { implicit: true, discovers: "sites", discovery_for: ["clients"], instances: 1 }),
       job("clients", { parent: "a.p-sites" }),
       job("networks", { parent: "a.p-sites", waiting: { reason: "parent", parent: "a.p-sites" } }),
     ];

@@ -93,7 +93,7 @@ export interface Job {
   implicit: boolean;
   // What an implicit job lists ("networks") and the configured jobs it
   // lists them for.
-  items?: string;
+  discovers?: string;
   discovery_for?: string[];
   parent?: string;
   desired_interval_seconds: number;
@@ -107,7 +107,7 @@ export interface Job {
   outputs: string[];
   labels: Record<string, string>;
   last_run?: RunSummary;
-  next_run?: string;
+  next_run_at?: string;
   // What a collected job that has not run yet waits for; absent once it
   // has run.
   waiting?: Waiting;
@@ -134,9 +134,9 @@ export interface Instance {
   key: string;
   target?: string;
   vars: Record<string, string>;
-  last_success?: string;
+  last_success_at?: string;
   series: number;
-  next_run?: string;
+  next_run_at?: string;
   last_run?: RunSummary;
 }
 
@@ -152,7 +152,7 @@ export interface Run extends RunSummary {
 export interface Budget {
   provider: string;
   limit: string;
-  kind: "quota" | "rate" | "concurrency";
+  type: "quota" | "rate" | "concurrency";
   scope: string;
   // The accounts whose requests can count in the scope.
   accounts: string[];
@@ -176,7 +176,7 @@ export interface Budget {
   penalty_until?: string;
   // What the provider definition says of the limit.
   description?: string;
-  source?: { kind: "vendor-docs" | "measured" | "assumed"; url?: string; date?: string };
+  source?: { type: "vendor-docs" | "measured" | "assumed"; url?: string; date?: string };
   // The calendar window of a quota (minute ... month), absent when rolling.
   period?: string;
 }
@@ -253,11 +253,11 @@ export interface Graph {
 export interface Output {
   name: string;
   type: string;
-  queue: number;
-  capacity: number;
-  sent: number;
-  dropped: number;
-  last_success?: string;
+  queue_samples: number;
+  queue_capacity: number;
+  samples_sent: number;
+  samples_dropped: number;
+  last_success_at?: string;
   last_error?: string;
   last_error_at?: string;
   // The series the output receives, after its processing rules and its
@@ -281,7 +281,7 @@ export interface OutputBuffer {
   // Samples not acknowledged by the backend yet, and when the oldest of
   // them was queued.
   samples: number;
-  oldest?: string;
+  oldest_at?: string;
   max_age_seconds: number;
   // False while writes fail and the queue keeps its samples in memory only.
   writable: boolean;

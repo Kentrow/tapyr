@@ -297,9 +297,9 @@ func limitSourceWords(s *catalogSource) string {
 	if s == nil {
 		return ""
 	}
-	words := map[string]string{"vendor-docs": "vendor documentation", "measured": "measured", "assumed": "assumed, not documented"}[s.Kind]
+	words := map[string]string{"vendor-docs": "vendor documentation", "measured": "measured", "assumed": "assumed, not documented"}[s.Type]
 	if words == "" {
-		words = s.Kind
+		words = s.Type
 	}
 	if s.Date != "" {
 		words += " (" + s.Date + ")"

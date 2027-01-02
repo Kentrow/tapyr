@@ -365,7 +365,7 @@ components:
         role: { type: string, enum: [metrics, inventory, both] }
         priority: { type: string, enum: [critical, high, normal, low] }
         implicit: { type: boolean, description: A parent of a fan-out that no job of the configuration declares, run for the jobs of discovery_for }
-        items: { type: string, description: 'What an implicit job lists, in words, such as "networks"' }
+        discovers: { type: string, description: 'What an implicit job lists, in words, such as "networks"' }
         discovery_for:
           type: array
           items: { type: string }
@@ -383,7 +383,7 @@ components:
         outputs: { type: array, items: { type: string } }
         labels: { $ref: "#/components/schemas/Labels" }
         last_run: { $ref: "#/components/schemas/RunSummary" }
-        next_run: { $ref: "#/components/schemas/Time" }
+        next_run_at: { $ref: "#/components/schemas/Time" }
         definition: { type: object, description: Effective job definition, in job details only }
     Waiting:
       type: object
@@ -409,9 +409,9 @@ components:
         key: { type: string }
         target: { type: string }
         vars: { $ref: "#/components/schemas/Labels" }
-        last_success: { $ref: "#/components/schemas/Time" }
+        last_success_at: { $ref: "#/components/schemas/Time" }
         series: { type: integer }
-        next_run: { $ref: "#/components/schemas/Time" }
+        next_run_at: { $ref: "#/components/schemas/Time" }
         last_run: { $ref: "#/components/schemas/RunSummary" }
     Run:
       allOf:
@@ -429,11 +429,11 @@ components:
     Budget:
       type: object
       additionalProperties: false
-      required: [provider, limit, kind, scope, accounts]
+      required: [provider, limit, type, scope, accounts]
       properties:
         provider: { type: string }
         limit: { type: string }
-        kind: { type: string, enum: [quota, rate, concurrency] }
+        type: { type: string, enum: [quota, rate, concurrency] }
         scope: { type: string }
         accounts:
           type: array
@@ -462,9 +462,9 @@ components:
           type: object
           additionalProperties: false
           description: Where the values of the limit come from, as the provider definition says
-          required: [kind]
+          required: [type]
           properties:
-            kind: { type: string, enum: [vendor-docs, measured, assumed] }
+            type: { type: string, enum: [vendor-docs, measured, assumed] }
             url: { type: string }
             date: { type: string }
         period: { type: string, enum: [minute, hour, day, week, month], description: The calendar window of a quota, absent for a rolling one }
@@ -566,15 +566,15 @@ components:
     Output:
       type: object
       additionalProperties: false
-      required: [name, type, queue, capacity, sent, dropped, series, series_refused, samples_refused, unmeasured_jobs]
+      required: [name, type, queue_samples, queue_capacity, samples_sent, samples_dropped, series, series_refused, samples_refused, unmeasured_jobs]
       properties:
         name: { type: string }
         type: { type: string, enum: [prometheus, remoteWrite, otlp] }
-        queue: { type: integer }
-        capacity: { type: integer }
-        sent: { type: integer }
-        dropped: { type: integer }
-        last_success: { $ref: "#/components/schemas/Time" }
+        queue_samples: { type: integer }
+        queue_capacity: { type: integer }
+        samples_sent: { type: integer }
+        samples_dropped: { type: integer }
+        last_success_at: { $ref: "#/components/schemas/Time" }
         last_error: { type: string }
         last_error_at: { $ref: "#/components/schemas/Time" }
         series:
@@ -596,7 +596,7 @@ components:
             bytes: { type: integer, description: Size of its files }
             max_bytes: { type: integer, description: Its maxSize }
             samples: { type: integer, description: Samples not acknowledged by the backend yet }
-            oldest: { $ref: "#/components/schemas/Time", description: When the oldest of them was queued }
+            oldest_at: { $ref: "#/components/schemas/Time", description: When the oldest of them was queued }
             max_age_seconds: { type: number, description: Its maxAge; older samples are dropped }
             writable: { type: boolean, description: False while writes fail and the queue keeps its samples in memory only }
     Debug:

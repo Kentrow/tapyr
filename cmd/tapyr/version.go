@@ -41,7 +41,7 @@ func newVersionCmd(e *env) *cobra.Command {
 type versionJSON struct {
 	Version   string `json:"version"`
 	Revision  string `json:"revision"`
-	GoVersion string `json:"goVersion"`
+	GoVersion string `json:"go_version"`
 	Platform  string `json:"platform"`
 }
 

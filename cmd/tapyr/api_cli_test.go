@@ -189,12 +189,12 @@ spec:
 		// An implicit job says what it lists and for whom.
 		switch j.Name {
 		case "fleet.example-sim-sites", "fleet.example-sim-networks":
-			if want := strings.TrimPrefix(j.Name, "fleet.example-sim-"); j.Items != want || !slices.Equal(j.DiscoveryFor, []string{"network-devices"}) {
-				t.Errorf("job %s: items %q, discovery for %v, want %q for network-devices", j.Name, j.Items, j.DiscoveryFor, want)
+			if want := strings.TrimPrefix(j.Name, "fleet.example-sim-"); j.Discovers != want || !slices.Equal(j.DiscoveryFor, []string{"network-devices"}) {
+				t.Errorf("job %s: discovers %q for %v, want %q for network-devices", j.Name, j.Discovers, j.DiscoveryFor, want)
 			}
 		case "devices", "network-devices":
-			if j.Items != "" || j.DiscoveryFor != nil {
-				t.Errorf("job %s: items %q, discovery for %v, want none", j.Name, j.Items, j.DiscoveryFor)
+			if j.Discovers != "" || j.DiscoveryFor != nil {
+				t.Errorf("job %s: discovers %q for %v, want none", j.Name, j.Discovers, j.DiscoveryFor)
 			}
 		}
 		if j.EffectiveIntervalSeconds <= 0 {
@@ -233,10 +233,10 @@ spec:
 		}
 		// What the provider definition says of the limit: every limit of
 		// example-sim is described and assumed, the daily quota per day.
-		if b.Description == "" || b.Source == nil || b.Source.Kind != "assumed" || (b.Limit == "daily") != (b.Period == "day") {
+		if b.Description == "" || b.Source == nil || b.Source.Type != "assumed" || (b.Limit == "daily") != (b.Period == "day") {
 			t.Errorf("budget %s/%s: description %q, source %+v, period %q", b.Provider, b.Limit, b.Description, b.Source, b.Period)
 		}
-		if b.Kind != "quota" {
+		if b.Type != "quota" {
 			continue
 		}
 		body := check("GET /api/v1/budgets/{limit}/timeline",

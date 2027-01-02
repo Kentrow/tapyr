@@ -270,7 +270,7 @@ func (s statusSource) Jobs(ctx context.Context) []api.Job {
 func (s statusSource) job(ctx context.Context, snap *snapshot, j *runtime.Job) api.Job {
 	aj := api.Job{
 		Name: j.Name, Provider: j.Provider, Account: j.Account, Role: string(j.Role), Priority: string(j.Priority),
-		Implicit: j.Implicit, Items: j.Items, DiscoveryFor: slices.Clone(j.DiscoveryFor), DesiredIntervalSeconds: j.Interval.Seconds(), Outputs: slices.Clone(j.Outputs),
+		Implicit: j.Implicit, Discovers: j.Items, DiscoveryFor: slices.Clone(j.DiscoveryFor), DesiredIntervalSeconds: j.Interval.Seconds(), Outputs: slices.Clone(j.Outputs),
 		Labels: map[string]string{}, Collected: j.NotCollected == "", NotCollectedReason: j.NotCollected,
 	}
 	if aj.Outputs == nil {
@@ -309,7 +309,7 @@ func (s statusSource) job(ctx context.Context, snap *snapshot, j *runtime.Job) a
 		aj.EffectiveIntervalSeconds = cmp.Or(snap.g.sched.Interval(scheduler.Group(j)), j.Interval).Seconds()
 	}
 	if !next.IsZero() {
-		aj.NextRun = ptr(next.UTC())
+		aj.NextRunAt = ptr(next.UTC())
 	}
 	if runs, err := s.c.store.RunsOfJob(ctx, j.Name, 1); err == nil && len(runs) > 0 {
 		aj.LastRun = snap.runSummary(runs[0])
@@ -474,10 +474,10 @@ func (s statusSource) Instances(ctx context.Context, name string) ([]api.Instanc
 		inst := api.Instance{Key: j.Instance, Target: j.Target, Vars: map[string]string{}, Series: len(s.c.series.Series(j.Instance))}
 		maps.Copy(inst.Vars, j.DiscoveryVars)
 		if at, ok := s.c.series.LastSuccess(j.Instance); ok {
-			inst.LastSuccess = ptr(at.UTC())
+			inst.LastSuccessAt = ptr(at.UTC())
 		}
 		if t, ok := snap.next[j.Instance]; ok {
-			inst.NextRun = ptr(t.UTC())
+			inst.NextRunAt = ptr(t.UTC())
 		}
 		if runs, err := s.c.store.Runs(ctx, j.Name, j.Instance, 1); err == nil && len(runs) > 0 {
 			inst.LastRun = snap.runSummary(runs[0])
@@ -526,7 +526,7 @@ func (s statusSource) Budgets(context.Context) []api.Budget {
 	var out []api.Budget
 	for _, q := range g.engine.Quotas() {
 		b := api.Budget{
-			Provider: q.Provider, Limit: q.Limit, Kind: string(config.LimitQuota), Scope: q.Scope, Accounts: scopeAccounts(q.Provider, q.Scope, jobs),
+			Provider: q.Provider, Limit: q.Limit, Type: string(config.LimitQuota), Scope: q.Scope, Accounts: scopeAccounts(q.Provider, q.Scope, jobs),
 			Max: ptr(q.Max), Usable: ptr(q.Usable), Reserve: ptr(q.Reserve), Used: ptr(q.Used), Remaining: ptr(q.Remaining),
 			ExternalUsage: ptr(q.ExternalUsage), ReserveRemaining: ptr(min(q.Reserve, max(0, q.Usable-q.Used))),
 			WindowStart: ptr(q.WindowStart.UTC()), WindowEnd: ptr(q.WindowEnd.UTC()), Rolling: q.Rolling, LimitMismatch: q.Mismatch,
@@ -541,7 +541,7 @@ func (s statusSource) Budgets(context.Context) []api.Budget {
 		out = append(out, b)
 	}
 	for _, l := range g.engine.Limits() {
-		b := api.Budget{Provider: l.Provider, Limit: l.Limit, Kind: string(l.Kind), Scope: l.Scope, Accounts: scopeAccounts(l.Provider, l.Scope, jobs)}
+		b := api.Budget{Provider: l.Provider, Limit: l.Limit, Type: string(l.Kind), Scope: l.Scope, Accounts: scopeAccounts(l.Provider, l.Scope, jobs)}
 		if l.Kind == config.LimitRate {
 			b.RatePerSecond, b.Burst, b.Tokens = ptr(l.Rate), ptr(l.Burst), ptr(l.Tokens)
 		} else {
@@ -569,7 +569,7 @@ func describeLimit(b *api.Budget, cfg *config.Config) {
 			}
 			b.Description = l.Description
 			if l.Source != nil {
-				b.Source = &api.LimitSource{Kind: l.Source.Type, URL: l.Source.URL, Date: l.Source.Date}
+				b.Source = &api.LimitSource{Type: l.Source.Type, URL: l.Source.URL, Date: l.Source.Date}
 			}
 			if l.Window != nil {
 				b.Period = l.Window.Period
@@ -717,11 +717,11 @@ func (s statusSource) Outputs(context.Context) []api.Output {
 		ro := s.c.outputs[name]
 		st := ro.out.State()
 		ao := api.Output{
-			Name: name, Type: string(ro.spec.Type), Queue: st.Queue, Capacity: st.Capacity, Sent: st.Sent, Dropped: st.Dropped,
+			Name: name, Type: string(ro.spec.Type), QueueSamples: st.Queue, QueueCapacity: st.Capacity, SamplesSent: st.Sent, SamplesDropped: st.Dropped,
 			LastError: s.c.redact(st.LastError),
 		}
 		if !st.LastSuccess.IsZero() {
-			ao.LastSuccess = ptr(st.LastSuccess.UTC())
+			ao.LastSuccessAt = ptr(st.LastSuccess.UTC())
 		}
 		if !st.LastErrorAt.IsZero() {
 			ao.LastErrorAt = ptr(st.LastErrorAt.UTC())
@@ -731,7 +731,7 @@ func (s statusSource) Outputs(context.Context) []api.Output {
 				Bytes: b.Bytes, MaxBytes: b.MaxBytes, Samples: b.Points, MaxAgeSeconds: b.MaxAge.Seconds(), Writable: b.Writable,
 			}
 			if !b.Oldest.IsZero() {
-				ao.Buffer.Oldest = ptr(b.Oldest.UTC())
+				ao.Buffer.OldestAt = ptr(b.Oldest.UTC())
 			}
 		}
 		ao.MaxSeries, ao.SamplesRefused, ao.UnmeasuredJobs = ro.maxSeries, ro.refusedSamples.Load(), []string{}

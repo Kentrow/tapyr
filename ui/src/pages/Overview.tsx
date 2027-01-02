@@ -52,7 +52,7 @@ export function Overview() {
   if (status.error && !status.data) return <Failure error={status.error} />;
   if (!status.data || !providers.data || !accounts.data || !budgets.data || !jobs.data || !outputs.data) return <Loading />;
   const s = status.data;
-  const quotas = budgets.data.filter((b) => b.kind === "quota");
+  const quotas = budgets.data.filter((b) => b.type === "quota");
   const tightest = [...quotas].sort((a, b) => leftOf(a) / (a.max || 1) - leftOf(b) / (b.max || 1))[0];
   const okProviders = providers.data.filter((p) => p.health === "ok").length;
   const collected = jobs.data.filter((j) => j.collected !== false);
@@ -183,7 +183,7 @@ export function Overview() {
                 title={limited ? seriesStatus(o).detail : undefined}>
                 <Icon name="outputs" /> {o.name}
                 <span className="muted">
-                  {bad ? "failing" : o.type === "prometheus" ? "/metrics" : `${count(o.sent)} sent`}, {plural(o.series, "series", "series")}
+                  {bad ? "failing" : o.type === "prometheus" ? "/metrics" : `${count(o.samples_sent)} sent`}, {plural(o.series, "series", "series")}
                   {limited ? ", series limit reached" : ""}
                 </span>
               </a>

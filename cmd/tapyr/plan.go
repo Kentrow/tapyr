@@ -500,25 +500,25 @@ func outputEstimates(ctx context.Context, graph *runtime.Graph, store state.Stor
 }
 
 type planNotCollectedJSON struct {
-	Name           string  `json:"name"`
-	Provider       string  `json:"provider"`
-	Account        string  `json:"account"`
-	DesiredSeconds float64 `json:"desired_seconds"`
-	Reason         string  `json:"reason"`
+	Name                   string  `json:"name"`
+	Provider               string  `json:"provider"`
+	Account                string  `json:"account"`
+	DesiredIntervalSeconds float64 `json:"desired_interval_seconds"`
+	Reason                 string  `json:"reason"`
 }
 
 type planJobJSON struct {
-	Name             string             `json:"name"`
-	Provider         string             `json:"provider"`
-	Account          string             `json:"account"`
-	Priority         string             `json:"priority"`
-	DesiredSeconds   float64            `json:"desired_seconds"`
-	EffectiveSeconds float64            `json:"effective_seconds"`
-	Stretch          float64            `json:"stretch"`
-	Reason           string             `json:"reason,omitempty"`
-	CallsPerRun      float64            `json:"calls_per_run"`
-	Fanout           int                `json:"fanout"`
-	Calls            map[string]float64 `json:"projected_calls"`
+	Name                     string             `json:"name"`
+	Provider                 string             `json:"provider"`
+	Account                  string             `json:"account"`
+	Priority                 string             `json:"priority"`
+	DesiredIntervalSeconds   float64            `json:"desired_interval_seconds"`
+	EffectiveIntervalSeconds float64            `json:"effective_interval_seconds"`
+	Stretch                  float64            `json:"stretch"`
+	Reason                   string             `json:"reason,omitempty"`
+	CallsPerRun              float64            `json:"calls_per_run"`
+	Instances                int                `json:"instances"`
+	Calls                    map[string]float64 `json:"projected_calls"`
 }
 
 type planScopeJSON struct {
@@ -540,14 +540,14 @@ func printPlanJSON(e *env, res *planner.Result, notCollected []*runtime.Job, out
 	}
 	for _, j := range notCollected {
 		out.NotCollected = append(out.NotCollected, planNotCollectedJSON{
-			Name: j.Name, Provider: j.Provider, Account: j.Account, DesiredSeconds: j.Interval.Seconds(), Reason: j.NotCollected,
+			Name: j.Name, Provider: j.Provider, Account: j.Account, DesiredIntervalSeconds: j.Interval.Seconds(), Reason: j.NotCollected,
 		})
 	}
 	for _, j := range res.Jobs {
 		out.Jobs = append(out.Jobs, planJobJSON{
 			Name: j.Name, Provider: j.Provider, Account: j.Account, Priority: string(j.Priority),
-			DesiredSeconds: j.Desired.Seconds(), EffectiveSeconds: j.Effective.Seconds(), Stretch: j.Stretch,
-			Reason: j.Describe(), CallsPerRun: j.CallsPerRun, Fanout: j.Fanout, Calls: j.Calls,
+			DesiredIntervalSeconds: j.Desired.Seconds(), EffectiveIntervalSeconds: j.Effective.Seconds(), Stretch: j.Stretch,
+			Reason: j.Describe(), CallsPerRun: j.CallsPerRun, Instances: j.Fanout, Calls: j.Calls,
 		})
 	}
 	for _, s := range res.Scopes {

@@ -294,7 +294,7 @@ func TestCLI(t *testing.T) {
 			name:       "plan json",
 			args:       []string{"plan", "--config", examples, "--output", "json"},
 			wantCode:   exitOK,
-			wantStdout: []string{`"feasible": true`, `"name": "demo-sites"`, `"effective_seconds": 300`},
+			wantStdout: []string{`"feasible": true`, `"name": "demo-sites"`, `"effective_interval_seconds": 300`, `"instances": 1`},
 		},
 		{
 			name:     "plan infeasible",

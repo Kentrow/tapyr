@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "tapyrVersion": "0.0.0-test",
   "categories": [
     {
@@ -164,28 +164,28 @@
       "limits": [
         {
           "name": "daily",
-          "kind": "quota",
+          "type": "quota",
           "value": "auto (5000 until learned) per day, reset at 00:00 UTC",
           "scope": [
             "account"
           ],
           "description": "Calls per account and day: the maximum of 5000 and 30 per Foundation device plus 90 per Advanced device, reset at midnight GMT, reported in X-RateLimit-*-day headers (developer.arubanetworks.com, Usage and Rate Limits)",
           "source": {
-            "kind": "vendor-docs",
+            "type": "vendor-docs",
             "url": "https://developer.arubanetworks.com/hpe-aruba-networking-central/docs/usage-and-rate-limits",
             "date": "2026-11"
           }
         },
         {
           "name": "second",
-          "kind": "rate",
+          "type": "rate",
           "value": "7/s, burst 7",
           "scope": [
             "account"
           ],
           "description": "7 calls per account per second (developer.arubanetworks.com, Usage and Rate Limits)",
           "source": {
-            "kind": "vendor-docs",
+            "type": "vendor-docs",
             "url": "https://developer.arubanetworks.com/hpe-aruba-networking-central/docs/usage-and-rate-limits",
             "date": "2026-11"
           }
@@ -280,14 +280,14 @@
       "limits": [
         {
           "name": "organization",
-          "kind": "quota",
+          "type": "quota",
           "value": "auto (240 until learned) per minute",
           "scope": [
             "account"
           ],
           "description": "240 requests a minute per organization, the minute starting at the first request of a batch; X-Organization-Rate-Limit-Limit, -Remaining and -Reset (the epoch of the next rollover) on every response, 429 when exceeded (developer.cisco.com/docs/thousandeyes/rate-limits). The documented example shows a limit of 20: the max is learned from the limit header. The reset header keeps the window on the one of the API (spec 04, Header sync).",
           "source": {
-            "kind": "vendor-docs",
+            "type": "vendor-docs",
             "url": "https://developer.cisco.com/docs/thousandeyes/rate-limits/",
             "date": "2026-11"
           }
@@ -382,26 +382,26 @@
       "limits": [
         {
           "name": "rate-15min",
-          "kind": "quota",
+          "type": "quota",
           "value": "100 per rolling 15m",
           "scope": [
             "credential"
           ],
           "description": "Requests per application every 15 minutes, counted over a rolling 15 minutes (assumed, example only)",
           "source": {
-            "kind": "assumed"
+            "type": "assumed"
           }
         },
         {
           "name": "daily",
-          "kind": "quota",
+          "type": "quota",
           "value": "1000 per day, reset at 00:00 UTC",
           "scope": [
             "credential"
           ],
           "description": "Requests per application per day, reset at midnight UTC (assumed, example only)",
           "source": {
-            "kind": "assumed"
+            "type": "assumed"
           }
         }
       ]
@@ -495,38 +495,38 @@
       "limits": [
         {
           "name": "account-rate",
-          "kind": "rate",
+          "type": "rate",
           "value": "10/s, burst 10",
           "scope": [
             "account"
           ],
           "description": "Per-account throughput (assumed, example only)",
           "source": {
-            "kind": "assumed"
+            "type": "assumed"
           }
         },
         {
           "name": "concurrency",
-          "kind": "concurrency",
+          "type": "concurrency",
           "value": "4 concurrent requests",
           "scope": [
             "instance"
           ],
           "description": "Concurrent requests per source (assumed, example only)",
           "source": {
-            "kind": "assumed"
+            "type": "assumed"
           }
         },
         {
           "name": "daily",
-          "kind": "quota",
+          "type": "quota",
           "value": "auto (5000 until learned) per day, reset at 00:00 UTC",
           "scope": [
             "account"
           ],
           "description": "Daily quota, learned from response headers (example only)",
           "source": {
-            "kind": "assumed"
+            "type": "assumed"
           }
         }
       ]
@@ -620,21 +620,21 @@
       "limits": [
         {
           "name": "hourly",
-          "kind": "quota",
+          "type": "quota",
           "value": "auto (5000 until learned) per hour",
           "scope": [
             "credential"
           ],
           "description": "5,000 requests an hour for a user, all their tokens and applications together (15,000 through an application of a GitHub Enterprise Cloud organization). x-ratelimit-limit, -remaining and -reset (epoch seconds) on every response. GET /rate_limit does not count; the search and GraphQL endpoints have quotas of their own.",
           "source": {
-            "kind": "vendor-docs",
+            "type": "vendor-docs",
             "url": "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api",
             "date": "2026-12"
           }
         },
         {
           "name": "endpoint-points",
-          "kind": "rate",
+          "type": "rate",
           "value": "900/m, burst 15",
           "scope": [
             "credential",
@@ -642,21 +642,21 @@
           ],
           "description": "Secondary limit: 900 points a minute for one endpoint, a GET request costing 1 point (some endpoints cost more, which GitHub does not publish)",
           "source": {
-            "kind": "vendor-docs",
+            "type": "vendor-docs",
             "url": "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api#about-secondary-rate-limits",
             "date": "2026-12"
           }
         },
         {
           "name": "concurrency",
-          "kind": "concurrency",
+          "type": "concurrency",
           "value": "100 concurrent requests",
           "scope": [
             "credential"
           ],
           "description": "Secondary limit: 100 concurrent requests, REST and GraphQL together",
           "source": {
-            "kind": "vendor-docs",
+            "type": "vendor-docs",
             "url": "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api#about-secondary-rate-limits",
             "date": "2026-12"
           }
@@ -749,14 +749,14 @@
       "limits": [
         {
           "name": "hourly",
-          "kind": "quota",
+          "type": "quota",
           "value": "5000 per hour",
           "scope": [
             "credential"
           ],
           "description": "5000 API calls per hour, reset at the hourly boundary (mist.com, API rate limiting), counted per organization API token (mist.com, Org API token; a user token counts for the whole user account); 429 when exceeded (HPE Mist documentation, REST API HTTP response codes)",
           "source": {
-            "kind": "vendor-docs",
+            "type": "vendor-docs",
             "url": "https://www.mist.com/documentation/api-rate-limiting/",
             "date": "2026-11"
           }
@@ -877,42 +877,42 @@
       "limits": [
         {
           "name": "org-rate",
-          "kind": "rate",
+          "type": "rate",
           "value": "10/s, burst 20",
           "scope": [
             "var:organizationId"
           ],
           "description": "10 requests per second per organization, plus 10 more in the first second (token bucket), shared by every application of the organization (developer.cisco.com/meraki/api-v1/rate-limit)",
           "source": {
-            "kind": "vendor-docs",
+            "type": "vendor-docs",
             "url": "https://developer.cisco.com/meraki/api-v1/rate-limit/",
             "date": "2026-11"
           }
         },
         {
           "name": "ip-rate",
-          "kind": "rate",
+          "type": "rate",
           "value": "100/s, burst 100",
           "scope": [
             "instance"
           ],
           "description": "100 requests per second per source IP address (developer.cisco.com/meraki/api-v1/rate-limit)",
           "source": {
-            "kind": "vendor-docs",
+            "type": "vendor-docs",
             "url": "https://developer.cisco.com/meraki/api-v1/rate-limit/",
             "date": "2026-11"
           }
         },
         {
           "name": "ip-concurrency",
-          "kind": "concurrency",
+          "type": "concurrency",
           "value": "10 concurrent requests",
           "scope": [
             "instance"
           ],
           "description": "Concurrent requests per source IP (assumed; not documented officially, 10 is community knowledge)",
           "source": {
-            "kind": "assumed"
+            "type": "assumed"
           }
         }
       ]
@@ -997,40 +997,40 @@
       "limits": [
         {
           "name": "monthly",
-          "kind": "quota",
+          "type": "quota",
           "value": "auto (100000 until learned) per month, reset on day 1 at 00:00 UTC",
           "scope": [
             "credential"
           ],
           "description": "100000 requests per month (developers.rms.teltonika-networks.com/pages/web-api.html); the platform reports the limit, the remaining requests and the reset time in X-RateLimit-* headers (measured), the window starting at the first request",
           "source": {
-            "kind": "vendor-docs",
+            "type": "vendor-docs",
             "url": "https://developers.rms.teltonika-networks.com/pages/web-api.html",
             "date": "2026-11"
           }
         },
         {
           "name": "rate",
-          "kind": "rate",
+          "type": "rate",
           "value": "2/s, burst 4",
           "scope": [
             "credential"
           ],
           "description": "Throughput per token (assumed, none documented)",
           "source": {
-            "kind": "assumed"
+            "type": "assumed"
           }
         },
         {
           "name": "concurrency",
-          "kind": "concurrency",
+          "type": "concurrency",
           "value": "2 concurrent requests",
           "scope": [
             "credential"
           ],
           "description": "Concurrent requests per token (assumed, none documented)",
           "source": {
-            "kind": "assumed"
+            "type": "assumed"
           }
         }
       ]
@@ -1163,26 +1163,26 @@
       "limits": [
         {
           "name": "rate",
-          "kind": "rate",
+          "type": "rate",
           "value": "2/s, burst 2",
           "scope": [
             "target"
           ],
           "description": "Requests per router per second (assumed; routers are resource-constrained, no limit is documented)",
           "source": {
-            "kind": "assumed"
+            "type": "assumed"
           }
         },
         {
           "name": "concurrency",
-          "kind": "concurrency",
+          "type": "concurrency",
           "value": "2 concurrent requests",
           "scope": [
             "target"
           ],
           "description": "Concurrent requests per router (assumed)",
           "source": {
-            "kind": "assumed"
+            "type": "assumed"
           }
         }
       ]
@@ -1311,14 +1311,14 @@
       "limits": [
         {
           "name": "rate",
-          "kind": "rate",
+          "type": "rate",
           "value": "10000/m, burst 167",
           "scope": [
             "credential"
           ],
           "description": "10,000 requests a minute for the v1 stable release (Getting Started, Rate Limiting; 100 a minute for Early Access endpoints, which no template uses), 429 with Retry-After in seconds when exceeded. The scope is not documented: assumed per API key. No quota header is sent (checked against a real account, 2026-11-13). The connector (/v1/connector, 100 requests a minute per console) is not used.",
           "source": {
-            "kind": "vendor-docs",
+            "type": "vendor-docs",
             "url": "https://developer.ui.com/site-manager/v1.0.0/gettingstarted",
             "date": "2026-11"
           }

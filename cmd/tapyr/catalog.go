@@ -103,7 +103,7 @@ func lintCatalog(pkg *config.Package, cats []category) []string {
 // --output json, an interface of the site repository: it changes when a
 // field is removed or changes meaning, not when one is added (see
 // docs/spec/09-cli-api-ui.md, "Provider catalog output").
-const catalogSchemaVersion = 1
+const catalogSchemaVersion = 2
 
 type catalogJSON struct {
 	SchemaVersion int               `json:"schemaVersion"`
@@ -154,18 +154,16 @@ type catalogTemplate struct {
 
 type catalogLimit struct {
 	Name        config.Name      `json:"name"`
-	Kind        config.LimitType `json:"kind"`
+	Type        config.LimitType `json:"type"`
 	Value       string           `json:"value"`
 	Scope       []string         `json:"scope"`
 	Description string           `json:"description,omitempty"`
 	Source      *catalogSource   `json:"source,omitempty"`
 }
 
-// catalogSource is the source of a limit. Like catalogLimit, it says kind
-// where the configuration says type: the keys of the catalog are a
-// contract of their own.
+// catalogSource is the source of a limit.
 type catalogSource struct {
-	Kind string `json:"kind"`
+	Type string `json:"type"`
 	URL  string `json:"url,omitempty"`
 	Date string `json:"date,omitempty"`
 }
@@ -174,7 +172,7 @@ func catalogLimitSource(s *config.LimitSource) *catalogSource {
 	if s == nil {
 		return nil
 	}
-	return &catalogSource{Kind: s.Type, URL: s.URL, Date: s.Date}
+	return &catalogSource{Type: s.Type, URL: s.URL, Date: s.Date}
 }
 
 // listedPackage is a package of tapyr provider list, in precedence order.
@@ -252,7 +250,7 @@ func catalogEntry(l listedPackage) catalogProvider {
 	}
 	for _, lim := range p.Spec.Limits {
 		lim = config.LimitWithDefaults(lim)
-		cl := catalogLimit{Name: lim.Name, Kind: lim.Type, Value: limitValue(lim), Scope: []string{}, Description: lim.Description, Source: catalogLimitSource(lim.Source)}
+		cl := catalogLimit{Name: lim.Name, Type: lim.Type, Value: limitValue(lim), Scope: []string{}, Description: lim.Description, Source: catalogLimitSource(lim.Source)}
 		if lim.Scope != nil {
 			cl.Scope = append(cl.Scope, lim.Scope.By...)
 		}

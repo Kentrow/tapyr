@@ -4,17 +4,17 @@ import type { Budget, Job, Output } from "./types";
 
 describe("format", () => {
   it("names a limit and says what it allows", () => {
-    const b: Budget = { provider: "p", limit: "account-rate", kind: "rate", scope: "account=demo", accounts: ["demo"], rate_per_second: 10 };
+    const b: Budget = { provider: "p", limit: "account-rate", type: "rate", scope: "account=demo", accounts: ["demo"], rate_per_second: 10 };
     expect(limitTitle("account-rate")).toBe("Account rate");
     expect(limitTitle("daily")).toBe("Daily");
     expect(limitSummary(b)).toBe("10 requests per second");
     expect(limitSummary({ ...b, rate_per_second: 0.5 })).toBe("30 requests per minute");
-    expect(limitSummary({ ...b, kind: "concurrency", max: 4 })).toBe("4 requests at once");
-    expect(limitSummary({ ...b, kind: "quota", max: 5000, period: "day" })).toBe("5,000 calls per day");
-    expect(limitSummary({ ...b, kind: "quota", max: 100, window_start: "2026-11-03T11:00:00Z", window_end: "2026-11-03T12:00:00Z" })).toBe("100 calls per 1h, rolling");
-    expect(sourceWords({ kind: "vendor-docs", url: "https://example.com" })).toBe("from the vendor documentation");
-    expect(sourceWords({ kind: "measured", date: "2026-11" })).toBe("measured against the real API (2026-11)");
-    expect(sourceWords({ kind: "assumed" })).toBe("assumed (the vendor documents no value)");
+    expect(limitSummary({ ...b, type: "concurrency", max: 4 })).toBe("4 requests at once");
+    expect(limitSummary({ ...b, type: "quota", max: 5000, period: "day" })).toBe("5,000 calls per day");
+    expect(limitSummary({ ...b, type: "quota", max: 100, window_start: "2026-11-03T11:00:00Z", window_end: "2026-11-03T12:00:00Z" })).toBe("100 calls per 1h, rolling");
+    expect(sourceWords({ type: "vendor-docs", url: "https://example.com" })).toBe("from the vendor documentation");
+    expect(sourceWords({ type: "measured", date: "2026-11" })).toBe("measured against the real API (2026-11)");
+    expect(sourceWords({ type: "assumed" })).toBe("assumed (the vendor documents no value)");
     expect(sourceWords(undefined)).toBe("no source given by the provider definition");
   });
   it("says what a job that has not run yet waits for", () => {
@@ -51,12 +51,12 @@ describe("format", () => {
   });
   it("names implicit jobs by what they list and for whom", () => {
     const base = { provider: "example-sim", account: "demo", role: "both", priority: "low", desired_interval_seconds: 60, effective_interval_seconds: 60, instances: 1, collected: true, outputs: [], labels: {} };
-    const nets: Job = { ...base, name: "demo.example-sim-networks", implicit: true, items: "networks", discovery_for: ["network-devices", "routers"] };
+    const nets: Job = { ...base, name: "demo.example-sim-networks", implicit: true, discovers: "networks", discovery_for: ["network-devices", "routers"] };
     const own: Job = { ...base, name: "demo-sites", implicit: false };
     expect(jobTitle(nets)).toEqual({ title: "Networks", detail: "listed for network-devices, routers" });
     expect(jobTitle({ ...nets, discovery_for: undefined })).toEqual({ title: "Networks", detail: "listed for a fan-out" });
-    // A Tapyr without the items (an older server) shows the name.
-    expect(jobTitle({ ...nets, items: undefined })).toEqual({ title: "demo.example-sim-networks" });
+    // A Tapyr without this field (an older server) shows the name.
+    expect(jobTitle({ ...nets, discovers: undefined })).toEqual({ title: "demo.example-sim-networks" });
     expect(jobTitle(own)).toEqual({ title: "demo-sites" });
     const label = jobLabels([nets, own]);
     expect(label("demo.example-sim-networks")).toBe("Networks, listed for network-devices, routers");
@@ -73,10 +73,10 @@ describe("format", () => {
     const now = Date.parse("2026-11-21T12:00:00Z");
     const b = { bytes: 4 << 20, max_bytes: 512 << 20, samples: 0, max_age_seconds: 7200, writable: true };
     expect(bufferStatus(b, now)).toEqual({ state: "ok", text: "Empty: every sample was delivered." });
-    expect(bufferStatus({ ...b, samples: 1200, oldest: "2026-11-21T11:30:00Z" }, now)).toEqual({
+    expect(bufferStatus({ ...b, samples: 1200, oldest_at: "2026-11-21T11:30:00Z" }, now)).toEqual({
       state: "waiting", text: "1,200 samples wait for the backend, the oldest for 30m.",
     });
-    expect(bufferStatus({ ...b, samples: 1, oldest: "2026-11-21T10:00:00Z" }, now)).toEqual({
+    expect(bufferStatus({ ...b, samples: 1, oldest_at: "2026-11-21T10:00:00Z" }, now)).toEqual({
       state: "near", text: "1 sample waits for the backend, the oldest for 2h: samples are dropped after 2h.",
     });
     expect(bufferStatus({ ...b, writable: false }, now).state).toBe("failing");
@@ -172,16 +172,16 @@ describe("format", () => {
 
 describe("output health", () => {
   const push: Output = {
-    name: "vm", type: "prometheus_remote_write", queue: 0, capacity: 100, sent: 0, dropped: 0,
+    name: "vm", type: "prometheus_remote_write", queue_samples: 0, queue_capacity: 100, samples_sent: 0, samples_dropped: 0,
     series: 0, series_refused: 0, samples_refused: 0, unmeasured_jobs: [],
   };
   it.each([
     { name: "a scraped output is always ok", o: { ...push, type: "prometheus", last_error: "x", last_error_at: "2026-11-03T12:00:00Z" }, want: "ok" },
     { name: "nothing sent yet is unknown", o: push, want: "unknown" },
-    { name: "a success is ok", o: { ...push, last_success: "2026-11-03T12:00:00Z" }, want: "ok" },
+    { name: "a success is ok", o: { ...push, last_success_at: "2026-11-03T12:00:00Z" }, want: "ok" },
     { name: "an error without a success is failing", o: { ...push, last_error: "refused", last_error_at: "2026-11-03T12:00:00Z" }, want: "failing" },
-    { name: "an error after the last success is failing", o: { ...push, last_success: "2026-11-03T11:00:00Z", last_error: "refused", last_error_at: "2026-11-03T12:00:00Z" }, want: "failing" },
-    { name: "a success after the last error is ok", o: { ...push, last_success: "2026-11-03T12:00:00Z", last_error: "refused", last_error_at: "2026-11-03T11:00:00Z" }, want: "ok" },
+    { name: "an error after the last success is failing", o: { ...push, last_success_at: "2026-11-03T11:00:00Z", last_error: "refused", last_error_at: "2026-11-03T12:00:00Z" }, want: "failing" },
+    { name: "a success after the last error is ok", o: { ...push, last_success_at: "2026-11-03T12:00:00Z", last_error: "refused", last_error_at: "2026-11-03T11:00:00Z" }, want: "ok" },
   ])("$name", ({ o, want }) => {
     expect(outputHealth(o)).toBe(want);
   });

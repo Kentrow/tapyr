@@ -26,6 +26,8 @@ Common exit codes: `0` success, `1` usage error or internal error, `2` invalid c
 
 `--provider-path` (validate, plan, record, sim, provider list and provider show) loads the provider packages of a directory in addition to the built-in ones and to the `providerPaths` of the configuration, after the latter: it serves a package being written, before it is built in or referenced by a configuration.
 
+The fields of `--output json` are in `snake_case`, and a value the [status API](#status-api) also gives has the same name there: `tapyr plan` and `GET /api/v1/plan` both say `desired_interval_seconds`, `effective_interval_seconds` and `instances`. `calls_per_run`, in `tapyr plan` only, is not `pages_per_run`: it counts the expected retries too. The [provider catalog output](#provider-catalog-output) is the exception: it keeps the names of the configuration fields.
+
 Signals for `run`: SIGHUP reloads the configuration (validated first; an invalid config is rejected and the running config kept); SIGINT/SIGTERM trigger graceful shutdown.
 
 `tapyr plan` reads run history and inventory from the state store when the file exists (read-only); otherwise it uses `estimate.pagesPerRun` and the `--fanout` hints. Quotas are evaluated over a full window from now: plan answers "does this configuration fit", while the running engine replans with the remaining budget of the current window. The implicit jobs, which Tapyr adds to list the items of a fan-out that no job declares, are listed after the quotas with what they list and for which jobs (`demo.example-sim-networks  lists the networks for network-devices`). Scopes read as words: `account demo`, `the Tapyr process` for the `instance` dimension. For an output with a disk buffer, plan says how long an outage of the backend the buffer holds at the samples per minute measured, at about 64 bytes per sample on disk, and whether `maxSize` or `maxAge` bounds it first.
@@ -84,9 +86,9 @@ Example configuration: tapyr provider show meraki-dashboard --example
 
 ### Provider catalog output
 
-`tapyr provider list --output json` describes the packages the command lists, in precedence order, for the provider catalog of tapyr.eu ([ADR 0011](../adr/0011-provider-ecosystem.md)): the site repository builds the catalog from the output of a tagged release, as it builds the documentation from `docsite export` ([ADR 0010](../adr/0010-documentation-site.md)). It is an interface of the site repository. The keys are the camelCase names of the configuration fields they come from, except `kind` of a limit and of its source, which the configuration calls `type`; an optional field without a value is left out.
+`tapyr provider list --output json` describes the packages the command lists, in precedence order, for the provider catalog of tapyr.eu ([ADR 0011](../adr/0011-provider-ecosystem.md)): the site repository builds the catalog from the output of a tagged release, as it builds the documentation from `docsite export` ([ADR 0010](../adr/0010-documentation-site.md)). It is an interface of the site repository. The keys are the camelCase names of the configuration fields they come from; an optional field without a value is left out.
 
-- `schemaVersion` (1): changes when a field is removed, renamed or changes meaning, never when one is added. Readers ignore unknown fields.
+- `schemaVersion` (2, since a limit and its source say `type`): changes when a field is removed, renamed or changes meaning, never when one is added. Readers ignore unknown fields.
 - `tapyrVersion`: the version of the binary.
 - `categories`: the controlled vocabulary of [`providers/categories.yaml`](../../providers/categories.yaml), `name` and `description`.
 - `providers`: one entry per package:
@@ -96,7 +98,7 @@ Example configuration: tapyr provider show meraki-dashboard --example
   - `simulator`: whether the package has one; `auth`: the auth type, `plugin:<name>` for an auth plugin;
   - `params` and `secrets`: `name`, `required`, `default` (params only) and `description`, in the order of the package;
   - `templates`: `name`, `description`, the request `path`, `defaultInterval` (`5m`, `1h`), `defaultPriority` (`normal` when the template sets none), `role` (`inventory`, `metrics` or `both`, from what the template extracts), `forEach` (the template whose items it runs for, for a fan-out) and the sorted `metrics` names it produces;
-  - `limits`: `name`, `kind`, `value` (for humans, defaults applied: `10/s, burst 20`, `4 concurrent requests`, `100000 per month, reset on day 1 at 00:00 UTC`, `auto (5000 until learned) per day, reset at 00:00 UTC`), `scope` (the dimensions of `scope.by`), `description` and `source` (`kind`, `url`, `date`).
+  - `limits`: `name`, `type`, `value` (for humans, defaults applied: `10/s, burst 20`, `4 concurrent requests`, `100000 per month, reset on day 1 at 00:00 UTC`, `auto (5000 until learned) per day, reset at 00:00 UTC`), `scope` (the dimensions of `scope.by`), `description` and `source` (`type`, `url`, `date`).
 
 `tapyr provider show <name> --output json` prints the entry of one package, as an object of the same shape (the active package of that name).
 
@@ -125,10 +127,10 @@ Read-only, JSON, versioned under `/api/v1`. It is the **only** interface the UI 
 | `GET /api/v1/status` | Version, uptime, config hash, last reload result and errors, readiness reasons, plan feasibility, whether the live debug is enabled (`debug_enabled`) |
 | `GET /api/v1/providers` | Providers with package version, accounts count, health summary |
 | `GET /api/v1/accounts` / `{name}` | Accounts (no secrets), targets, labels, circuit state, auth status, health and its reasons |
-| `GET /api/v1/jobs` / `{name}` | Effective config (after defaults and template expansion), desired and effective intervals, instances, last run summary, next run, `collected` (false, with `not_collected_reason`, for a job that is not collected, [ADR 0013](../adr/0013-unconsumed-jobs.md)), and for an implicit job what it lists (`items`, from the name of its template without the start the templates of its package share: `networks`) and the configured jobs it lists them for (`discovery_for`) |
+| `GET /api/v1/jobs` / `{name}` | Effective config (after defaults and template expansion), desired and effective intervals, instances, last run summary, next run, `collected` (false, with `not_collected_reason`, for a job that is not collected, [ADR 0013](../adr/0013-unconsumed-jobs.md)), and for an implicit job what it lists (`discovers`, from the name of its template without the start the templates of its package share: `networks`) and the configured jobs it lists them for (`discovery_for`) |
 | `GET /api/v1/jobs/{name}/instances` | Fan-out instances with their variables and last result |
 | `GET /api/v1/jobs/{name}/runs?instance=` | Recent runs with statistics and redacted errors |
-| `GET /api/v1/budgets` | Every limit and scope key: kind, max, used, remaining (internal and observed), external usage, reserve, window bounds, projection, and the accounts whose requests count in the scope (named by its account, target or credential dimension; every account of the provider for a scope without one); the description, the source (`kind`, `url`, `date`) and the calendar period of the limit, from the provider definition |
+| `GET /api/v1/budgets` | Every limit and scope key: type, max, used, remaining (internal and observed), external usage, reserve, window bounds, projection, and the accounts whose requests count in the scope (named by its account, target or credential dimension; every account of the provider for a scope without one); the description, the source (`type`, `url`, `date`) and the calendar period of the limit, from the provider definition |
 | `GET /api/v1/budgets/{limit}/timeline?scope=` | `{limit}` is `provider/limit`, URL-encoded (`meraki-dashboard%2Fdaily`). Consumption time series for the current and previous window (per-minute buckets from the ledger) |
 | `GET /api/v1/plan` | The current plan (same data as `tapyr plan`) |
 | `GET /api/v1/graph` | Nodes and edges: provider, account, target, job, job instance groups, output |
@@ -136,7 +138,7 @@ Read-only, JSON, versioned under `/api/v1`. It is the **only** interface the UI 
 | `GET /api/v1/debug/jobs/{name}/last?instance=` | Last raw response pages (redacted, truncated to `settings.server.debug.maxBodySize`, default 1 MiB) and the samples produced. Only when `settings.server.debug.enabled` |
 | `GET /api/v1/events` | Server-Sent Events stream: run finished, plan changed, circuit changed, config reloaded |
 
-Rules: never expose secrets; redact headers as in logs; paginate list endpoints (`?limit=&cursor=`); stable field names (snake_case); ISO 8601 timestamps.
+Rules: never expose secrets; redact headers as in logs; paginate list endpoints (`?limit=&cursor=`); stable field names (snake_case); ISO 8601 timestamps, in `at` or a field ending in `_at`, except an end (`until`, `penalty_until`) and the bounds of a window.
 
 ### Health
 

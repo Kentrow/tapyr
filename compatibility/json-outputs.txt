@@ -8,9 +8,9 @@ tapyr plan .jobs: always array
 tapyr plan .jobs[]: object
 tapyr plan .jobs[].account: always string
 tapyr plan .jobs[].calls_per_run: always number
-tapyr plan .jobs[].desired_seconds: always number
-tapyr plan .jobs[].effective_seconds: always number
-tapyr plan .jobs[].fanout: always integer
+tapyr plan .jobs[].desired_interval_seconds: always number
+tapyr plan .jobs[].effective_interval_seconds: always number
+tapyr plan .jobs[].instances: always integer
 tapyr plan .jobs[].name: always string
 tapyr plan .jobs[].priority: always string
 tapyr plan .jobs[].projected_calls: always object
@@ -21,7 +21,7 @@ tapyr plan .jobs[].stretch: always number
 tapyr plan .not_collected: always array
 tapyr plan .not_collected[]: object
 tapyr plan .not_collected[].account: always string
-tapyr plan .not_collected[].desired_seconds: always number
+tapyr plan .not_collected[].desired_interval_seconds: always number
 tapyr plan .not_collected[].name: always string
 tapyr plan .not_collected[].provider: always string
 tapyr plan .not_collected[].reason: always string
@@ -64,14 +64,14 @@ tapyr provider list .providers[].docs: string
 tapyr provider list .providers[].limits: always array
 tapyr provider list .providers[].limits[]: object
 tapyr provider list .providers[].limits[].description: string
-tapyr provider list .providers[].limits[].kind: always string
 tapyr provider list .providers[].limits[].name: always string
 tapyr provider list .providers[].limits[].scope: always array
 tapyr provider list .providers[].limits[].scope[]: string
 tapyr provider list .providers[].limits[].source: object
 tapyr provider list .providers[].limits[].source.date: string
-tapyr provider list .providers[].limits[].source.kind: always string
+tapyr provider list .providers[].limits[].source.type: always string
 tapyr provider list .providers[].limits[].source.url: string
+tapyr provider list .providers[].limits[].type: always string
 tapyr provider list .providers[].limits[].value: always string
 tapyr provider list .providers[].maintainers: array
 tapyr provider list .providers[].maintainers[]: string
@@ -121,14 +121,14 @@ tapyr provider show .docs: string
 tapyr provider show .limits: always array
 tapyr provider show .limits[]: object
 tapyr provider show .limits[].description: string
-tapyr provider show .limits[].kind: always string
 tapyr provider show .limits[].name: always string
 tapyr provider show .limits[].scope: always array
 tapyr provider show .limits[].scope[]: string
 tapyr provider show .limits[].source: object
 tapyr provider show .limits[].source.date: string
-tapyr provider show .limits[].source.kind: always string
+tapyr provider show .limits[].source.type: always string
 tapyr provider show .limits[].source.url: string
+tapyr provider show .limits[].type: always string
 tapyr provider show .limits[].value: always string
 tapyr provider show .maintainers: array
 tapyr provider show .maintainers[]: string
@@ -183,7 +183,7 @@ tapyr validate .warnings[].file: string
 tapyr validate .warnings[].line: integer
 tapyr validate .warnings[].message: always string
 tapyr validate .warnings[].path: string
-tapyr version .goVersion: always string
+tapyr version .go_version: always string
 tapyr version .platform: always string
 tapyr version .revision: always string
 tapyr version .version: always string
