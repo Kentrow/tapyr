@@ -100,7 +100,7 @@ Releases follow [Semantic Versioning](https://semver.org/). Before 1.0, a minor 
 3. Replace the binary or the image tag, keep the state store, restart.
 4. Convert the files in the previous format: `tapyr migrate <path>` shows the changes, `--write` applies them, comments kept. Do it last, since the version you come from cannot read the new format if you go back to it.
 
-Pin the image to a version (`ghcr.io/kentrow/tapyr:0.10.3`, or `0.10` for the patches of a minor version) rather than `latest`, and [verify its signature](install.md#verify-the-signatures).
+Pin the image to a version (`ghcr.io/kentrow/tapyr:0.11.0`, or `0.11` for the patches of a minor version) rather than `latest`, and [verify its signature](install.md#verify-the-signatures).
 
 ## Capacity
 
