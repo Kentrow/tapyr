@@ -1,0 +1,110 @@
+# The variables (with the contexts that have them), functions and macros of the
+# CEL expressions.
+#
+# Guaranteed from 1.0 until 2.0 (docs/compatibility.md). make compatibility adds
+# what is new. Removing or changing a line breaks what users rely on.
+
+function bool: args=1
+function bytes: args=1
+function charAt: args=2
+function contains: args=2
+function default: args=2
+function distinct: args=1
+function double: args=1
+function duration: args=1
+function dyn: args=1
+function endsWith: args=2
+function first: args=1
+function flatten: args=1 args=2
+function format: args=2
+function fromUnix: args=1
+function fromUnixMillis: args=1
+function getDate: args=1 args=2
+function getDayOfMonth: args=1 args=2
+function getDayOfWeek: args=1 args=2
+function getDayOfYear: args=1 args=2
+function getFullYear: args=1 args=2
+function getHours: args=1 args=2
+function getMilliseconds: args=1 args=2
+function getMinutes: args=1 args=2
+function getMonth: args=1 args=2
+function getSeconds: args=1 args=2
+function hasAll: args=2
+function hasAny: args=2
+function hasExactly: args=2
+function hasOnly: args=2
+function hasValue: args=1 args=2
+function in: args=2
+function indexOf: args=2 args=3
+function int: args=1
+function join: args=1 args=2
+function last: args=1
+function lastIndexOf: args=2 args=3
+function lists.range: args=1
+function lower: args=1
+function lowerAscii: args=1
+function macToString: args=1
+function matches: args=2
+function math.abs: args=1
+function math.bitAnd: args=2
+function math.bitNot: args=1
+function math.bitOr: args=2
+function math.bitShiftLeft: args=2
+function math.bitShiftRight: args=2
+function math.bitXor: args=2
+function math.ceil: args=1
+function math.floor: args=1
+function math.isFinite: args=1
+function math.isInf: args=1
+function math.isNaN: args=1
+function math.round: args=1
+function math.sign: args=1
+function math.sqrt: args=1
+function math.trunc: args=1
+function optional.none: args=0
+function optional.of: args=1
+function optional.ofNonZeroValue: args=1
+function optional.unwrap: args=1
+function or: args=2
+function orValue: args=2
+function parseBytes: args=1
+function parseDuration: args=1
+function parseTimestamp: args=1 args=2
+function replace: args=3 args=4
+function reverse: args=1
+function size: args=1
+function slice: args=3
+function sort: args=1
+function split: args=2 args=3
+function startsWith: args=2
+function string: args=1
+function strings.quote: args=1
+function substring: args=2 args=3
+function timestamp: args=1
+function toFloat: args=1
+function trim: args=1
+function type: args=1
+function uint: args=1
+function unwrapOpt: args=1
+function upper: args=1
+function upperAscii: args=1
+function value: args=1
+macro all: args=3
+macro exists: args=3
+macro exists_one: args=3
+macro filter: args=3
+macro greatest: args=any
+macro has: args=1
+macro least: args=any
+macro map: args=3 args=4
+macro optFlatMap: args=3
+macro optMap: args=3
+macro sortBy: args=3
+variable account: context=item context=page context=parent context=post context=request map(string,dyn)
+variable item: context=item dyn
+variable now: context=item context=page context=parent context=post context=request context=response google.protobuf.Timestamp
+variable parent: context=parent map(string,dyn)
+variable response: context=item context=page context=response map(string,dyn)
+variable responses: context=post list(dyn)
+variable target: context=item context=page context=parent context=post context=request map(string,dyn)
+variable vars: context=item context=page context=post context=request map(string,string)

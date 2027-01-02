@@ -91,6 +91,11 @@ schema-check: schema ## Fail if the committed JSON Schemas or the configuration 
 		echo "schemas or configuration reference out of date: run make schema and commit the result" >&2; exit 1; \
 	fi
 
+.PHONY: compatibility
+compatibility: ## Add the new names to the lists of guaranteed names in ./compatibility (the tests fail when one disappears)
+	$(GO) test -count=1 -run '^TestGuaranteedNames$$' \
+		./cmd/tapyr ./internal/api ./internal/config ./internal/mapping ./internal/selfobs -update-names
+
 .PHONY: tidy-check
 tidy-check: ## Fail if go.mod or go.sum are not tidy
 	$(GO) mod tidy -diff

@@ -1,0 +1,51 @@
+# The values of the Helm chart. Those below values.settings are fields of the
+# Settings document.
+#
+# Guaranteed from 1.0 until 2.0 (docs/compatibility.md). make compatibility adds
+# what is new. Removing or changing a line breaks what users rely on.
+
+values: object
+values.affinity: object optional
+values.config: optional string
+values.existingSecret: optional string
+values.extraEnv: array optional
+values.extraVolumeMounts: array optional
+values.extraVolumes: array optional
+values.global: object optional
+values.image: object optional
+values.image.pullPolicy: default=IfNotPresent optional value=Always value=IfNotPresent value=Never
+values.image.repository: default=ghcr.io/kentrow/tapyr optional string
+values.image.tag: optional string
+values.imagePullSecrets: array optional
+values.ingress: object optional
+values.ingress.annotations: object optional
+values.ingress.className: optional string
+values.ingress.enabled: boolean default=false optional
+values.ingress.host: optional string
+values.ingress.paths: array optional
+values.ingress.paths[]: object
+values.ingress.paths[].path: string
+values.ingress.paths[].pathType: value=Exact value=ImplementationSpecific value=Prefix
+values.ingress.tls: array optional
+values.nodeSelector: object optional
+values.persistence: object optional
+values.persistence.enabled: boolean default=true optional
+values.persistence.existingClaim: optional string
+values.persistence.size: default=1Gi optional string
+values.persistence.storageClass: optional string
+values.podAnnotations: object optional
+values.podLabels: object optional
+values.podSecurityContext: object optional
+values.resources: object optional
+values.securityContext: object optional
+values.service: object optional
+values.service.annotations: object optional
+values.service.port: default=9790 integer optional
+values.service.type: default=ClusterIP optional value=ClusterIP value=LoadBalancer value=NodePort
+values.serviceMonitor: object optional
+values.serviceMonitor.enabled: boolean default=false optional
+values.serviceMonitor.interval: optional string
+values.serviceMonitor.labels: object optional
+values.settings: object optional
+values.terminationGracePeriodSeconds: default=30 integer optional
+values.tolerations: array optional

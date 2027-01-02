@@ -1,0 +1,67 @@
+# The commands and their options, the exit codes and the environment variables.
+#
+# Guaranteed from 1.0 until 2.0 (docs/compatibility.md). make compatibility adds
+# what is new. Removing or changing a line breaks what users rely on.
+
+exit code 0: success
+exit code 1: failure
+exit code 2: invalid_configuration
+exit code 3: infeasible_plan
+tapyr
+tapyr --config: stringArray
+tapyr --log-format: string
+tapyr --log-level: string
+tapyr auth
+tapyr auth login
+tapyr auth login --device: bool default=false
+tapyr auth login --force: bool default=false
+tapyr auth login --listen: bool default=false
+tapyr auth login --provider-path: stringArray
+tapyr auth login --secret-file: string
+tapyr migrate
+tapyr migrate --write: bool default=false
+tapyr plan
+tapyr plan --fanout: stringArray
+tapyr plan --output: default=table string
+tapyr plan --provider-path: stringArray
+tapyr provider
+tapyr provider lint
+tapyr provider lint --catalog: bool default=false
+tapyr provider lint --update: bool default=false
+tapyr provider list
+tapyr provider list --output: default=table string
+tapyr provider list --provider-path: stringArray
+tapyr provider new
+tapyr provider new --dir: default=. string
+tapyr provider show
+tapyr provider show --example: bool default=false
+tapyr provider show --output: default=text string
+tapyr provider show --provider-path: stringArray
+tapyr record
+tapyr record --anonymize: string
+tapyr record --job: stringArray
+tapyr record --out: string
+tapyr record --provider-path: stringArray
+tapyr run
+tapyr schema
+tapyr schema --kind: string
+tapyr schema --out: string
+tapyr sim
+tapyr sim --all: bool default=false
+tapyr sim --listen: default=127.0.0.1:8081 string
+tapyr sim --listen-base: default=127.0.0.1:8081 string
+tapyr sim --provider: string
+tapyr sim --provider-path: stringArray
+tapyr sim --scenario: string
+tapyr sim --seed: default=42 uint64
+tapyr sim --time-scale: default=1 float64
+tapyr validate
+tapyr validate --check-secrets: bool default=false
+tapyr validate --output: default=text string
+tapyr validate --provider-path: stringArray
+tapyr version
+tapyr version --output: default=text string
+variable TAPYR_CONFIG
+variable TAPYR_LOG_FORMAT
+variable TAPYR_LOG_LEVEL
+variable TAPYR_STATE_KEY

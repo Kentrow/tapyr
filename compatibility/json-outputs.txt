@@ -1,0 +1,189 @@
+# The fields printed by the commands with --output json.
+#
+# Guaranteed from 1.0 until 2.0 (docs/compatibility.md). make compatibility adds
+# what is new. Removing or changing a line breaks what users rely on.
+
+tapyr plan .feasible: always boolean
+tapyr plan .jobs: always array
+tapyr plan .jobs[]: object
+tapyr plan .jobs[].account: always string
+tapyr plan .jobs[].calls_per_run: always number
+tapyr plan .jobs[].desired_seconds: always number
+tapyr plan .jobs[].effective_seconds: always number
+tapyr plan .jobs[].fanout: always integer
+tapyr plan .jobs[].name: always string
+tapyr plan .jobs[].priority: always string
+tapyr plan .jobs[].projected_calls: always object
+tapyr plan .jobs[].projected_calls.*: number
+tapyr plan .jobs[].provider: always string
+tapyr plan .jobs[].reason: string
+tapyr plan .jobs[].stretch: always number
+tapyr plan .not_collected: always array
+tapyr plan .not_collected[]: object
+tapyr plan .not_collected[].account: always string
+tapyr plan .not_collected[].desired_seconds: always number
+tapyr plan .not_collected[].name: always string
+tapyr plan .not_collected[].provider: always string
+tapyr plan .not_collected[].reason: always string
+tapyr plan .outputs: always array
+tapyr plan .outputs[]: object
+tapyr plan .outputs[].buffer_holds_seconds: number
+tapyr plan .outputs[].buffer_max_age_seconds: number
+tapyr plan .outputs[].buffer_max_bytes: integer
+tapyr plan .outputs[].max_series: integer
+tapyr plan .outputs[].name: always string
+tapyr plan .outputs[].samples_per_minute: always number
+tapyr plan .outputs[].series: always integer
+tapyr plan .outputs[].unmeasured_jobs: always array
+tapyr plan .outputs[].unmeasured_jobs[]: string
+tapyr plan .scopes: always array
+tapyr plan .scopes[]: object
+tapyr plan .scopes[].budget: always number
+tapyr plan .scopes[].exhaustion_at: string
+tapyr plan .scopes[].feasible: always boolean
+tapyr plan .scopes[].id: always string
+tapyr plan .scopes[].jobs: always array
+tapyr plan .scopes[].jobs[]: string
+tapyr plan .scopes[].limit: always string
+tapyr plan .scopes[].period_seconds: always number
+tapyr plan .scopes[].projected: always number
+tapyr plan .scopes[].reserve: always number
+tapyr plan .scopes[].scope: always string
+tapyr provider list .categories: always array
+tapyr provider list .categories[]: object
+tapyr provider list .categories[].description: always string
+tapyr provider list .categories[].name: always string
+tapyr provider list .providers: always array
+tapyr provider list .providers[]: object
+tapyr provider list .providers[].auth: always string
+tapyr provider list .providers[].categories: array
+tapyr provider list .providers[].categories[]: string
+tapyr provider list .providers[].description: string
+tapyr provider list .providers[].displayName: string
+tapyr provider list .providers[].docs: string
+tapyr provider list .providers[].limits: always array
+tapyr provider list .providers[].limits[]: object
+tapyr provider list .providers[].limits[].description: string
+tapyr provider list .providers[].limits[].kind: always string
+tapyr provider list .providers[].limits[].name: always string
+tapyr provider list .providers[].limits[].scope: always array
+tapyr provider list .providers[].limits[].scope[]: string
+tapyr provider list .providers[].limits[].source: object
+tapyr provider list .providers[].limits[].source.date: string
+tapyr provider list .providers[].limits[].source.kind: always string
+tapyr provider list .providers[].limits[].source.url: string
+tapyr provider list .providers[].limits[].value: always string
+tapyr provider list .providers[].maintainers: array
+tapyr provider list .providers[].maintainers[]: string
+tapyr provider list .providers[].name: always string
+tapyr provider list .providers[].origin: always string
+tapyr provider list .providers[].params: always array
+tapyr provider list .providers[].params[]: object
+tapyr provider list .providers[].params[].default: string
+tapyr provider list .providers[].params[].description: string
+tapyr provider list .providers[].params[].name: always string
+tapyr provider list .providers[].params[].required: always boolean
+tapyr provider list .providers[].readme: string
+tapyr provider list .providers[].secrets: always array
+tapyr provider list .providers[].secrets[]: object
+tapyr provider list .providers[].secrets[].default: string
+tapyr provider list .providers[].secrets[].description: string
+tapyr provider list .providers[].secrets[].name: always string
+tapyr provider list .providers[].secrets[].required: always boolean
+tapyr provider list .providers[].simulator: always boolean
+tapyr provider list .providers[].status: always string
+tapyr provider list .providers[].templates: always array
+tapyr provider list .providers[].templates[]: object
+tapyr provider list .providers[].templates[].defaultInterval: always string
+tapyr provider list .providers[].templates[].defaultPriority: always string
+tapyr provider list .providers[].templates[].description: string
+tapyr provider list .providers[].templates[].forEach: string
+tapyr provider list .providers[].templates[].metrics: always array
+tapyr provider list .providers[].templates[].metrics[]: string
+tapyr provider list .providers[].templates[].name: always string
+tapyr provider list .providers[].templates[].path: string
+tapyr provider list .providers[].templates[].role: always string
+tapyr provider list .providers[].tier: string
+tapyr provider list .providers[].validation: object
+tapyr provider list .providers[].validation.date: string
+tapyr provider list .providers[].validation.notes: string
+tapyr provider list .providers[].validation.platformVersion: string
+tapyr provider list .providers[].validation.status: always string
+tapyr provider list .providers[].version: always string
+tapyr provider list .schemaVersion: always integer
+tapyr provider list .tapyrVersion: always string
+tapyr provider show .auth: always string
+tapyr provider show .categories: array
+tapyr provider show .categories[]: string
+tapyr provider show .description: string
+tapyr provider show .displayName: string
+tapyr provider show .docs: string
+tapyr provider show .limits: always array
+tapyr provider show .limits[]: object
+tapyr provider show .limits[].description: string
+tapyr provider show .limits[].kind: always string
+tapyr provider show .limits[].name: always string
+tapyr provider show .limits[].scope: always array
+tapyr provider show .limits[].scope[]: string
+tapyr provider show .limits[].source: object
+tapyr provider show .limits[].source.date: string
+tapyr provider show .limits[].source.kind: always string
+tapyr provider show .limits[].source.url: string
+tapyr provider show .limits[].value: always string
+tapyr provider show .maintainers: array
+tapyr provider show .maintainers[]: string
+tapyr provider show .name: always string
+tapyr provider show .origin: always string
+tapyr provider show .params: always array
+tapyr provider show .params[]: object
+tapyr provider show .params[].default: string
+tapyr provider show .params[].description: string
+tapyr provider show .params[].name: always string
+tapyr provider show .params[].required: always boolean
+tapyr provider show .readme: string
+tapyr provider show .secrets: always array
+tapyr provider show .secrets[]: object
+tapyr provider show .secrets[].default: string
+tapyr provider show .secrets[].description: string
+tapyr provider show .secrets[].name: always string
+tapyr provider show .secrets[].required: always boolean
+tapyr provider show .simulator: always boolean
+tapyr provider show .status: always string
+tapyr provider show .templates: always array
+tapyr provider show .templates[]: object
+tapyr provider show .templates[].defaultInterval: always string
+tapyr provider show .templates[].defaultPriority: always string
+tapyr provider show .templates[].description: string
+tapyr provider show .templates[].forEach: string
+tapyr provider show .templates[].metrics: always array
+tapyr provider show .templates[].metrics[]: string
+tapyr provider show .templates[].name: always string
+tapyr provider show .templates[].path: string
+tapyr provider show .templates[].role: always string
+tapyr provider show .tier: string
+tapyr provider show .validation: object
+tapyr provider show .validation.date: string
+tapyr provider show .validation.notes: string
+tapyr provider show .validation.platformVersion: string
+tapyr provider show .validation.status: always string
+tapyr provider show .version: always string
+tapyr validate .errors: always array
+tapyr validate .errors[]: object
+tapyr validate .errors[].column: integer
+tapyr validate .errors[].file: string
+tapyr validate .errors[].line: integer
+tapyr validate .errors[].message: always string
+tapyr validate .errors[].path: string
+tapyr validate .summary: string
+tapyr validate .valid: always boolean
+tapyr validate .warnings: always array
+tapyr validate .warnings[]: object
+tapyr validate .warnings[].column: integer
+tapyr validate .warnings[].file: string
+tapyr validate .warnings[].line: integer
+tapyr validate .warnings[].message: always string
+tapyr validate .warnings[].path: string
+tapyr version .goVersion: always string
+tapyr version .platform: always string
+tapyr version .revision: always string
+tapyr version .version: always string

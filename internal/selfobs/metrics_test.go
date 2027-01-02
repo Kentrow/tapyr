@@ -17,8 +17,8 @@ import (
 
 var at = time.Date(2026, time.November, 3, 12, 0, 0, 0, time.UTC)
 
-func TestMetricsEvents(t *testing.T) {
-	m := NewMetrics(buildinfo.Info{Version: "1.2.3", Revision: "abc", GoVersion: "go1.27"}, nil)
+// recordEvents records at least one event of every counter and histogram.
+func recordEvents(m *Metrics) {
 	m.Request("meraki", "acme", "devices", "/organizations/{organizationId}/devices", 200, "", 120*time.Millisecond, 2048)
 	m.Request("meraki", "acme", "devices", "/organizations/{organizationId}/devices", 0, "transient", time.Second, 0)
 	m.Request("meraki", "acme", "", "/oauth/token", 200, "", 10*time.Millisecond, -1)
@@ -49,6 +49,45 @@ func TestMetricsEvents(t *testing.T) {
 	m.PlanRecomputed("projection")
 	m.StateFlushed(time.Millisecond, nil)
 	m.StateFlushed(time.Millisecond, errors.New("disk full"))
+}
+
+// fullState has a value for every gauge of the running configuration.
+func fullState() State {
+	return State{
+		Quotas: []QuotaGauge{
+			{
+				Provider: "meraki", Limit: "daily", Scope: "account=acme", Max: 1000, Used: 400, Remaining: 600,
+				ObservedRemaining: 590, ExternalUsage: 10, ReserveRemaining: 100, WindowEnd: at, ExhaustionETA: time.Hour,
+				Accounts: []string{"acme"},
+			},
+			{Provider: "meraki", Limit: "daily", Scope: "account=beta", Max: 1000, ObservedRemaining: -1, WindowEnd: at, Mismatch: true},
+			{Provider: "rms", Limit: "monthly", Scope: "credential=c6bffccbc9dad4d1", Max: 100000, ObservedRemaining: -1, WindowEnd: at, Accounts: []string{"fleet-north", "fleet-south"}},
+		},
+		Plan: []PlanGauge{{Provider: "meraki", Limit: "daily", Scope: "account=acme", Feasible: true}},
+		Jobs: []JobGauge{
+			{
+				Provider: "meraki", Account: "acme", Job: "devices", LastSuccess: at, Desired: time.Minute,
+				Effective: 2 * time.Minute, Lag: time.Second, Instances: 3, Series: 12,
+			},
+			{Provider: "meraki", Account: "acme", Job: "clients"},
+		},
+		Tokens:   []TokenGauge{{Provider: "aruba", Account: "lab", Expiry: at}, {Provider: "aruba", Account: "lab2", ReauthRequired: true}},
+		Circuits: []CircuitGauge{{Provider: "meraki", Account: "acme", State: 2}},
+		Outputs: []OutputGauge{
+			{
+				Output: "vm", Queue: 5, LastSuccess: at, Series: 900, MaxSeries: 1000,
+				Buffer: &BufferGauge{Bytes: 4 << 20, LimitBytes: 512 << 20, Oldest: 90 * time.Second, MaxAge: 2 * time.Hour, Writable: true},
+			},
+			{Output: "prom", Series: 1200},
+		},
+
+		NotCollected: []JobRef{{Provider: "meraki", Account: "acme", Job: "uplinks"}},
+	}
+}
+
+func TestMetricsEvents(t *testing.T) {
+	m := NewMetrics(buildinfo.Info{Version: "1.2.3", Revision: "abc", GoVersion: "go1.27"}, nil)
+	recordEvents(m)
 
 	want := `
 # HELP tapyr_auth_token_requests_total Token and login requests, by result.
@@ -182,37 +221,7 @@ func TestMetricsHandler(t *testing.T) {
 }
 
 func TestStateGauges(t *testing.T) {
-	state := State{
-		Quotas: []QuotaGauge{
-			{
-				Provider: "meraki", Limit: "daily", Scope: "account=acme", Max: 1000, Used: 400, Remaining: 600,
-				ObservedRemaining: 590, ExternalUsage: 10, ReserveRemaining: 100, WindowEnd: at, ExhaustionETA: time.Hour,
-				Accounts: []string{"acme"},
-			},
-			{Provider: "meraki", Limit: "daily", Scope: "account=beta", Max: 1000, ObservedRemaining: -1, WindowEnd: at, Mismatch: true},
-			{Provider: "rms", Limit: "monthly", Scope: "credential=c6bffccbc9dad4d1", Max: 100000, ObservedRemaining: -1, WindowEnd: at, Accounts: []string{"fleet-north", "fleet-south"}},
-		},
-		Plan: []PlanGauge{{Provider: "meraki", Limit: "daily", Scope: "account=acme", Feasible: true}},
-		Jobs: []JobGauge{
-			{
-				Provider: "meraki", Account: "acme", Job: "devices", LastSuccess: at, Desired: time.Minute,
-				Effective: 2 * time.Minute, Lag: time.Second, Instances: 3, Series: 12,
-			},
-			{Provider: "meraki", Account: "acme", Job: "clients"},
-		},
-		Tokens:   []TokenGauge{{Provider: "aruba", Account: "lab", Expiry: at}, {Provider: "aruba", Account: "lab2", ReauthRequired: true}},
-		Circuits: []CircuitGauge{{Provider: "meraki", Account: "acme", State: 2}},
-		Outputs: []OutputGauge{
-			{
-				Output: "vm", Queue: 5, LastSuccess: at, Series: 900, MaxSeries: 1000,
-				Buffer: &BufferGauge{Bytes: 4 << 20, LimitBytes: 512 << 20, Oldest: 90 * time.Second, MaxAge: 2 * time.Hour, Writable: true},
-			},
-			{Output: "prom", Series: 1200},
-		},
-
-		NotCollected: []JobRef{{Provider: "meraki", Account: "acme", Job: "uplinks"}},
-	}
-	m := NewMetrics(buildinfo.Get(), func() State { return state })
+	m := NewMetrics(buildinfo.Get(), fullState)
 	want := `
 # HELP tapyr_auth_reauth_required 1 when the account needs a manual re-bootstrap.
 # TYPE tapyr_auth_reauth_required gauge
